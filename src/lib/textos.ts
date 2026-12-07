@@ -2,7 +2,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import { idiomas, type Idioma } from '@/i18n/config';
 import { rota, type Alternativas } from '@/i18n/rotas';
 import { galhos, pilares, pilaresDo, type Galho, type Pilar } from '@/i18n/ui';
-import { visivel } from './jardim/notas.mjs';
+import { conexoesDe, porRegado, visivel } from './jardim/notas.mjs';
 
 export type Texto = CollectionEntry<'textos'>;
 
@@ -54,6 +54,19 @@ export async function vizinhosDo(texto: Texto): Promise<{ anterior?: Texto; prox
   const doPilar = (await textosEm(idiomaDo(texto))).filter((t) => t.data.pilar === texto.data.pilar);
   const i = doPilar.findIndex((t) => t.id === texto.id);
   return { proximo: doPilar[i - 1], anterior: doPilar[i + 1] };
+}
+
+/**
+ * Backlinks: notas visíveis do mesmo idioma que citam esta com [[slug]], regadas por último primeiro.
+ * Calculado no build a partir do corpo das notas; nunca escrito à mão.
+ * Como parte de textosEm, uma nota não publicada nunca aparece aqui (nem o título dela).
+ */
+export async function citadoPor(texto: Texto): Promise<Texto[]> {
+  const slug = slugDo(texto);
+  const notas = await textosEm(idiomaDo(texto));
+  return notas
+    .filter((n) => n.id !== texto.id && conexoesDe(n.body).includes(slug))
+    .sort((a, b) => porRegado(a.data, b.data));
 }
 
 /** Quantos textos há em cada pilar (para a árvore da sidebar). */

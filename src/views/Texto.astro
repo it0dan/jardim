@@ -10,7 +10,8 @@ import Icone from '@/components/icones/Icone.astro';
 import { rota, rotaTextos } from '@/i18n/rotas';
 import { pilares, useTraducoes } from '@/i18n/ui';
 import MetaNota from '@/components/jardim/MetaNota.astro';
-import { alternativasDo, galhoDo, idiomaDo, slugDo, urlDo, vizinhosDo, type Texto } from '@/lib/textos';
+import CitadoPor from '@/components/jardim/CitadoPor.astro';
+import { alternativasDo, citadoPor, galhoDo, idiomaDo, slugDo, urlDo, vizinhosDo, type Texto } from '@/lib/textos';
 
 interface Props { texto: Texto }
 const { texto } = Astro.props;
@@ -24,6 +25,7 @@ const galho = galhoDo(texto);
 const pasta = `${galho}/${texto.data.pilar}`;
 const slug = slugDo(texto);
 const { anterior, proximo } = await vizinhosDo(texto);
+const citacoes = await citadoPor(texto);
 ---
 <Base
   idioma={idioma}
@@ -65,6 +67,7 @@ const { anterior, proximo } = await vizinhosDo(texto);
       </div>
     </article>
 
+    <CitadoPor idioma={idioma} slug={slug} notas={citacoes} />
     <Galho />
     <nav class="vizinhos" aria-label={pilares[texto.data.pilar][idioma]}>
       {anterior && (

@@ -1,0 +1,39 @@
+---
+/**
+ * "Citado por": notas que linkam esta com [[slug]] (backlinks, calculados no build).
+ * Sem citações, o bloco não aparece.
+ */
+import CabecaSecao from '@/components/CabecaSecao.astro';
+import Estagio from './Estagio.astro';
+import type { Idioma } from '@/i18n/config';
+import { useTraducoes } from '@/i18n/ui';
+import { urlDo, type Texto } from '@/lib/textos';
+
+interface Props { idioma: Idioma; slug: string; notas: Texto[] }
+const { idioma, slug, notas } = Astro.props;
+const t = useTraducoes(idioma);
+---
+{notas.length > 0 && (
+  <section class="citado-por" aria-labelledby="citado-por-titulo" data-pagefind-ignore>
+    <CabecaSecao id="citado-por-titulo" comando={`grep -l "${slug}" *.md`}>{t('nota.citadoPor')}</CabecaSecao>
+    <ul role="list">
+      {notas.map((n) => (
+        <li>
+          <a href={urlDo(n)}>{n.data.titulo}</a>
+          <Estagio estagio={n.data.estagio} idioma={idioma} class="citado-por__estagio" />
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<style>
+  .citado-por { margin-block-start: var(--espaco-xl); padding: var(--espaco-m); background: var(--surface); border-radius: var(--radius-cartao); }
+  .citado-por :global(.cabeca-secao) { margin-block-end: var(--espaco-s); }
+  .citado-por :global(h2) { font-size: var(--passo-2); }
+  ul { margin: 0; padding: 0; display: grid; gap: var(--espaco-2xs); }
+  li { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--espaco-3xs) var(--espaco-xs); }
+  li::before { content: ''; inline-size: 0.5em; block-size: 0.5em; border-radius: 50%; background: var(--root); flex: none; align-self: center; }
+  a { font-family: var(--font-titulo); font-weight: 700; font-size: var(--passo-1); color: var(--ink); text-decoration-color: var(--leaf); }
+  :global(.citado-por__estagio) { font-family: var(--font-mono); font-size: var(--passo--1); color: var(--ink-muted); }
+</style>
