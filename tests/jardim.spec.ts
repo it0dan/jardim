@@ -45,3 +45,13 @@ test('home: "Regados por último" em ordem de regado, e toda nota mostra estági
     await expect(secao.locator('.estagio').first()).toBeVisible();
   }
 });
+
+test('primeira tela da home diz a profissão (saída do whoami)', async ({ page }, info) => {
+  if (info.project.name === 'celular') await page.setViewportSize({ width: 390, height: 844 });
+  for (const [idioma, texto] of [['pt', 'arquiteto de soluções · APIs · integrações · agentes de IA'], ['es', 'arquitecto de soluciones · APIs · integraciones · agentes de IA']]) {
+    await page.goto(`/${idioma}/`);
+    const saida = page.locator('.whoami');
+    await expect(saida).toHaveText(texto);
+    await expect(saida).toBeInViewport();
+  }
+});
