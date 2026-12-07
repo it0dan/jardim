@@ -57,7 +57,7 @@ const alternativas: Alternativas = { pt: rotaTextos('pt', galho, pilar), es: rot
 </Base>
 
 <style>
-  .cabeca { margin-block-end: var(--espaco-l); }
+  .cabeca { @media (width >= 64rem) { margin-block-end: var(--espaco-l); } }
   h1 { display: flex; align-items: center; gap: var(--espaco-xs); margin-block-end: var(--espaco-xs); }
   :global(.cabeca__icone) { color: var(--primary); }
 </style>
