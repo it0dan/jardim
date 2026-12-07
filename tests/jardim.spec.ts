@@ -46,6 +46,16 @@ test('home: "Regados por último" em ordem de regado, e toda nota mostra estági
   }
 });
 
+test('Textos (geral, galho e pilar) em ordem de regado', async ({ page }) => {
+  for (const url of ['/pt/textos/', '/es/textos/', '/pt/textos/raiz/', '/es/textos/raiz/agentes/']) {
+    await page.goto(url);
+    const regados = await page.locator('.cartao .meta-nota time').evaluateAll((els) =>
+      els.filter((_, i) => i % 2 === 1).map((e) => e.getAttribute('datetime')!));
+    expect(regados.length, url).toBeGreaterThan(0);
+    expect([...regados].sort().reverse(), url).toEqual(regados);
+  }
+});
+
 test('primeira tela da home diz a profissão (saída do whoami)', async ({ page }, info) => {
   if (info.project.name === 'celular') await page.setViewportSize({ width: 390, height: 844 });
   for (const [idioma, texto] of [['pt', 'arquiteto de soluções · APIs · integrações · agentes de IA'], ['es', 'arquitecto de soluciones · APIs · integraciones · agentes de IA']]) {

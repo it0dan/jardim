@@ -29,14 +29,18 @@ export function minutosDeLeitura(texto: Texto): number {
 }
 
 /**
- * Notas visíveis de um idioma, da plantada mais recente para a mais antiga.
+ * Notas visíveis de um idioma, da regada (revisada) mais recente para a mais antiga;
+ * no empate, a plantada mais recente primeiro. É a ordem das listagens de Textos e da home.
  * Todas as listagens, rotas, índice da busca e imagens OG partem daqui (filtro em ./jardim/notas.mjs).
  * No build: só `publicar: true`. No `pnpm dev`: todas, para revisar.
  */
 export async function textosEm(idioma: Idioma): Promise<Texto[]> {
   const todos = await getCollection('textos', (t) => idiomaDo(t) === idioma && visivel(t.data, import.meta.env.DEV));
-  return todos.sort((a, b) => b.data.plantado.valueOf() - a.data.plantado.valueOf());
+  return todos.sort((a, b) => porRegado(a.data, b.data) || porPlantado(a, b));
 }
+
+/** Mais recente primeiro por `plantado` (data de nascimento da nota). */
+const porPlantado = (a: Texto, b: Texto) => b.data.plantado.valueOf() - a.data.plantado.valueOf();
 
 /** URL de cada idioma para este texto: a tradução (mesma `chave`) ou, sem ela, a lista de textos. */
 export async function alternativasDo(texto: Texto): Promise<Alternativas> {
@@ -49,16 +53,19 @@ export async function alternativasDo(texto: Texto): Promise<Alternativas> {
   ) as Alternativas;
 }
 
-/** Anterior (mais antigo) e próximo (mais novo) dentro do mesmo pilar. */
+/**
+ * Anterior (mais antigo) e próximo (mais novo) dentro do mesmo pilar.
+ * Segue `plantado`, a sequência da série; regar uma nota não muda a ordem de leitura.
+ */
 export async function vizinhosDo(texto: Texto): Promise<{ anterior?: Texto; proximo?: Texto }> {
-  const doPilar = (await textosEm(idiomaDo(texto))).filter((t) => t.data.pilar === texto.data.pilar);
+  const doPilar = (await textosEm(idiomaDo(texto))).filter((t) => t.data.pilar === texto.data.pilar).sort(porPlantado);
   const i = doPilar.findIndex((t) => t.id === texto.id);
   return { proximo: doPilar[i - 1], anterior: doPilar[i + 1] };
 }
 
 /** As `n` notas regadas (revisadas) mais recentemente: o que está vivo no jardim. */
 export async function regadosPorUltimo(idioma: Idioma, n = 3): Promise<Texto[]> {
-  return (await textosEm(idioma)).toSorted((a, b) => porRegado(a.data, b.data)).slice(0, n);
+  return (await textosEm(idioma)).slice(0, n);
 }
 
 /**
