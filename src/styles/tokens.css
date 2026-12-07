@@ -1,5 +1,5 @@
-/* arq - tokens.css (gerado de tokens.json). Use data-tema="raiz-escuro" etc. no <html> ou no container. */
-:root{
+/* arq: gerado a partir de tokens.json. Use data-tema="..." no <html>. */
+:root {
   --verde-breu: #0b1a12;
   --verde-mata-noite: #14271d;
   --verde-mata: #1f3a2b;
@@ -20,6 +20,10 @@
   --acento-urucum: #c8693a;
   --acento-urucum-escuro: #9c4621;
   --acento-ambar: #f2b544;
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-sans: Inter, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-poetica: Fraunces, Georgia, serif;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -37,7 +41,8 @@
   --stroke-icone: 3.5px;
   --stroke-galho: 3px;
 }
-:root,[data-tema="raiz-escuro"]{
+
+:root, [data-tema="raiz-escuro"] {
   --bg: #14271d;
   --surface: #3b2618;
   --surface-2: #4a3322;
@@ -52,7 +57,8 @@
   --root: #f2b544;
   --branch: #8a7055;
 }
-[data-tema="mata-escuro"]{
+
+[data-tema="mata-escuro"] {
   --bg: #0b1a12;
   --surface: #14271d;
   --surface-2: #1f3a2b;
@@ -67,7 +73,8 @@
   --root: #5be37d;
   --branch: #3e6b4e;
 }
-[data-tema="barro-escuro"]{
+
+[data-tema="barro-escuro"] {
   --bg: #170f0a;
   --surface: #2a1c12;
   --surface-2: #3b2618;
@@ -82,7 +89,8 @@
   --root: #f2b544;
   --branch: #7a5a3e;
 }
-[data-tema="raiz-claro"]{
+
+[data-tema="raiz-claro"] {
   --bg: #f1e7d6;
   --surface: #faf5ec;
   --surface-2: #e7d9c2;
@@ -97,7 +105,8 @@
   --root: #c8693a;
   --branch: #8a5a3b;
 }
-[data-tema="mata-claro"]{
+
+[data-tema="mata-claro"] {
   --bg: #eef2e2;
   --surface: #f8faf2;
   --surface-2: #e2e8cf;
@@ -112,7 +121,8 @@
   --root: #2a7040;
   --branch: #7f9370;
 }
-[data-tema="barro-claro"]{
+
+[data-tema="barro-claro"] {
   --bg: #faf5ec;
   --surface: #f1e7d6;
   --surface-2: #e7d9c2;
