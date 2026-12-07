@@ -1,0 +1,77 @@
+---
+/** Alterna o tema: automático (sistema) → escuro → claro. O script do <head> aplica antes da pintura. */
+import Icone from '@/components/icones/Icone.astro';
+import type { Idioma } from '@/i18n/config';
+import { useTraducoes } from '@/i18n/ui';
+
+interface Props { idioma: Idioma }
+const t = useTraducoes(Astro.props.idioma);
+---
+<button
+  type="button"
+  class="tema"
+  data-tema-botao
+  data-rotulos={JSON.stringify({ auto: t('tema.auto'), escuro: t('tema.escuro'), claro: t('tema.claro') })}
+  aria-label={t('tema.auto')}
+  title={t('tema.auto')}
+>
+  <Icone nome="auto" class="tema__icone tema__icone--auto" />
+  <Icone nome="lua" class="tema__icone tema__icone--escuro" />
+  <Icone nome="sol" class="tema__icone tema__icone--claro" />
+</button>
+
+<script>
+  const ordem = ['auto', 'escuro', 'claro'] as const;
+  type Pref = (typeof ordem)[number];
+  const raiz = document.documentElement;
+
+  function aplica(pref: Pref) {
+    const escuro = pref === 'escuro' || (pref === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+    raiz.dataset.tema = escuro ? 'raiz-escuro' : 'raiz-claro';
+    raiz.dataset.preferencia = pref;
+    document.querySelectorAll<HTMLButtonElement>('[data-tema-botao]').forEach((b) => {
+      const rotulo = JSON.parse(b.dataset.rotulos ?? '{}')[pref] ?? pref;
+      b.setAttribute('aria-label', rotulo);
+      b.title = rotulo;
+    });
+  }
+
+  aplica((raiz.dataset.preferencia as Pref) ?? 'auto');
+
+  document.querySelectorAll<HTMLButtonElement>('[data-tema-botao]').forEach((botao) => {
+    botao.addEventListener('click', () => {
+      const atual = (raiz.dataset.preferencia as Pref) ?? 'auto';
+      const proxima = ordem[(ordem.indexOf(atual) + 1) % ordem.length];
+      try { localStorage.setItem('tema', proxima); } catch {}
+      const troca = () => aplica(proxima);
+      if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(troca);
+      else troca();
+    });
+  });
+
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    if (raiz.dataset.preferencia === 'auto') aplica('auto');
+  });
+
+  // A paleta de comandos troca o tema por evento.
+  addEventListener('arq:tema', (e) => {
+    const pref = (e as CustomEvent<Pref>).detail;
+    try { localStorage.setItem('tema', pref); } catch {}
+    aplica(pref);
+  });
+</script>
+
+<style>
+  .tema {
+    display: inline-grid; place-items: center; inline-size: var(--alvo); block-size: var(--alvo);
+    border-radius: var(--radius-pilula); color: var(--ink-muted);
+    transition: color var(--duracao-rapida), background-color var(--duracao-rapida);
+    @media (hover: hover) { &:hover { color: var(--ink); background: var(--surface); } }
+  }
+  .tema > :global(.icone) { grid-area: 1 / 1; inline-size: 22px; block-size: 22px; }
+  .tema__icone { display: none; }
+  :global(html:not([data-preferencia])) .tema__icone--auto,
+  :global(html[data-preferencia='auto']) .tema__icone--auto,
+  :global(html[data-preferencia='escuro']) .tema__icone--escuro,
+  :global(html[data-preferencia='claro']) .tema__icone--claro { display: block; }
+</style>

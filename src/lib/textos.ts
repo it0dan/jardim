@@ -1,0 +1,73 @@
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { idiomas, type Idioma } from '@/i18n/config';
+import { rota, type Alternativas } from '@/i18n/rotas';
+import { galhos, pilares, pilaresDo, type Galho, type Pilar } from '@/i18n/ui';
+
+export type Texto = CollectionEntry<'textos'>;
+
+export function idiomaDo(texto: Texto): Idioma {
+  return texto.id.split('/')[0] as Idioma;
+}
+
+export function slugDo(texto: Texto): string {
+  return texto.id.split('/').slice(1).join('-');
+}
+
+export function urlDo(texto: Texto): string {
+  return `${rota('textos', idiomaDo(texto))}${slugDo(texto)}/`;
+}
+
+export function galhoDo(texto: Texto): Galho {
+  return pilares[texto.data.pilar].galho;
+}
+
+/** Minutos de leitura (≈ 220 palavras por minuto). */
+export function minutosDeLeitura(texto: Texto): number {
+  const palavras = (texto.body ?? '').split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(palavras / 220));
+}
+
+/** Textos publicados de um idioma, do mais novo para o mais antigo. Rascunhos só aparecem no `pnpm dev`. */
+export async function textosEm(idioma: Idioma): Promise<Texto[]> {
+  const todos = await getCollection('textos', (t) => idiomaDo(t) === idioma && (import.meta.env.DEV || !t.data.rascunho));
+  return todos.sort((a, b) => b.data.data.valueOf() - a.data.data.valueOf());
+}
+
+/** URL de cada idioma para este texto: a tradução (mesma `chave`) ou, sem ela, a lista de textos. */
+export async function alternativasDo(texto: Texto): Promise<Alternativas> {
+  const todos = await getCollection('textos', (t) => t.data.chave === texto.data.chave && !t.data.rascunho);
+  return Object.fromEntries(
+    idiomas.map((id) => {
+      const traducao = todos.find((t) => idiomaDo(t) === id);
+      return [id, traducao ? urlDo(traducao) : rota('textos', id)];
+    }),
+  ) as Alternativas;
+}
+
+/** Anterior (mais antigo) e próximo (mais novo) dentro do mesmo pilar. */
+export async function vizinhosDo(texto: Texto): Promise<{ anterior?: Texto; proximo?: Texto }> {
+  const doPilar = (await textosEm(idiomaDo(texto))).filter((t) => t.data.pilar === texto.data.pilar);
+  const i = doPilar.findIndex((t) => t.id === texto.id);
+  return { proximo: doPilar[i - 1], anterior: doPilar[i + 1] };
+}
+
+/** Quantos textos há em cada pilar (para a árvore da sidebar). */
+export async function contagemPorPilar(idioma: Idioma): Promise<Record<Pilar, number>> {
+  const textos = await textosEm(idioma);
+  const contagem = Object.fromEntries(Object.keys(pilares).map((p) => [p, 0])) as Record<Pilar, number>;
+  for (const t of textos) contagem[t.data.pilar]++;
+  return contagem;
+}
+
+export async function caminhosDosTextos(idioma: Idioma) {
+  const textos = await textosEm(idioma);
+  return textos.map((texto) => ({ params: { slug: slugDo(texto) }, props: { texto } }));
+}
+
+export function caminhosDosGalhos() {
+  return galhos.map((galho) => ({ params: { galho } }));
+}
+
+export function caminhosDosPilares() {
+  return galhos.flatMap((galho) => pilaresDo(galho).map((pilar) => ({ params: { galho, pilar } })));
+}

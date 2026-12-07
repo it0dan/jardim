@@ -1,0 +1,86 @@
+---
+import Icone from '@/components/icones/Icone.astro';
+import type { Idioma } from '@/i18n/config';
+import { useTraducoes } from '@/i18n/ui';
+
+interface Props { idioma: Idioma }
+const { idioma } = Astro.props;
+const t = useTraducoes(idioma);
+const rotulos = {
+  paginas: t('busca.paginas'), textos: t('busca.textos'), comandos: t('busca.comandos'), vazio: t('busca.vazio'), resultados: t('busca.resultados'),
+  cd: t('busca.help.cd'), cat: t('busca.help.cat'), lang: t('busca.help.lang'), theme: t('busca.help.theme'), tree: t('busca.help.tree'),
+};
+---
+<dialog id="paleta" class="paleta" closedby="any" aria-label={t('busca.titulo')} data-idioma={idioma} data-rotulos={JSON.stringify(rotulos)}>
+  <div class="paleta__caixa">
+    <label class="paleta__prompt" for="paleta-entrada">
+      <span class="mono acento">dan@arq:~$</span>
+      <span class="sr-only">{t('busca.titulo')}</span>
+    </label>
+    <input
+      id="paleta-entrada" data-paleta-entrada class="paleta__entrada mono"
+      type="search" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false"
+      role="combobox" aria-autocomplete="list" aria-controls="paleta-lista" aria-expanded="false"
+      placeholder={t('busca.placeholder')}
+    />
+    <button type="button" class="paleta__fechar" commandfor="paleta" command="close" aria-label={t('menu.fechar')}>
+      <Icone nome="fechar" tamanho={20} />
+    </button>
+  </div>
+  <ul id="paleta-lista" data-paleta-lista class="paleta__lista" role="listbox" aria-label={t('busca.titulo')}></ul>
+  <p class="paleta__rodape mono">
+    <span data-paleta-status role="status" aria-live="polite" class="paleta__status"></span>
+    <span class="a-partir-tablet">{t('busca.dica')}</span>
+  </p>
+</dialog>
+
+<script>
+  import { instalaPaleta } from '@/scripts/paleta';
+  instalaPaleta();
+</script>
+
+<style>
+  .paleta {
+    inline-size: min(100% - 2 * var(--espaco-xs), 40rem); max-inline-size: none;
+    max-block-size: min(70dvh, 36rem);
+    margin: calc(var(--safe-topo) + var(--espaco-xs)) auto auto;
+    padding: 0; border: 1px solid var(--line); border-radius: var(--radius-cartao);
+    background: var(--bg); color: var(--ink);
+    box-shadow: 0 24px 64px -24px color-mix(in oklab, black 70%, transparent);
+    flex-direction: column; overflow: hidden;
+    opacity: 0; translate: 0 -12px; scale: 0.98;
+    transition: opacity var(--duracao) var(--ease-saida), translate var(--duracao) var(--ease-saida), scale var(--duracao) var(--ease-saida),
+      display var(--duracao) allow-discrete, overlay var(--duracao) allow-discrete;
+    @media (width >= 48rem) { margin-block-start: 12vh; }
+  }
+  .paleta[open] { display: flex; opacity: 1; translate: 0 0; scale: 1; }
+  @starting-style { .paleta[open] { opacity: 0; translate: 0 -12px; scale: 0.98; } }
+  .paleta::backdrop { background: color-mix(in oklab, var(--bg) 55%, transparent); backdrop-filter: blur(4px); }
+
+  .paleta__caixa { display: flex; align-items: center; gap: var(--espaco-2xs); padding: var(--espaco-2xs) var(--espaco-2xs) var(--espaco-2xs) var(--espaco-s); border-block-end: 1px solid var(--line); }
+  .paleta__prompt { font-size: var(--passo--1); flex-shrink: 0; }
+  .paleta__entrada {
+    flex: 1; min-inline-size: 0; min-block-size: var(--alvo); border: 0; background: none; outline: none;
+    font-size: max(16px, var(--passo-0)); /* ≥ 16px evita zoom no iOS */
+    caret-color: var(--accent); caret-shape: block;
+    &::placeholder { color: var(--ink-muted); opacity: 0.7; }
+    &::-webkit-search-cancel-button { display: none; }
+  }
+  .paleta__fechar { display: grid; place-items: center; inline-size: var(--alvo); block-size: var(--alvo); border-radius: var(--radius-pilula); color: var(--ink-muted); }
+  .paleta__fechar:hover { background: var(--surface); color: var(--ink); }
+
+  .paleta__lista { flex: 1; overflow-y: auto; overscroll-behavior: contain; margin: 0; padding: var(--espaco-2xs); list-style: none; scroll-padding-block: var(--espaco-xs); }
+  .paleta__lista :global(.paleta__grupo) { padding: var(--espaco-xs) var(--espaco-xs) var(--espaco-3xs); font-family: var(--font-mono); font-size: var(--passo--2); color: var(--ink-muted); text-transform: lowercase; }
+  .paleta__lista :global(.paleta__item) {
+    display: grid; grid-template-columns: 1fr auto; gap: 2px var(--espaco-xs); align-items: baseline;
+    padding: var(--espaco-xs); border-radius: var(--radius-bloco); cursor: pointer; min-block-size: var(--alvo);
+  }
+  .paleta__lista :global(.paleta__item[aria-selected='true']) { background: var(--surface); box-shadow: inset 3px 0 0 var(--accent); }
+  .paleta__lista :global(.paleta__titulo) { font-weight: 600; font-size: var(--passo--1); }
+  .paleta__lista :global(.paleta__detalhe) { font-family: var(--font-mono); font-size: var(--passo--2); color: var(--ink-muted); text-align: end; }
+  .paleta__lista :global(.paleta__trecho) { grid-column: 1 / -1; font-size: var(--passo--1); color: var(--ink-muted); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .paleta__lista :global(mark) { background: none; color: var(--accent); font-weight: 600; }
+  .paleta__rodape { display: flex; justify-content: space-between; gap: var(--espaco-xs); padding: var(--espaco-2xs) var(--espaco-s); border-block-start: 1px solid var(--line); font-size: var(--passo--2); color: var(--ink-muted); }
+  .paleta__status[data-vazio] { color: var(--ink); }
+  @media (prefers-reduced-motion: reduce) { .paleta { transition: none; } }
+</style>

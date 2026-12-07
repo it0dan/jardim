@@ -1,0 +1,25 @@
+{
+  "name": "Danilo Amaral · arq",
+  "short_name": "arq",
+  "description": "Arquitetura, agentes e o que brota no caminho. / Arquitectura, agentes y lo que brota en el camino.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "orientation": "any",
+  "background_color": "#14271d",
+  "theme_color": "#14271d",
+  "lang": "pt-BR",
+  "categories": ["education", "books", "technology"],
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/icones/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icones/icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icones/icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Textos", "url": "/pt/textos/", "icons": [{ "src": "/icones/icone-192.png", "sizes": "192x192" }] },
+    { "name": "Textos (es)", "url": "/es/textos/", "icons": [{ "src": "/icones/icone-192.png", "sizes": "192x192" }] }
+  ]
+}

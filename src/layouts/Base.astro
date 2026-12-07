@@ -1,0 +1,134 @@
+---
+import '@/styles/global.css';
+import { Font } from 'astro:assets';
+import { idiomas, infoIdioma, type Idioma } from '@/i18n/config';
+import type { Alternativas, ChaveRota } from '@/i18n/rotas';
+import { useTraducoes } from '@/i18n/ui';
+import Navbar from '@/components/layout/Navbar.astro';
+import Rodape from '@/components/layout/Rodape.astro';
+import BarraInferior from '@/components/layout/BarraInferior.astro';
+import Gaveta from '@/components/layout/Gaveta.astro';
+import PaletaComandos from '@/components/PaletaComandos.astro';
+
+interface Props {
+  idioma: Idioma;
+  titulo: string;
+  descricao?: string;
+  /** URL desta mesma página em cada idioma (para o seletor e o hreflang). */
+  alternativas: Alternativas;
+  /** Item do menu marcado como atual. */
+  atual?: ChaveRota;
+  /** Caminho em mono mostrado no rodapé, ex.: "~/arq/textos". */
+  caminho?: string;
+  /** Galho de progresso de leitura na navbar (textos). */
+  progresso?: boolean;
+  /** Imagem OG (1200×630), relativa ao site. Padrão: gerada por scripts/og.mjs em /og/<caminho>.png */
+  imagem?: string;
+  tipo?: 'website' | 'article';
+  semIndexar?: boolean;
+}
+
+const {
+  idioma, titulo, alternativas, atual,
+  caminho = '~/arq', progresso = false, imagem, tipo = 'website', semIndexar = false,
+} = Astro.props;
+const t = useTraducoes(idioma);
+const descricao = Astro.props.descricao ?? t('site.descricao');
+const tituloCompleto = titulo === 'Danilo Amaral' ? titulo : `${titulo} · Danilo Amaral`;
+const canonica = new URL(Astro.url.pathname, Astro.site);
+// Imagem OG: cada página tem a sua (scripts/og.mjs desenha a partir dos data-* da meta).
+// Páginas fora do índice (404, offline) usam a da home do idioma.
+const caminhoOg = Astro.url.pathname.replace(/\/(index\.html)?$/, '').replace(/\.html$/, '');
+const ogPropria = !imagem && !semIndexar;
+const ogImagem = new URL(imagem ?? (semIndexar ? `/og/${idioma}.png` : `/og${caminhoOg}.png`), Astro.site);
+const ogAlt = semIndexar ? 'Danilo Amaral' : titulo === 'Danilo Amaral' ? `${titulo}: ${descricao}` : tituloCompleto;
+const especulacao = JSON.stringify({
+  prerender: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/*.json' } }] }, eagerness: 'moderate' }],
+});
+---
+<!doctype html>
+<html lang={infoIdioma[idioma].html} data-tema="raiz-escuro">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <!-- Tema antes da primeira pintura (sem piscar). Padrão: o do sistema. -->
+    <script is:inline>
+      (function () {
+        var p = 'auto';
+        try { p = localStorage.getItem('tema') || 'auto'; } catch (e) {}
+        var escuro = p === 'escuro' || (p === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.tema = escuro ? 'raiz-escuro' : 'raiz-claro';
+        document.documentElement.dataset.preferencia = p;
+      })();
+    </script>
+    <title>{tituloCompleto}</title>
+    <meta name="description" content={descricao} />
+    <link rel="canonical" href={canonica} />
+    {idiomas.map((id) => (
+      <link rel="alternate" hreflang={infoIdioma[id].html} href={new URL(alternativas[id], Astro.site)} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={new URL('/', Astro.site)} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icones/icone-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/icones/icone-180.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#14271d" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f1e7d6" media="(prefers-color-scheme: light)" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    {semIndexar && <meta name="robots" content="noindex" />}
+    <meta property="og:type" content={tipo} />
+    <meta property="og:site_name" content="Danilo Amaral" />
+    <meta property="og:title" content={tituloCompleto} />
+    <meta property="og:description" content={descricao} />
+    <meta property="og:url" content={canonica} />
+    <meta property="og:locale" content={infoIdioma[idioma].og} />
+    {idiomas.filter((id) => id !== idioma).map((id) => (
+      <meta property="og:locale:alternate" content={infoIdioma[id].og} />
+    ))}
+    <meta
+      property="og:image" content={ogImagem}
+      data-titulo={ogPropria ? titulo : undefined} data-caminho={ogPropria ? caminho : undefined}
+      data-descricao={ogPropria && titulo === 'Danilo Amaral' ? descricao : undefined}
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={ogImagem} />
+    <meta name="twitter:image:alt" content={ogAlt} />
+    <Font cssVariable="--fonte-inter" preload={[{ weight: '400', style: 'normal', subset: 'latin' }]} />
+    <Font cssVariable="--fonte-bricolage" preload={[{ subset: 'latin' }]} />
+    <Font cssVariable="--fonte-mono" />
+    <script type="speculationrules" is:inline set:html={especulacao} />
+  </head>
+  <body>
+    <a class="pular" href="#conteudo">{t('nav.pular')}</a>
+    <Navbar idioma={idioma} alternativas={alternativas} atual={atual} progresso={progresso} />
+    <main id="conteudo" tabindex="-1">
+      <slot />
+    </main>
+    <Rodape idioma={idioma} caminho={caminho} />
+    <BarraInferior idioma={idioma} atual={atual} />
+    <Gaveta idioma={idioma} alternativas={alternativas} atual={atual} caminhoAtual={Astro.url.pathname} />
+    <PaletaComandos idioma={idioma} />
+
+    <script>
+      import { instalaComandos } from '@/scripts/comandos';
+      import { instalaApp } from '@/scripts/app';
+      instalaComandos();
+      instalaApp();
+    </script>
+  </body>
+</html>
+
+<style>
+  .pular {
+    position: fixed; inset-inline-start: var(--espaco-s); inset-block-start: -100px; z-index: 50;
+    background: var(--accent); color: var(--on-accent); padding: var(--espaco-2xs) var(--espaco-s);
+    border-radius: var(--radius-bloco); font-weight: 600; text-decoration: none;
+  }
+  .pular:focus { inset-block-start: calc(var(--safe-topo) + var(--espaco-s)); }
+  main:focus { outline: none; }
+</style>

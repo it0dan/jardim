@@ -1,0 +1,6 @@
+# Uma palestra por arquivo. Mesmos dados nos dois idiomas; `idioma` é a língua em que foi dada.
+titulo: Palestra de exemplo
+evento: Evento de exemplo (troque ou apague este arquivo)
+local: São Paulo
+data: 2026-11-20
+idioma: pt

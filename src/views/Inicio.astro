@@ -1,0 +1,129 @@
+---
+import Base from '@/layouts/Base.astro';
+import Prompt from '@/components/Prompt.astro';
+import Arvore from '@/components/Arvore.astro';
+import BotaoLink from '@/components/BotaoLink.astro';
+import ListaTextos from '@/components/ListaTextos.astro';
+import ChuvaCaracteres from '@/components/efeitos/ChuvaCaracteres.astro';
+import Galho from '@/components/icones/Galho.astro';
+import Broto from '@/components/icones/Broto.astro';
+import Icone from '@/components/icones/Icone.astro';
+import CabecaSecao from '@/components/CabecaSecao.astro';
+import type { Idioma } from '@/i18n/config';
+import { alternativasDe, menu, rota, rotaTextos } from '@/i18n/rotas';
+import { galhos, nomesRotas, pilares, pilaresDo, useTraducoes } from '@/i18n/ui';
+import { textosEm } from '@/lib/textos';
+
+interface Props { idioma: Idioma }
+const { idioma } = Astro.props;
+const t = useTraducoes(idioma);
+const todos = await textosEm(idioma);
+const recentes = todos.slice(0, 3);
+const compilado = new Date();
+const login = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Sao_Paulo' }).format(compilado).replace(',', '');
+const mapa = menu.map((chave) => ({
+  nome: nomesRotas[chave][idioma].pasta,
+  nota: nomesRotas[chave][idioma].nota,
+  href: rota(chave, idioma),
+  filhos: [],
+}));
+---
+<Base idioma={idioma} titulo="Danilo Amaral" alternativas={alternativasDe('inicio')} atual="inicio">
+  <section class="heroi">
+    <ChuvaCaracteres />
+    <div class="heroi__grade container--largo">
+      <div class="heroi__texto">
+        <div class="motd mono" aria-hidden="true">
+          <p>arq 2027 LTS GNU/Linux · tty1 · {idioma === 'pt' ? 'pt_BR' : 'es_419'}.UTF-8</p>
+          <p>Last login: <span data-ultimo-login>{login}</span> · {todos.length} *.md</p>
+        </div>
+        <Prompt comando="whoami" />
+        <h1>{t('inicio.titulo')}</h1>
+        <p class="lead">{t('inicio.lead')}</p>
+        <div class="heroi__acoes">
+          <BotaoLink href={rota('textos', idioma)} folha>{t('inicio.cta')}</BotaoLink>
+          <BotaoLink href={rota('sobre', idioma)} variante="terminal">whoami<span class="sr-only"> · {t('inicio.cta2')}</span></BotaoLink>
+        </div>
+      </div>
+      <div class="heroi__mapa">
+        <div class="heroi__mapa-topo">
+          <span class="rotulo"><span class="acento">$</span> tree -L 1 ~/arq</span>
+          <Broto tamanho={40} />
+        </div>
+        <Arvore raiz="~/arq/" itens={mapa} rotulo={t('inicio.mapa')} />
+      </div>
+    </div>
+  </section>
+
+  <section class="container--largo secao" aria-labelledby="galhos-titulo">
+    <Galho semente={11} />
+    <CabecaSecao id="galhos-titulo" comando="tree -d -L 1 textos/">{t('inicio.galhos')}</CabecaSecao>
+    <ul role="list" class="galhos">
+      {galhos.map((g) => (
+        <li class="galho-cartao surge desenha-no-hover">
+          <a href={rotaTextos(idioma, g)} class="galho-cartao__link">
+            <span class="mono acento">cd {g}/</span>
+          </a>
+          <p class="mudo">{t(`galho.${g}`)}</p>
+          <ul role="list" class="galho-cartao__pilares">
+            {pilaresDo(g).map((p) => (
+              <li><Icone nome={p} tamanho={22} /><span>{pilares[p][idioma]}</span></li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="container--largo secao" aria-labelledby="recentes-titulo">
+    <CabecaSecao id="recentes-titulo" comando="ls -t textos/ | head -3">
+      {t('inicio.recentes')}
+      <BotaoLink slot="acao" href={rota('textos', idioma)} variante="terminal">ls<span class="sr-only"> · {t('inicio.todos')}</span></BotaoLink>
+    </CabecaSecao>
+    <ListaTextos idioma={idioma} textos={recentes} />
+  </section>
+</Base>
+
+<style>
+  .heroi { position: relative; isolation: isolate; overflow: clip; padding-block: var(--espaco-l) var(--espaco-xl); @media (width >= 48rem) { padding-block: var(--espaco-xl-3xl); } }
+  /* minmax(0, 1fr): sem isso a coluna cresce até a largura da árvore e corta o texto no celular */
+  .heroi__grade { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--espaco-l); align-items: end; }
+  .heroi__texto, .heroi__mapa { min-inline-size: 0; }
+  .motd { font-size: var(--passo--2); color: var(--ink-muted); margin-block-end: var(--espaco-s); line-height: 1.6; overflow-wrap: anywhere; }
+  @container conteudo (width >= 56rem) { .heroi__grade { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: var(--espaco-xl); } }
+  .heroi h1 { font-size: var(--passo-5); margin-block-end: var(--espaco-s); }
+  @media (width >= 48rem) { .heroi h1 { font-size: var(--passo-6); max-inline-size: 15ch; } }
+  .heroi .lead { margin-block-end: var(--espaco-m); }
+  .heroi__acoes { display: flex; flex-wrap: wrap; gap: var(--espaco-xs); }
+  .heroi__mapa {
+    padding: var(--espaco-m); border-radius: var(--radius-painel);
+    background: color-mix(in oklab, var(--surface) 92%, transparent);
+    border: 1px solid var(--line);
+  }
+  .heroi__mapa-topo { display: flex; justify-content: space-between; align-items: flex-end; margin-block-end: var(--espaco-xs); }
+
+
+  .galhos { container: galhos / inline-size; display: grid; gap: var(--espaco-s); grid-template-columns: minmax(0, 1fr); margin: 0; }
+  @container conteudo (width >= 48rem) { .galhos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .galho-cartao {
+    position: relative; display: flex; flex-direction: column; gap: var(--espaco-2xs);
+    padding: var(--espaco-m); border-radius: var(--radius-cartao); background: var(--surface);
+    border: 1px solid transparent; transition: border-color var(--duracao), translate var(--duracao) var(--ease-saida);
+  }
+  .galho-cartao:has(a:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+  @media (hover: hover) { .galho-cartao:hover { border-color: var(--line); translate: 0 -3px; } }
+  .galho-cartao__link { font-size: var(--passo-1); text-decoration: none; font-weight: 600; }
+  .galho-cartao__link:focus-visible { outline: none; }
+  .galho-cartao__link::after { content: ''; position: absolute; inset: 0; }
+  .galho-cartao__pilares { display: flex; flex-wrap: wrap; gap: var(--espaco-2xs) var(--espaco-s); margin: var(--espaco-2xs) 0 0; font-size: var(--passo--1); }
+  .galho-cartao__pilares li { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); }
+  .galho-cartao__pilares :global(.icone) { color: var(--primary); }
+</style>
+
+<script>
+  // "Last login" com a hora de agora, no fuso de quem visita.
+  document.querySelectorAll('[data-ultimo-login]').forEach((el) => {
+    el.textContent = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })
+      .format(new Date()).replace(',', '');
+  });
+</script>

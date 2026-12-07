@@ -1,0 +1,37 @@
+---
+/**
+ * Logo arq inline (mesma geometria de arq-logo-raiz-*.svg, grade 270×190).
+ * As cores vêm dos papéis do tema, então funciona no claro e no escuro.
+ * O broto balança ao carregar; as raízes se redesenham no hover.
+ */
+interface Props { largura?: number; class?: string }
+const { largura = 72, class: classe } = Astro.props;
+---
+<svg class:list={['logo', classe]} viewBox="0 0 270 190" width={largura} height={Math.round((largura * 190) / 270)} aria-hidden="true" focusable="false">
+  <g class="logo__letras">
+    <circle cx="44" cy="82" r="34" /><line x1="78" y1="48" x2="78" y2="116" />
+    <line x1="108" y1="48" x2="108" y2="116" /><path d="M108 82 Q108 48 146 48" />
+    <circle cx="204" cy="82" r="34" /><line x1="238" y1="48" x2="238" y2="148" />
+  </g>
+  <path class="logo__broto" d="M150 46 Q154 20 180 18 Q176 44 150 46 Z" />
+  <g class="logo__raizes">
+    <path pathLength="1" d="M238 148 Q238 168 220 180" />
+    <line pathLength="1" x1="238" y1="150" x2="238" y2="184" />
+    <path pathLength="1" d="M238 148 Q238 168 256 180" />
+  </g>
+</svg>
+
+<style>
+  .logo { overflow: visible; view-transition-name: logo; }
+  .logo__letras { fill: none; stroke: var(--logo-traco); stroke-width: var(--stroke-logo); stroke-linecap: round; stroke-linejoin: round; }
+  .logo__broto { fill: var(--leaf); transform-box: fill-box; transform-origin: 0% 100%; }
+  .logo__raizes { fill: none; stroke: var(--root); stroke-width: var(--stroke-raiz); stroke-linecap: round; }
+  .logo__raizes > * { stroke-dasharray: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .logo__broto { animation: balanca 1.4s var(--ease-saida) 300ms; }
+    :global(a:is(:hover, :focus-visible)) > .logo .logo__raizes > * { animation: desenha 700ms var(--ease-saida) both; }
+    :global(a:is(:hover, :focus-visible)) > .logo .logo__raizes > :nth-child(2) { animation-delay: 90ms; }
+    :global(a:is(:hover, :focus-visible)) > .logo .logo__raizes > :nth-child(3) { animation-delay: 180ms; }
+    :global(a:is(:hover, :focus-visible)) > .logo .logo__broto { animation: balanca 900ms var(--ease-saida); }
+  }
+</style>

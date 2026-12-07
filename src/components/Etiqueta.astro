@@ -1,0 +1,16 @@
+---
+/** Etiqueta de tema com # em acento. No máximo três por peça. */
+interface Props { href?: string }
+const { href } = Astro.props;
+const Tag = href ? 'a' : 'span';
+---
+<Tag class="etiqueta" href={href}><span class="hash" aria-hidden="true">#</span><slot /></Tag>
+
+<style>
+  .etiqueta {
+    display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px;
+    border-radius: var(--radius-pilula); background: var(--surface-2); color: var(--ink);
+    font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 600; line-height: 1.4; text-decoration: none;
+  }
+  .hash { color: var(--accent); }
+</style>

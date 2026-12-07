@@ -1,0 +1,13 @@
+/*
+ * Entrada de estilos do site. Ordem das camadas: quem vem depois ganha.
+ * Cores sempre pelos papéis da marca (var(--bg), var(--ink)…), nunca por hexadecimal.
+ */
+@layer reset, tokens, base, layout, componentes, utilidades;
+
+@import './reset.css' layer(reset);
+@import './tokens.css' layer(tokens);
+@import './fluido.css' layer(tokens);
+@import './base.css' layer(base);
+@import './layout.css' layer(layout);
+@import './movimento.css' layer(componentes);
+@import './utilidades.css' layer(utilidades);

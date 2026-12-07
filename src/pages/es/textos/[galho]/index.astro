@@ -1,0 +1,9 @@
+---
+import Textos from '@/views/Textos.astro';
+import { caminhosDosGalhos } from '@/lib/textos';
+import type { Galho } from '@/i18n/ui';
+
+export const getStaticPaths = caminhosDosGalhos;
+const { galho } = Astro.params as { galho: Galho };
+---
+<Textos idioma="es" galho={galho} />

@@ -1,0 +1,47 @@
+---
+/**
+ * Ícone de traço da marca. Cada forma ganha pathLength="1", então qualquer
+ * ancestral com a classe `desenha-no-hover` faz o traço se redesenhar no hover/foco.
+ */
+import { desenhos, type NomeIcone } from './desenhos';
+
+interface Props {
+  nome: NomeIcone;
+  tamanho?: number | string;
+  /** Texto acessível. Sem ele, o ícone é decorativo (aria-hidden). */
+  rotulo?: string;
+  class?: string;
+}
+const { nome, tamanho = 24, rotulo, class: classe } = Astro.props;
+const corpo = desenhos[nome].replace(/<(path|line|circle|ellipse|rect)\b/g, '<$1 pathLength="1"');
+---
+<svg
+  class:list={['icone', `icone--${nome}`, classe]}
+  viewBox="0 0 48 48"
+  width={tamanho}
+  height={tamanho}
+  fill="none"
+  stroke="currentColor"
+  stroke-width="3.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  role={rotulo ? 'img' : undefined}
+  aria-label={rotulo}
+  aria-hidden={rotulo ? undefined : 'true'}
+  focusable="false"
+  set:html={corpo}
+/>
+
+<style is:global>
+  .icone { flex-shrink: 0; overflow: visible; }
+  .icone :is(path, line, circle, ellipse, rect) { stroke-dasharray: 1; stroke-dashoffset: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    :is(a, button, .desenha-no-hover):is(:hover, :focus-visible) > .icone :is(path, line, circle, ellipse, rect),
+    .desenha-no-hover:is(:hover, :focus-visible) .icone :is(path, line, circle, ellipse, rect) {
+      animation: desenha 700ms var(--ease-saida) both;
+    }
+    :is(a, button):is(:hover, :focus-visible) > .icone :nth-child(2) { animation-delay: 80ms; }
+    :is(a, button):is(:hover, :focus-visible) > .icone :nth-child(3) { animation-delay: 160ms; }
+    :is(a, button):is(:hover, :focus-visible) > .icone :nth-child(n + 4) { animation-delay: 220ms; }
+  }
+</style>

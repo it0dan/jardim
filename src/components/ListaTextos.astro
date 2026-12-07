@@ -1,0 +1,29 @@
+---
+import CartaoTexto from './CartaoTexto.astro';
+import Broto from './icones/Broto.astro';
+import type { Idioma } from '@/i18n/config';
+import { useTraducoes } from '@/i18n/ui';
+import type { Texto } from '@/lib/textos';
+
+interface Props { idioma: Idioma; textos: Texto[] }
+const { idioma, textos } = Astro.props;
+const t = useTraducoes(idioma);
+---
+{textos.length === 0
+  ? (
+    <div class="vazio">
+      <Broto tamanho={64} />
+      <p class="mono mudo">{t('textos.vazio')}</p>
+    </div>
+  )
+  : (
+    <ul role="list" class="grade-cartoes">
+      {textos.map((texto) => <li><CartaoTexto idioma={idioma} texto={texto} /></li>)}
+    </ul>
+  )}
+
+<style>
+  ul { margin: 0; }
+  li { display: grid; }
+  .vazio { display: grid; justify-items: start; gap: var(--espaco-xs); padding: var(--espaco-l); border: 1px dashed var(--line); border-radius: var(--radius-cartao); }
+</style>

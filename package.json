@@ -1,0 +1,30 @@
+{
+  "name": "daniloamaral.me",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build && node scripts/og.mjs && pagefind --site dist",
+    "preview": "astro preview",
+    "sync:marca": "node scripts/sync-marca.mjs",
+    "test": "playwright test",
+    "test:update": "playwright test --update-snapshots"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@fontsource/bricolage-grotesque": "^5.3.1",
+    "@fontsource/inter": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@playwright/test": "^1.65.2",
+    "pagefind": "^1.6.0",
+    "satori": "^0.64.3",
+    "sharp": "^0.35.6",
+    "typescript": "^6.0.3"
+  }
+}

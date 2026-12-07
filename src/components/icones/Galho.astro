@@ -1,0 +1,128 @@
+---
+/**
+ * Galho divisor: cresce da esquerda para a direita conforme entra na tela
+ * e, à medida que passa por cada ponto, brota um galhinho com folha(s),
+ * alternando para cima e para baixo. Termina com um broto na ponta.
+ *
+ * - Ligado ao scroll (animation-timeline: view()) onde o navegador suporta;
+ *   nos outros, cresce uma vez por tempo.
+ * - Em telas estreitas (container query) metade dos galhinhos some, para não pesar.
+ * - Com movimento reduzido, aparece pronto.
+ */
+interface Props { class?: string; semente?: number }
+const { class: classe, semente = 7 } = Astro.props;
+
+function aleatorio(s: number) {
+  return () => {
+    s |= 0; s = (s + 0x6d2b79f5) | 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const r = aleatorio(semente);
+
+// Trecho do scroll (em % do "cover") em que o galho cresce.
+const INICIO = 4;
+const FIM = 42;
+const NOS = 11;
+const nos = Array.from({ length: NOS }, (_, i) => {
+  const p = (i + 0.6 + (r() - 0.5) * 0.5) / (NOS + 0.4); // posição ao longo do galho (0–1)
+  const ini = INICIO + (FIM - INICIO) * p;
+  return {
+    p,
+    cima: i % 2 === 0,
+    denso: i % 4 === 1 || i % 4 === 2, // some nas telas estreitas (alternando cima e baixo)
+    duplo: r() > 0.55, // ganha uma segunda folha
+    escala: 0.8 + r() * 0.45,
+    giro: Math.round((r() - 0.5) * 24),
+    ini: ini.toFixed(1),
+    fim: (ini + 7).toFixed(1),
+    atraso: Math.round(p * 1100),
+  };
+});
+---
+<div class:list={['galho', classe]} role="separator">
+  <div class="galho__trilho" aria-hidden="true">
+    <span class="galho__linha"></span>
+    {nos.map((n) => (
+      <span
+        class:list={['galho__no', n.cima ? 'galho__no--cima' : 'galho__no--baixo', { 'galho__no--denso': n.denso }]}
+        style={`--p:${n.p.toFixed(3)};--escala:${n.escala.toFixed(2)};--giro:${n.giro}deg;--ini:${n.ini}%;--fim:${n.fim}%;--atraso:${n.atraso}ms`}
+      >
+        <svg viewBox="0 0 32 32" width="24" height="24" focusable="false">
+          <path class="galho__ramo" pathLength="1" d="M4 30 Q6 18 16 12" />
+          <path class="galho__folha" d="M15 13 Q16 3 27 2 Q25 12 15 13 Z" />
+          {n.duplo && <path class="galho__folha galho__folha--2" d="M8 22 Q2 15 3 8 Q10 12 8 22 Z" />}
+        </svg>
+      </span>
+    ))}
+    <span class="galho__broto">
+      <svg viewBox="0 0 32 32" width="16" height="16" focusable="false">
+        <path class="galho__folha" d="M4 16 Q12 4 28 6 Q22 20 4 16 Z" />
+      </svg>
+    </span>
+  </div>
+</div>
+
+<style>
+  .galho { container: galho / inline-size; margin-block: var(--espaco-s); }
+  .galho__trilho { position: relative; block-size: 48px; }
+
+  .galho__linha {
+    position: absolute; inset-inline: 0 14px; inset-block-start: 50%; translate: 0 -50%;
+    block-size: var(--stroke-galho); border-radius: var(--radius-pilula); background: var(--branch);
+    transform-origin: 0 50%;
+  }
+
+  /* Cada nó nasce sobre a linha, na posição --p */
+  .galho__no {
+    position: absolute; inset-block-start: 50%;
+    inset-inline-start: calc((100% - 14px) * var(--p) - 3px);
+    inline-size: 24px; block-size: 24px; translate: 0 -100%;
+    transform-origin: 3px 100%;
+    rotate: var(--giro); scale: var(--escala);
+  }
+  .galho__no--baixo { translate: 0 0; transform-origin: 3px 0; }
+  .galho__no--baixo svg { transform: scaleY(-1); }
+  .galho__no svg, .galho__broto svg { display: block; overflow: visible; }
+
+  .galho__ramo { fill: none; stroke: var(--branch); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; }
+  .galho__folha { fill: var(--leaf); transform-box: fill-box; transform-origin: 0% 100%; }
+  .galho__folha--2 { fill: color-mix(in oklab, var(--leaf) 65%, var(--bg)); transform-origin: 100% 100%; }
+  .galho__no--baixo .galho__folha { fill: color-mix(in oklab, var(--leaf) 80%, var(--bg)); }
+
+  .galho__broto {
+    position: absolute; inset-block-start: 50%; inset-inline-end: 0; translate: 0 -50%;
+    transform-origin: 0 50%;
+  }
+  .galho__broto .galho__folha { transform-origin: 0% 50%; }
+
+  /* Telas estreitas: menos galhinhos */
+  @container galho (width < 34rem) { .galho__no--denso { display: none; } }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Sem scroll-driven: cresce uma vez por tempo */
+    .galho__linha { animation: galho-cresce 1.1s var(--ease-saida) both; }
+    .galho__ramo { animation: ramo-desenha 380ms var(--ease-saida) both; animation-delay: var(--atraso); }
+    .galho__no .galho__folha { animation: brota 420ms var(--ease-broto) both; animation-delay: calc(var(--atraso) + 220ms); }
+    .galho__no .galho__folha--2 { animation-delay: calc(var(--atraso) + 340ms); }
+    .galho__broto { animation: brota 500ms var(--ease-broto) 1.1s both; }
+
+    /* Com scroll-driven: o galho acompanha a rolagem e cada nó brota quando a linha passa por ele */
+    @supports (animation-timeline: view()) {
+      .galho__linha, .galho__ramo, .galho__no .galho__folha, .galho__broto {
+        animation-timeline: view(); animation-delay: 0s; animation-timing-function: linear;
+      }
+      .galho__trilho { view-timeline: --galho block; }
+      .galho__linha { animation-timeline: --galho; animation-range: cover 4% cover 42%; }
+      .galho__ramo { animation-timeline: --galho; animation-range: cover var(--ini) cover calc(var(--ini) + 4%); }
+      .galho__no .galho__folha { animation-timeline: --galho; animation-range: cover calc(var(--ini) + 3%) cover var(--fim); }
+      .galho__no .galho__folha--2 { animation-range: cover calc(var(--ini) + 5%) cover calc(var(--fim) + 2%); }
+      .galho__broto { animation-timeline: --galho; animation-range: cover 41% cover 47%; }
+    }
+  }
+  @keyframes galho-cresce { from { scale: 0 1; } to { scale: 1 1; } }
+  /* opacidade junto: sem ela, a ponta redonda do traço aparece como um ponto antes de crescer */
+  @keyframes ramo-desenha { from { stroke-dashoffset: 1; opacity: 0; } 15% { opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
+</style>

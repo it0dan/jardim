@@ -1,0 +1,53 @@
+/* Escala fluida (estilo Utopia): 360px → 1440px. Tipo 16→18px, razão 1,2 → 1,25. */
+:root {
+  --passo--2: clamp(0.8125rem, 0.7917rem + 0.0926vw, 0.8750rem); /* piso de 13px: nada menor que isso */
+  --passo--1: clamp(0.8333rem, 0.8111rem + 0.0988vw, 0.9000rem);
+  --passo-0: clamp(1.0000rem, 0.9583rem + 0.1852vw, 1.1250rem);
+  --passo-1: clamp(1.2000rem, 1.1312rem + 0.3056vw, 1.4063rem);
+  --passo-2: clamp(1.4400rem, 1.3341rem + 0.4708vw, 1.7578rem);
+  --passo-3: clamp(1.7280rem, 1.5716rem + 0.6952vw, 2.1973rem);
+  --passo-4: clamp(2.0736rem, 1.8493rem + 0.9970vw, 2.7466rem);
+  --passo-5: clamp(2.4883rem, 2.1734rem + 1.3999vw, 3.4332rem);
+  --passo-6: clamp(2.9860rem, 2.5508rem + 1.9341vw, 4.2915rem);
+
+  --espaco-3xs: clamp(0.2500rem, 0.2396rem + 0.0463vw, 0.2813rem);
+  --espaco-2xs: clamp(0.5000rem, 0.4792rem + 0.0926vw, 0.5625rem);
+  --espaco-xs: clamp(0.7500rem, 0.7188rem + 0.1389vw, 0.8438rem);
+  --espaco-s: clamp(1.0000rem, 0.9583rem + 0.1852vw, 1.1250rem);
+  --espaco-m: clamp(1.5000rem, 1.4375rem + 0.2778vw, 1.6875rem);
+  --espaco-l: clamp(2.0000rem, 1.9167rem + 0.3704vw, 2.2500rem);
+  --espaco-xl: clamp(3.0000rem, 2.8750rem + 0.5556vw, 3.3750rem);
+  --espaco-2xl: clamp(4.0000rem, 3.8333rem + 0.7407vw, 4.5000rem);
+  --espaco-3xl: clamp(6.0000rem, 5.7500rem + 1.1111vw, 6.7500rem);
+  --espaco-s-l: clamp(1.0000rem, 0.5833rem + 1.8519vw, 2.2500rem);
+  --espaco-m-xl: clamp(1.5000rem, 0.8750rem + 2.7778vw, 3.3750rem);
+  --espaco-l-2xl: clamp(2.0000rem, 1.1667rem + 3.7037vw, 4.5000rem);
+  --espaco-xl-3xl: clamp(3.0000rem, 1.7500rem + 5.5556vw, 6.7500rem);
+
+  /* Medidas da casca */
+  --calha: var(--espaco-s-l);
+  --largura-texto: 68ch;
+  --largura-max: 76rem;
+  --sidebar: 17rem;
+  --navbar-altura: 4rem;
+  --barra-altura: 4.25rem;
+  --alvo: 44px;
+  --safe-baixo: env(safe-area-inset-bottom, 0px);
+  --safe-topo: env(safe-area-inset-top, 0px);
+
+  /* Fontes (variáveis definidas pela Fonts API do Astro, com fallback) */
+  --font-titulo: var(--fonte-bricolage, 'Bricolage Grotesque'), system-ui, sans-serif;
+  --font-sans: var(--fonte-inter, 'Inter'), system-ui, sans-serif;
+  --font-mono: var(--fonte-mono, 'JetBrains Mono'), ui-monospace, monospace;
+
+  /* Movimento */
+  --ease-broto: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-saida: cubic-bezier(0.22, 1, 0.36, 1);
+  --duracao-rapida: 160ms;
+  --duracao: 280ms;
+  --duracao-lenta: 600ms;
+}
+
+/* Traço do logo: creme no escuro, mata no claro (como os SVGs da marca). */
+[data-tema$='escuro'] { --logo-traco: var(--ink); color-scheme: dark; }
+[data-tema$='claro'] { --logo-traco: var(--primary); color-scheme: light; }

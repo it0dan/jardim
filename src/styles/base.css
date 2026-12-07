@@ -1,0 +1,56 @@
+html {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 100%;
+  line-height: 1.65;
+  scroll-padding-block-start: calc(var(--navbar-altura) + var(--espaco-m));
+  scrollbar-color: var(--line) transparent;
+  accent-color: var(--accent);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body { font-size: var(--passo-0); }
+
+h1, h2, h3, h4 {
+  font-family: var(--font-titulo);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+h1 { font-size: var(--passo-5); }
+@media (width < 30rem) { h1 { hyphens: auto; hyphenate-limit-chars: 10 4 4; } }
+h2 { font-size: var(--passo-3); }
+h3 { font-size: var(--passo-1); line-height: 1.25; }
+
+p, li, dd, blockquote { text-wrap: pretty; }
+
+a {
+  color: var(--primary);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: color var(--duracao-rapida), text-decoration-color var(--duracao-rapida);
+  @media (hover: hover) { &:hover { text-decoration-thickness: 2px; } }
+}
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: var(--radius-bloco); }
+
+code, kbd, pre, samp { font-family: var(--font-mono); font-size: 0.9em; }
+:not(pre) > code { background: var(--surface); padding: 0.1em 0.35em; border-radius: var(--radius-bloco); }
+pre { background: var(--surface); padding: var(--espaco-s); border-radius: var(--radius-cartao); overflow-x: auto; line-height: 1.5; }
+kbd {
+  display: inline-block; padding: 0 0.4em; min-inline-size: 1.6em; text-align: center;
+  border: 1px solid var(--line); border-block-end-width: 2px; border-radius: var(--radius-bloco);
+  font-size: var(--passo--2); line-height: 1.6; color: var(--ink-muted);
+}
+::selection { background: var(--primary); color: var(--on-primary); }
+hr { border: 0; block-size: 1px; background: var(--line); }
+
+/* Alto contraste e cores forçadas */
+@media (prefers-contrast: more) {
+  :root { --ink-muted: var(--ink); --line: var(--ink-muted); }
+}
+@media (forced-colors: active) {
+  .arq-folha, .folha-svg { forced-color-adjust: none; }
+}

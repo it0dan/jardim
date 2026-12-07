@@ -1,0 +1,38 @@
+---
+import { idiomas, infoIdioma, type Idioma } from '@/i18n/config';
+import type { Alternativas } from '@/i18n/rotas';
+import { useTraducoes } from '@/i18n/ui';
+
+interface Props {
+  idioma: Idioma;
+  alternativas: Alternativas;
+}
+const { idioma, alternativas } = Astro.props;
+---
+<ul class="idiomas" role="list" aria-label={useTraducoes(idioma)('idioma.rotulo')}>
+  {idiomas.map((id) => (
+    <li>
+      {id === idioma
+        ? <span aria-current="true" class="atual" title={infoIdioma[id].rotulo}>{infoIdioma[id].curto}</span>
+        : <a href={alternativas[id]} hreflang={infoIdioma[id].html} lang={infoIdioma[id].html} title={useTraducoes(id)('idioma.trocar')}>{infoIdioma[id].curto}</a>}
+    </li>
+  ))}
+</ul>
+
+<style>
+  .idiomas { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; font-family: var(--font-mono); font-size: var(--passo--1); }
+  .idiomas > li + li::before { content: '/'; color: var(--line); }
+  a, .atual { display: inline-grid; place-items: center; min-inline-size: 36px; min-block-size: var(--alvo); padding-inline: 4px; border-radius: var(--radius-bloco); }
+  a { color: var(--ink-muted); text-decoration: none; }
+  a:hover { color: var(--ink); }
+  .atual { color: var(--accent); }
+</style>
+
+<script>
+  // Lembra a escolha para a próxima visita à raiz "/".
+  document.querySelectorAll<HTMLAnchorElement>('.idiomas a[hreflang]').forEach((link) => {
+    link.addEventListener('click', () => {
+      try { localStorage.setItem('idioma', link.hreflang.slice(0, 2)); } catch {}
+    });
+  });
+</script>

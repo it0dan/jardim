@@ -1,0 +1,19 @@
+---
+/** Linha de comando com o prompt em acento e o cursor piscando. Um cursor por página. */
+interface Props {
+  comando?: string;
+  caminho?: string;
+  usuario?: string;
+  cursor?: boolean;
+  as?: 'p' | 'div';
+}
+const { comando, caminho = '~', usuario = 'dan@arq', cursor = true, as: Tag = 'p' } = Astro.props;
+---
+<Tag class="prompt">
+  <span class="prompt__user">{usuario}:{caminho}$ </span>{comando && <span>{comando}</span>}{cursor && <span class="arq-cursor" aria-hidden="true"></span>}
+</Tag>
+
+<style>
+  .prompt { margin: 0 0 var(--espaco-s); font-family: var(--font-mono); font-size: var(--passo--1); line-height: 1.5; color: var(--ink); overflow-wrap: anywhere; }
+  .prompt__user { color: var(--accent); }
+</style>

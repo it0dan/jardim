@@ -1,0 +1,29 @@
+---
+/** Broto: caule que se desenha e duas folhas que nascem. Marca começo e novidade. */
+interface Props { tamanho?: number | string; class?: string }
+const { tamanho = 56, class: classe } = Astro.props;
+---
+<svg class:list={['broto', classe]} viewBox="0 0 100 80" width={tamanho} aria-hidden="true" focusable="false">
+  <path class="broto__caule" pathLength="1" d="M50 76 Q50 56 50 36" />
+  <path class="broto__folha broto__folha--1" d="M50 40 Q54 14 80 12 Q76 38 50 40 Z" />
+  <path class="broto__folha broto__folha--2" d="M50 52 Q44 32 22 30 Q28 50 50 52 Z" />
+</svg>
+
+<style>
+  .broto { overflow: visible; block-size: auto; }
+  .broto__caule { fill: none; stroke: var(--branch); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 1; }
+  .broto__folha { transform-box: fill-box; }
+  .broto__folha--1 { fill: var(--leaf); transform-origin: 0% 100%; }
+  .broto__folha--2 { fill: color-mix(in oklab, var(--leaf) 65%, var(--bg)); transform-origin: 100% 100%; }
+  @media (prefers-reduced-motion: no-preference) {
+    .broto__caule { animation: desenha 700ms var(--ease-saida) both; }
+    .broto__folha--2 { animation: brota 600ms var(--ease-broto) 500ms both; }
+    .broto__folha--1 { animation: brota 600ms var(--ease-broto) 750ms both; }
+    @supports (animation-timeline: view()) {
+      .broto__caule, .broto__folha { animation-timeline: view(); animation-delay: 0s; animation-timing-function: linear; }
+      .broto__caule { animation-range: entry 0% cover 30%; }
+      .broto__folha--2 { animation-range: entry 40% cover 35%; }
+      .broto__folha--1 { animation-range: entry 60% cover 40%; }
+    }
+  }
+</style>

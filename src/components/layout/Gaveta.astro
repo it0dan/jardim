@@ -1,0 +1,110 @@
+---
+/**
+ * Gaveta lateral (celular). <dialog> modal: prende o foco, fecha com Esc e com toque fora (closedby="any").
+ * Aberta por <button commandfor="gaveta" command="show-modal"> (Invoker Commands), com fallback em JS.
+ */
+import Arvore, { type NoDaArvore } from '@/components/Arvore.astro';
+import Icone from '@/components/icones/Icone.astro';
+import Broto from '@/components/icones/Broto.astro';
+import SeletorIdioma from '@/components/SeletorIdioma.astro';
+import SeletorTema from './SeletorTema.astro';
+import type { Idioma } from '@/i18n/config';
+import { menu, rota, rotaTextos, type Alternativas, type ChaveRota } from '@/i18n/rotas';
+import { galhos, nomesRotas, pilares, pilaresDo, useTraducoes } from '@/i18n/ui';
+
+interface Props { idioma: Idioma; alternativas: Alternativas; atual?: ChaveRota; caminhoAtual: string }
+const { idioma, alternativas, atual, caminhoAtual } = Astro.props;
+const t = useTraducoes(idioma);
+
+const mapa: NoDaArvore[] = menu.map((chave) => ({
+  nome: nomesRotas[chave][idioma].pasta,
+  href: rota(chave, idioma),
+  atual: chave === atual && caminhoAtual === rota(chave, idioma),
+  filhos: chave === 'textos'
+    ? galhos.map((galho) => ({
+        nome: galho,
+        href: rotaTextos(idioma, galho),
+        atual: caminhoAtual === rotaTextos(idioma, galho),
+        filhos: pilaresDo(galho).map((p) => ({
+          nome: p,
+          href: rotaTextos(idioma, galho, p),
+          atual: caminhoAtual === rotaTextos(idioma, galho, p),
+        })),
+      }))
+    : undefined,
+}));
+---
+<dialog id="gaveta" class="gaveta" closedby="any" aria-labelledby="gaveta-titulo">
+  <div class="gaveta__topo">
+    <Broto tamanho={36} />
+    <h2 id="gaveta-titulo" class="mono"><span class="acento">$</span> tree ~<span class="sr-only"> · {t('menu.titulo')}</span></h2>
+    <button type="button" class="gaveta__fechar" commandfor="gaveta" command="close" aria-label={t('menu.fechar')}>
+      <Icone nome="fechar" tamanho={22} />
+    </button>
+  </div>
+  <nav class="gaveta__atalhos" aria-label={t('menu.atalhos')}>
+    {(['inicio', 'palestras'] as const).map((chave) => (
+      <a href={rota(chave, idioma)} aria-current={chave === atual ? 'page' : undefined}>
+        <Icone nome={chave} tamanho={20} />
+        <span class="mono">{nomesRotas[chave][idioma].cmd}</span><span class="sr-only"> · {nomesRotas[chave][idioma].menu}</span>
+      </a>
+    ))}
+  </nav>
+  <div class="gaveta__corpo">
+    <Arvore raiz="~/arq/" itens={mapa} rotulo={t('menu.titulo')} />
+  </div>
+  <div class="gaveta__rodape">
+    <SeletorIdioma idioma={idioma} alternativas={alternativas} />
+    <SeletorTema idioma={idioma} />
+    <button type="button" class="gaveta__instalar" data-instalar hidden>
+      <Icone nome="instalar" tamanho={20} />
+      <span class="mono">sudo apt install arq</span><span class="sr-only"> · {t('app.instalar')}</span>
+    </button>
+  </div>
+</dialog>
+
+<style>
+  .gaveta {
+    --largura-gaveta: min(22rem, 88vw);
+    position: fixed; inset: 0 auto 0 0; margin: 0;
+    inline-size: var(--largura-gaveta); max-inline-size: none; block-size: 100dvh; max-block-size: none;
+    padding: calc(var(--safe-topo) + var(--espaco-s)) var(--espaco-s) calc(var(--safe-baixo) + var(--espaco-s));
+    display: none; flex-direction: column; gap: var(--espaco-s);
+    background: var(--bg); color: var(--ink);
+    border: 0; border-inline-end: 1px solid var(--line);
+    border-start-end-radius: var(--radius-painel); border-end-end-radius: var(--radius-painel);
+    overscroll-behavior: contain;
+    translate: -100% 0;
+    transition: translate var(--duracao) var(--ease-saida), display var(--duracao) allow-discrete, overlay var(--duracao) allow-discrete;
+  }
+  .gaveta[open] { display: flex; translate: 0 0; }
+  @starting-style { .gaveta[open] { translate: -100% 0; } }
+
+  .gaveta::backdrop {
+    background: color-mix(in oklab, var(--bg) 40%, transparent);
+    backdrop-filter: blur(3px);
+    opacity: 0;
+    transition: opacity var(--duracao), display var(--duracao) allow-discrete, overlay var(--duracao) allow-discrete;
+  }
+  .gaveta[open]::backdrop { opacity: 1; }
+  @starting-style { .gaveta[open]::backdrop { opacity: 0; } }
+
+  .gaveta__topo { display: flex; align-items: center; gap: var(--espaco-xs); }
+  .gaveta__topo h2 { font-family: var(--font-mono); font-size: var(--passo-0); font-weight: 400; color: var(--ink); margin-inline-end: auto; letter-spacing: 0; }
+  .gaveta__fechar { display: grid; place-items: center; inline-size: var(--alvo); block-size: var(--alvo); border-radius: var(--radius-pilula); color: var(--ink-muted); }
+  .gaveta__fechar:hover { background: var(--surface); color: var(--ink); }
+  .gaveta__atalhos { display: grid; grid-template-columns: 1fr 1fr; gap: var(--espaco-2xs); }
+  .gaveta__atalhos a {
+    display: flex; align-items: center; justify-content: center; gap: var(--espaco-2xs); min-block-size: var(--alvo);
+    border: 1px solid var(--line); border-radius: var(--radius-pilula); color: var(--ink); text-decoration: none; font-size: var(--passo--1);
+  }
+  .gaveta__atalhos a:hover { background: var(--surface); }
+  .gaveta__atalhos a[aria-current='page'] { color: var(--accent); border-color: var(--accent); }
+  .gaveta__corpo { flex: 1; overflow-y: auto; padding: var(--espaco-s); background: var(--surface); border-radius: var(--radius-cartao); }
+  .gaveta__rodape { display: flex; align-items: center; justify-content: space-between; gap: var(--espaco-xs); flex-wrap: wrap; }
+  .gaveta__instalar {
+    display: inline-flex; align-items: center; gap: var(--espaco-2xs); min-block-size: var(--alvo); padding-inline: var(--espaco-s);
+    border-radius: var(--radius-pilula); background: var(--primary); color: var(--on-primary); font-weight: 600; font-size: var(--passo--1);
+  }
+  @media (prefers-reduced-motion: reduce) { .gaveta, .gaveta::backdrop { transition: none; } }
+</style>

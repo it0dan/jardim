@@ -1,0 +1,9 @@
+---
+import Textos from '@/views/Textos.astro';
+import { caminhosDosPilares } from '@/lib/textos';
+import type { Galho, Pilar } from '@/i18n/ui';
+
+export const getStaticPaths = caminhosDosPilares;
+const { galho, pilar } = Astro.params as { galho: Galho; pilar: Pilar };
+---
+<Textos idioma="pt" galho={galho} pilar={pilar} />

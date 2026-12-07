@@ -1,0 +1,138 @@
+---
+import Logo from './Logo.astro';
+import SeletorTema from './SeletorTema.astro';
+import SeletorIdioma from '@/components/SeletorIdioma.astro';
+import Icone from '@/components/icones/Icone.astro';
+import Folha from '@/components/icones/Folha.astro';
+import type { Idioma } from '@/i18n/config';
+import { menu, rota, type Alternativas, type ChaveRota } from '@/i18n/rotas';
+import { nomesRotas, useTraducoes } from '@/i18n/ui';
+
+interface Props {
+  idioma: Idioma;
+  alternativas: Alternativas;
+  atual?: ChaveRota;
+  /** Mostra o galho de progresso de leitura na borda de baixo. */
+  progresso?: boolean;
+}
+const { idioma, alternativas, atual, progresso = false } = Astro.props;
+const t = useTraducoes(idioma);
+---
+<header class="navbar">
+  <div class="navbar__barra container--largo">
+    <a href={rota('inicio', idioma)} class="navbar__marca" aria-label="arq · Danilo Amaral" aria-current={atual === 'inicio' ? 'page' : undefined}>
+      <Logo largura={68} />
+    </a>
+
+    <nav class="navbar__nav a-partir-tablet" aria-label={t('nav.rotulo')}>
+      <ul role="list">
+        {menu.map((chave) => (
+          <li>
+            <a href={rota(chave, idioma)} aria-current={chave === atual ? 'page' : undefined} title={nomesRotas[chave][idioma].menu}>
+              {chave === atual && <Folha tamanho={10} animacao="brota" class="navbar__folha" />}
+              <span class="mono">{nomesRotas[chave][idioma].cmd}</span><span class="sr-only"> · {nomesRotas[chave][idioma].menu}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="navbar__acoes">
+      <button type="button" class="navbar__busca" commandfor="paleta" command="show-modal" data-abre-paleta aria-keyshortcuts="Control+K Meta+K /">
+        <Icone nome="busca" tamanho={20} />
+        <span class="a-partir-tablet mono">grep</span><span class="sr-only"> · {t('busca.abrir')}</span>
+        <kbd class="a-partir-tablet" data-atalho>Ctrl K</kbd>
+      </button>
+      <SeletorIdioma idioma={idioma} alternativas={alternativas} />
+      <SeletorTema idioma={idioma} />
+    </div>
+  </div>
+  {progresso && (
+    <div class="progresso" aria-hidden="true">
+      <div class="progresso__galho"></div>
+      <span class="progresso__folha arq-folha"></span>
+    </div>
+  )}
+</header>
+
+<script>
+  // Mostra ⌘K no Mac e Ctrl K nos outros.
+  if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) {
+    document.querySelectorAll('[data-atalho]').forEach((k) => (k.textContent = '⌘K'));
+  }
+</script>
+
+<style>
+  .navbar {
+    position: sticky; inset-block-start: 0; z-index: 30;
+    padding-block-start: var(--safe-topo);
+    background: color-mix(in oklab, var(--bg) 84%, transparent);
+    backdrop-filter: blur(14px) saturate(1.3);
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+    border-block-end: 1px solid var(--line);
+    view-transition-name: navbar;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      .navbar {
+        border-block-end-color: transparent;
+        animation: navbar-borda linear both;
+        animation-timeline: scroll();
+        animation-range: 0 6rem;
+      }
+    }
+  }
+  @keyframes navbar-borda { to { border-block-end-color: var(--line); background: color-mix(in oklab, var(--bg) 92%, transparent); } }
+
+  .navbar__barra {
+    display: flex; align-items: center; gap: var(--espaco-xs);
+    min-block-size: var(--navbar-altura);
+  }
+  .navbar__marca { display: inline-flex; align-items: center; padding-block: var(--espaco-3xs); margin-inline-end: auto; border-radius: var(--radius-bloco); }
+  .navbar__marca :global(.logo) { inline-size: clamp(56px, 48px + 2vw, 72px); block-size: auto; }
+
+  .navbar__nav ul { display: flex; gap: var(--espaco-3xs); margin: 0; }
+  .navbar__nav a {
+    position: relative; display: inline-flex; align-items: center; gap: 6px;
+    min-block-size: var(--alvo); padding-inline: var(--espaco-xs);
+    border-radius: var(--radius-pilula);
+    color: var(--ink-muted); text-decoration: none; font-size: var(--passo--1);
+    transition: color var(--duracao-rapida), background-color var(--duracao-rapida);
+    @media (hover: hover) { &:hover { color: var(--ink); background: var(--surface); } }
+    &[aria-current='page'] { color: var(--accent); }
+  }
+
+  .navbar__acoes { display: flex; align-items: center; gap: var(--espaco-3xs); }
+  .navbar__busca {
+    display: inline-flex; align-items: center; gap: var(--espaco-2xs);
+    min-block-size: var(--alvo); min-inline-size: var(--alvo); justify-content: center;
+    padding-inline: var(--espaco-xs); border-radius: var(--radius-pilula);
+    color: var(--ink-muted); font-size: var(--passo--1);
+    transition: color var(--duracao-rapida), background-color var(--duracao-rapida);
+    @media (width >= 48rem) { border: 1px solid var(--line); }
+    @media (hover: hover) { &:hover { color: var(--ink); background: var(--surface); } }
+  }
+
+  /* Progresso de leitura: galho em blocos que cresce com o scroll, folha na ponta */
+  .progresso { display: none; }
+  @supports (animation-timeline: scroll()) {
+    .progresso {
+      display: block; position: absolute; inset-inline: 0; inset-block-end: -4px; block-size: 4px;
+      container-type: inline-size; pointer-events: none;
+    }
+    .progresso__galho {
+      block-size: 100%;
+      background-image: repeating-linear-gradient(90deg, var(--accent) 0 10px, transparent 10px 13px);
+      clip-path: inset(0 100% 0 0);
+      animation: progresso-cresce steps(60, end) both;
+      animation-timeline: scroll(root);
+    }
+    .progresso__folha {
+      position: absolute; inset-block-start: -7px; inset-inline-start: 0; inline-size: 14px; block-size: 14px;
+      animation: progresso-folha steps(60, end) both;
+      animation-timeline: scroll(root);
+    }
+  }
+  @keyframes progresso-cresce { to { clip-path: inset(0 0 0 0); } }
+  @keyframes progresso-folha { from { translate: 0 0; } to { translate: calc(100cqi - 14px) 0; } }
+</style>

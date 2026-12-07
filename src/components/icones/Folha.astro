@@ -1,0 +1,36 @@
+---
+/**
+ * A folha da marca (quadrado com dois cantos redondos) em SVG.
+ * - balanca: balança quando o link/botão pai recebe hover ou foco;
+ * - brota: nasce (escala a partir da base) quando aparece;
+ * - nenhuma: estática.
+ */
+interface Props {
+  tamanho?: number | string;
+  animacao?: 'balanca' | 'brota' | 'nenhuma';
+  cor?: string;
+  class?: string;
+}
+const { tamanho = 16, animacao = 'balanca', cor = 'var(--leaf)', class: classe } = Astro.props;
+---
+<svg
+  class:list={['folha-svg', `folha-svg--${animacao}`, classe]}
+  viewBox="0 0 120 120" width={tamanho} height={tamanho} aria-hidden="true" focusable="false"
+  style={`--cor-folha:${cor}`}
+>
+  <path d="M10 110 Q10 10 110 10 Q110 110 10 110 Z" />
+</svg>
+
+<style is:global>
+  .folha-svg { flex-shrink: 0; overflow: visible; fill: var(--cor-folha, var(--leaf)); }
+  .folha-svg path { transform-box: fill-box; transform-origin: 0% 100%; }
+  @media (prefers-reduced-motion: no-preference) {
+    :is(a, button, .balanca-no-hover):is(:hover, :focus-visible) .folha-svg--balanca path {
+      animation: balanca 900ms var(--ease-saida);
+    }
+    .folha-svg--brota path { animation: brota 700ms var(--ease-broto) both; }
+    @supports (animation-timeline: view()) {
+      .folha-svg--brota path { animation-timeline: view(); animation-range: entry 20% cover 35%; animation-timing-function: linear; }
+    }
+  }
+</style>

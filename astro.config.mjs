@@ -1,0 +1,37 @@
+// @ts-check
+import { defineConfig, fontProviders } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
+
+const subsets = /** @type {[string, ...string[]]} */ (['latin', 'latin-ext']);
+
+export default defineConfig({
+  site: 'https://daniloamaral.me',
+  trailingSlash: 'always',
+  i18n: {
+    locales: ['pt', 'es'],
+    defaultLocale: 'pt',
+    routing: {
+      prefixDefaultLocale: true,
+      // A raiz "/" é nossa (src/pages/index.astro): escolhe o idioma pelo navegador.
+      redirectToDefaultLocale: false,
+    },
+  },
+  // Fontes baixadas no build e servidas pelo próprio site (offline e sem rastreio de terceiros).
+  fonts: [
+    { provider: fontProviders.fontsource(), name: 'Bricolage Grotesque', cssVariable: '--fonte-bricolage', weights: [700], subsets, fallbacks: ['sans-serif'] },
+    { provider: fontProviders.fontsource(), name: 'Inter', cssVariable: '--fonte-inter', weights: [400, 600], subsets, fallbacks: ['sans-serif'] },
+    { provider: fontProviders.fontsource(), name: 'JetBrains Mono', cssVariable: '--fonte-mono', weights: [400, 600], subsets, fallbacks: ['monospace'] },
+  ],
+  vite: {
+    // O minificador de CSS (lightningcss) junta animation-timeline no atalho `animation`
+    // (inválido nos navegadores) e remove o backdrop-filter sem prefixo, quebrando as
+    // animações ligadas ao scroll. O CSS é pequeno e o servidor comprime (gzip/brotli).
+    build: { cssMinify: false },
+  },
+  integrations: [
+    sitemap({
+      filter: (pagina) => !pagina.endsWith('/offline/'),
+      i18n: { defaultLocale: 'pt', locales: { pt: 'pt-BR', es: 'es' } },
+    }),
+  ],
+});

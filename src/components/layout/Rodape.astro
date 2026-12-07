@@ -1,0 +1,51 @@
+---
+import Monograma from './Monograma.astro';
+import Icone from '@/components/icones/Icone.astro';
+import type { Idioma } from '@/i18n/config';
+import { menu, rota } from '@/i18n/rotas';
+import { nomesRotas, useTraducoes } from '@/i18n/ui';
+
+interface Props { idioma: Idioma; caminho: string }
+const { idioma, caminho } = Astro.props;
+const t = useTraducoes(idioma);
+const ano = new Date().getFullYear();
+---
+<footer class="rodape">
+  <div class="container--largo rodape__grade">
+    <div class="rodape__assinatura">
+      <Monograma tamanho={48} />
+      <p class="mono caminho">{caminho}</p>
+    </div>
+    <nav aria-label={t('nav.rotulo')} class="rodape__nav">
+      <ul role="list">
+        {menu.map((chave) => (
+          <li><a href={rota(chave, idioma)} title={nomesRotas[chave][idioma].menu}>{nomesRotas[chave][idioma].cmd}<span class="sr-only"> · {nomesRotas[chave][idioma].menu}</span></a></li>
+        ))}
+      </ul>
+    </nav>
+    <div class="rodape__fim">
+      <p class="mono mudo">© {ano} Danilo Amaral · {t('rodape.feito')}</p>
+      <a href="#conteudo" class="rodape__topo mono"><Icone nome="seta-cima" tamanho={16} />head<span class="sr-only"> · {t('rodape.topo')}</span></a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .rodape { margin-block-start: var(--espaco-xl-3xl); border-block-start: 1px solid var(--line); background: color-mix(in oklab, var(--surface) 35%, var(--bg)); }
+  .rodape__grade {
+    display: grid; gap: var(--espaco-m); padding-block: var(--espaco-l) var(--espaco-m);
+    grid-template-columns: minmax(0, 1fr);
+    @media (width >= 48rem) { grid-template-columns: auto 1fr; align-items: start; }
+  }
+  .rodape__assinatura { display: flex; align-items: flex-end; gap: var(--espaco-xs); }
+  .caminho { font-size: var(--passo--1); color: var(--ink); padding-block-end: 6px; overflow-wrap: anywhere; }
+  .rodape__nav ul { display: flex; flex-wrap: wrap; gap: var(--espaco-2xs) var(--espaco-m); margin: 0; @media (width >= 48rem) { justify-content: flex-end; } }
+  .rodape__nav a { display: inline-flex; align-items: center; min-block-size: var(--alvo); color: var(--ink-muted); text-decoration: none; font-family: var(--font-mono); font-size: var(--passo--1); }
+  .rodape__nav a:hover { color: var(--ink); }
+  .rodape__fim {
+    grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--espaco-xs);
+    padding-block-start: var(--espaco-s); border-block-start: 1px dashed var(--line); font-size: var(--passo--1);
+  }
+  .rodape__topo { display: inline-flex; align-items: center; gap: 6px; min-block-size: var(--alvo); color: var(--ink-muted); text-decoration: none; }
+  .rodape__topo:hover { color: var(--ink); }
+</style>

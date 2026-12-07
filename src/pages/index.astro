@@ -1,0 +1,37 @@
+---
+/**
+ * "/" não tem conteúdo próprio: manda para /pt/ ou /es/ conforme o navegador.
+ * Site estático, então a escolha é no cliente. Sem JS, o meta refresh leva para /pt/.
+ */
+import '@/styles/global.css';
+---
+<!doctype html>
+<html lang="pt-BR" data-tema="raiz-escuro">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <title>Danilo Amaral</title>
+    <link rel="canonical" href={new URL('/pt/', Astro.site)} />
+    <link rel="alternate" hreflang="pt-BR" href={new URL('/pt/', Astro.site)} />
+    <link rel="alternate" hreflang="es-419" href={new URL('/es/', Astro.site)} />
+    <link rel="alternate" hreflang="x-default" href={new URL('/', Astro.site)} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      (function () {
+        var salvo = null;
+        try { salvo = localStorage.getItem('idioma'); } catch (e) {}
+        var langs = navigator.languages || [navigator.language || ''];
+        var es = salvo ? salvo === 'es' : langs.some(function (l) { return /^es\b/i.test(l); });
+        location.replace(es ? '/es/' : '/pt/');
+      })();
+    </script>
+    <noscript><meta http-equiv="refresh" content="0; url=/pt/" /></noscript>
+  </head>
+  <body>
+    <main class="container pagina mono">
+      <p><a href="/pt/">português</a> / <a href="/es/" lang="es-419">español</a></p>
+    </main>
+  </body>
+</html>

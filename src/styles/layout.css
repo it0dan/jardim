@@ -1,0 +1,33 @@
+/* Casca. Mobile-first: a base é o celular; acima disso, só min-width. */
+body {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+  /* espaço para a barra inferior no celular */
+  padding-block-end: calc(var(--barra-altura) + var(--safe-baixo));
+  @media (width >= 48rem) { padding-block-end: 0; }
+}
+main { container: conteudo / inline-size; min-inline-size: 0; }
+
+.container {
+  inline-size: min(100% - 2 * var(--calha), var(--largura-texto));
+  margin-inline: auto;
+}
+.container--largo {
+  inline-size: min(100% - 2 * var(--calha), var(--largura-max));
+  margin-inline: auto;
+}
+.pagina { padding-block: var(--espaco-l-2xl); }
+
+/* Pilha com espaço uniforme entre filhos */
+.pilha > * + * { margin-block-start: var(--pilha-espaco, var(--espaco-s)); }
+
+/* Grade de cartões que se adapta ao próprio espaço (container queries) */
+.grade-cartoes {
+  container: cartoes / inline-size;
+  display: grid;
+  gap: var(--espaco-s);
+  grid-template-columns: minmax(0, 1fr);
+  @container conteudo (width >= 40rem) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @container conteudo (width >= 64rem) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

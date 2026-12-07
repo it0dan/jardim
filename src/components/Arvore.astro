@@ -1,0 +1,69 @@
+---
+/** Saída de `tree`: pastas em primary, arquivos em ink, linhas em branch, notas em ink-muted. */
+export interface NoDaArvore {
+  nome: string;
+  nota?: string;
+  href?: string;
+  /** Página atual: ganha aria-current e uma folha. */
+  atual?: boolean;
+  /** Presente (mesmo vazio) = pasta, mostrada com "/" no fim. */
+  filhos?: NoDaArvore[];
+}
+interface Props {
+  raiz?: string;
+  raizHref?: string;
+  itens: NoDaArvore[];
+  rotulo?: string;
+  /** nav (padrão) quando são links de navegação; div quando é só ilustração. */
+  como?: 'nav' | 'div';
+}
+const { raiz, raizHref, itens, rotulo, como = 'nav' } = Astro.props;
+const Tag = como;
+
+type Linha = { prefixo: string; no: NoDaArvore; pasta: boolean; nivel: number };
+const linhas: Linha[] = [];
+function percorre(nos: NoDaArvore[], prefixo: string, nivel: number) {
+  nos.forEach((no, i) => {
+    const ultimo = i === nos.length - 1;
+    const pasta = Array.isArray(no.filhos);
+    linhas.push({ prefixo: prefixo + (ultimo ? '└── ' : '├── '), no, pasta, nivel });
+    if (pasta) percorre(no.filhos!, prefixo + (ultimo ? '    ' : '│   '), nivel + 1);
+  });
+}
+percorre(itens, '', 0);
+---
+<Tag class="arvore" aria-label={rotulo ?? raiz ?? 'tree'}>
+  {raiz && (raizHref ? <a href={raizHref} class="arvore__linha arvore__raiz">{raiz}</a> : <div class="arvore__linha arvore__raiz">{raiz}</div>)}
+  <ul role="list">
+    {linhas.map(({ prefixo, no, pasta }) => (
+      <li class="arvore__linha">
+        <span aria-hidden="true" class="arvore__galho">{prefixo}</span>{no.href
+          ? <a href={no.href} class:list={[pasta ? 'arvore__pasta' : 'arvore__item']} aria-current={no.atual ? 'page' : undefined}>{no.nome}{pasta && '/'}</a>
+          : <span class:list={[pasta ? 'arvore__pasta' : 'arvore__item']}>{no.nome}{pasta && '/'}</span>}{no.atual && <span class="arq-folha arvore__folha" aria-hidden="true"></span>}{no.nota && <span class="arvore__nota">  # {no.nota}</span>}
+      </li>
+    ))}
+  </ul>
+</Tag>
+
+<style>
+  /* container: a árvore nunca empurra a largura do pai (linhas em `pre` não quebram) */
+  .arvore { container: arvore / inline-size; font-family: var(--font-mono); font-size: var(--passo--1); line-height: 1.55; color: var(--branch); overflow-x: auto; overflow-y: clip; scrollbar-width: thin; }
+  @container arvore (width < 21rem) { .arvore__nota { display: none; } }
+  ul { margin: 0; padding: 0; list-style: none; }
+  .arvore__linha { display: block; white-space: pre; }
+  .arvore__raiz { color: var(--ink); text-decoration: none; }
+  .arvore__pasta { color: var(--primary); }
+  .arvore__item { color: var(--ink); }
+  .arvore__nota { color: var(--ink-muted); }
+  /* inline-block: o padding conta na altura da linha e não vaza da caixa (vazava 2px e criava barra de rolagem) */
+  a {
+    display: inline-block; padding-block: 0.15em; line-height: inherit; border-radius: var(--radius-bloco);
+    text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em;
+    text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+  }
+  @media (pointer: coarse) { .arvore__linha { line-height: 2.2; } }
+  @media (hover: hover) { a:hover { text-decoration-color: var(--leaf); } }
+  a[aria-current='page'] { color: var(--accent); }
+  .arvore__folha { inline-size: 9px; block-size: 9px; margin-inline-start: 6px; vertical-align: 0.05em; }
+  @media (prefers-reduced-motion: no-preference) { .arvore__folha { animation: brota 600ms var(--ease-broto) both; } }
+</style>

@@ -1,0 +1,23 @@
+---
+/** Página servida pelo service worker quando não há rede e a página pedida não está no cache. */
+import Base from '@/layouts/Base.astro';
+import Prompt from '@/components/Prompt.astro';
+import Broto from '@/components/icones/Broto.astro';
+import { alternativasDe } from '@/i18n/rotas';
+---
+<Base idioma="pt" titulo="offline" alternativas={alternativasDe('inicio')} semIndexar caminho="~/arq/offline">
+  <section class="container pagina">
+    <Prompt comando="ping daniloamaral.me" />
+    <p class="mono erro">ping: network is unreachable</p>
+    <Broto tamanho={88} />
+    <h1>Sem conexão</h1>
+    <p class="lead">nenhuma folha aqui ainda. Os textos que você já abriu continuam disponíveis.</p>
+    <p class="lead" lang="es-419">Sin conexión. Los textos que ya abriste siguen disponibles.</p>
+  </section>
+</Base>
+
+<style>
+  .erro { color: var(--accent); margin-block-end: var(--espaco-m); }
+  h1 { margin-block: var(--espaco-s) var(--espaco-2xs); }
+  .lead + .lead { margin-block-start: var(--espaco-xs); }
+</style>

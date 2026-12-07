@@ -1,0 +1,56 @@
+---
+/** Índice do texto desenhado como `tree`. O item da seção visível ganha uma folha. */
+import type { MarkdownHeading } from 'astro';
+
+interface Props { headings: MarkdownHeading[] }
+const itens = Astro.props.headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+---
+{itens.length > 0 && (
+  <nav class="toc" data-toc>
+    <ul role="list">
+      {itens.map((h, i) => {
+        const ultimo = i === itens.length - 1 || (h.depth === 3 && itens[i + 1]?.depth === 2);
+        const prefixo = (h.depth === 3 ? '│   ' : '') + (ultimo ? '└── ' : '├── ');
+        return (
+          <li>
+            <span class="toc__galho" aria-hidden="true">{prefixo}</span><a href={`#${h.slug}`} data-alvo={h.slug}>{h.text}</a>
+          </li>
+        );
+      })}
+    </ul>
+  </nav>
+)}
+
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc] a[data-alvo]')];
+  const secoes = links.map((a) => document.getElementById(a.dataset.alvo!)).filter(Boolean) as HTMLElement[];
+  if (secoes.length) {
+    const marca = (id: string) => links.forEach((a) => (a.dataset.alvo === id ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')));
+    const io = new IntersectionObserver(
+      (entradas) => {
+        const visivel = entradas.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        if (visivel) marca(visivel.target.id);
+      },
+      { rootMargin: '-15% 0px -70% 0px' },
+    );
+    secoes.forEach((s) => io.observe(s));
+  }
+</script>
+
+<style>
+  .toc { font-family: var(--font-mono); font-size: var(--passo--1); line-height: 1.5; }
+  ul { margin: 0; }
+  li { display: flex; }
+  .toc__galho { white-space: pre; color: var(--branch); flex-shrink: 0; }
+  a {
+    position: relative; color: var(--ink-muted); text-decoration: none; padding-block: 0.35em;
+    font-family: var(--font-sans); font-size: var(--passo--1); line-height: 1.35;
+    transition: color var(--duracao-rapida);
+  }
+  a:hover { color: var(--ink); }
+  a[aria-current] { color: var(--accent); }
+  a[aria-current]::after {
+    content: ''; display: inline-block; inline-size: 8px; block-size: 8px; margin-inline-start: 6px;
+    background: var(--leaf); border-radius: 0 100% 0 100%;
+  }
+</style>

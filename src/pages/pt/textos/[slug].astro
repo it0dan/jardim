@@ -1,0 +1,8 @@
+---
+import Texto from '@/views/Texto.astro';
+import { caminhosDosTextos, type Texto as TipoTexto } from '@/lib/textos';
+
+export const getStaticPaths = () => caminhosDosTextos('pt');
+const { texto } = Astro.props as { texto: TipoTexto };
+---
+<Texto texto={texto} />

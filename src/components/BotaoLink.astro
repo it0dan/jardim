@@ -1,0 +1,42 @@
+---
+/** Link com cara de botão da marca. Um `primario` por tela. A folha balança no hover. */
+import Folha from './icones/Folha.astro';
+import Icone from './icones/Icone.astro';
+import type { NomeIcone } from './icones/desenhos';
+
+interface Props {
+  href: string;
+  variante?: 'primario' | 'secundario' | 'terminal';
+  folha?: boolean;
+  icone?: NomeIcone;
+}
+const { href, variante = 'primario', folha = false, icone } = Astro.props;
+---
+<a href={href} class:list={['botao', `botao--${variante}`]}>
+  {folha && variante !== 'terminal' && <Folha tamanho={14} cor={variante === 'primario' ? 'var(--on-primary)' : 'var(--leaf)'} />}
+  {variante === 'terminal' && <span aria-hidden="true">$</span>}
+  <slot />
+  {icone && <Icone nome={icone} tamanho={18} />}
+</a>
+
+<style>
+  .botao {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    min-block-size: var(--alvo); padding: 10px 22px;
+    border: 2px solid transparent; border-radius: var(--radius-pilula);
+    font-family: var(--font-sans); font-size: var(--passo--1); font-weight: 600; line-height: 1; text-decoration: none;
+    transition: translate var(--duracao-rapida) var(--ease-saida), background-color var(--duracao-rapida), color var(--duracao-rapida);
+    &:active { translate: 0 1px; }
+  }
+  .botao--primario { background: var(--primary); color: var(--on-primary); }
+  .botao--secundario { color: var(--primary); border-color: color-mix(in oklab, var(--primary) 60%, transparent); }
+  .botao--terminal {
+    color: var(--accent); border: 1px solid var(--line); border-radius: var(--radius-bloco);
+    font-family: var(--font-mono); font-weight: 400;
+  }
+  @media (hover: hover) {
+    .botao--primario:hover { background: color-mix(in oklab, var(--primary) 88%, var(--ink)); }
+    .botao--secundario:hover { border-color: var(--primary); background: color-mix(in oklab, var(--primary) 10%, transparent); }
+    .botao--terminal:hover { border-color: var(--accent); }
+  }
+</style>

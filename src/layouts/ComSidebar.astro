@@ -1,0 +1,77 @@
+---
+/**
+ * Conteúdo com sidebar contextual.
+ * - Celular e tablet: a sidebar vira um <details> recolhível acima do conteúdo.
+ * - Desktop (≥ 64rem): coluna fixa (sticky) ao lado, sempre aberta.
+ */
+interface Props {
+  /** Nome humano (acessível) da sidebar. */
+  titulo: string;
+  /** Comando mostrado no resumo, ex.: tree textos/ */
+  comando: string;
+}
+const { titulo, comando } = Astro.props;
+---
+<div class="com-sidebar container--largo">
+  <aside class="com-sidebar__lado" aria-label={titulo}>
+    <details class="lado" data-sidebar>
+      <summary class="lado__resumo mono">
+        <span class="acento" aria-hidden="true">$</span><span>{comando}</span><span class="sr-only"> · {titulo}</span>
+        <svg class="lado__seta" viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path d="M14 18 L24 28 L34 18" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </summary>
+      <div class="lado__corpo"><slot name="sidebar" /></div>
+    </details>
+  </aside>
+  <div class="com-sidebar__conteudo"><slot /></div>
+</div>
+
+<script>
+  const mq = matchMedia('(width >= 64rem)');
+  const sincroniza = () => document.querySelectorAll<HTMLDetailsElement>('[data-sidebar]').forEach((d) => { if (mq.matches) d.open = true; });
+  sincroniza();
+  mq.addEventListener('change', sincroniza);
+</script>
+
+<style>
+  .com-sidebar {
+    display: grid; gap: var(--espaco-m); grid-template-columns: minmax(0, 1fr);
+    padding-block-start: var(--espaco-m);
+    @media (width >= 64rem) {
+      grid-template-columns: var(--sidebar) minmax(0, 1fr);
+      gap: var(--espaco-xl);
+      padding-block-start: var(--espaco-l-2xl);
+    }
+  }
+  .com-sidebar__conteudo { min-inline-size: 0; container: conteudo / inline-size; }
+
+  .lado { background: var(--surface); border-radius: var(--radius-cartao); }
+  .lado__resumo {
+    display: flex; align-items: center; gap: var(--espaco-2xs); color: var(--ink);
+    min-block-size: var(--alvo); padding-inline: var(--espaco-s);
+    list-style: none; cursor: pointer; font-size: var(--passo--1);
+    &::-webkit-details-marker { display: none; }
+  }
+  .lado__seta { margin-inline-start: auto; transition: rotate var(--duracao) var(--ease-saida); }
+  .lado[open] .lado__seta { rotate: 180deg; }
+  .lado__corpo { padding: 0 var(--espaco-s) var(--espaco-s); }
+
+  /* Abre e fecha animando a altura (interpolate-size + ::details-content) */
+  .lado::details-content {
+    block-size: 0; overflow: clip;
+    transition: block-size var(--duracao) var(--ease-saida), content-visibility var(--duracao) allow-discrete;
+  }
+  .lado[open]::details-content { block-size: auto; }
+
+  @media (width >= 64rem) {
+    .com-sidebar__lado { position: relative; }
+    .lado {
+      position: sticky; inset-block-start: calc(var(--navbar-altura) + var(--espaco-m));
+      max-block-size: calc(100dvh - var(--navbar-altura) - var(--espaco-xl)); overflow-y: auto; overflow-x: clip;
+      background: none; scrollbar-width: thin;
+    }
+    .lado__resumo { pointer-events: none; padding-inline: 0; }
+    .lado__seta { display: none; }
+    .lado__corpo { padding: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .lado::details-content { transition: none; } }
+</style>

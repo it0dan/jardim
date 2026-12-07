@@ -1,0 +1,16 @@
+---
+/** Cabeçalho de seção: a linha de comando (sem cursor) e, abaixo, o título humano. */
+interface Props { comando: string; id: string; caminho?: string }
+const { comando, id, caminho = '~' } = Astro.props;
+---
+<header class="cabeca-secao">
+  <p class="cabeca-secao__cmd mono" aria-hidden="true"><span class="acento">dan@arq:{caminho}$</span> {comando}</p>
+  <h2 id={id}><slot /></h2>
+  <slot name="acao" />
+</header>
+
+<style>
+  .cabeca-secao { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0 var(--espaco-xs); margin-block-end: var(--espaco-m); }
+  .cabeca-secao__cmd { grid-column: 1 / -1; font-size: var(--passo--1); margin-block-end: var(--espaco-3xs); overflow-wrap: anywhere; }
+  h2 { margin: 0; }
+</style>

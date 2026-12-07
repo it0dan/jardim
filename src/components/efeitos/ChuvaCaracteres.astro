@@ -1,0 +1,73 @@
+---
+/**
+ * Chuva de caracteres (a r q 0 1 ├ └) em accent: textura de fundo, com moderação.
+ * Gerada no build com semente fixa; só CSS anima. Pausa fora da tela e some com movimento reduzido.
+ */
+interface Props { colunas?: number; semente?: number }
+const { colunas = 22, semente = 2027 } = Astro.props;
+
+function aleatorio(s: number) {
+  return () => {
+    s |= 0; s = (s + 0x6d2b79f5) | 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const r = aleatorio(semente);
+const simbolos = ['a', 'r', 'q', '0', '1', '├', '└', '│'];
+const lista = Array.from({ length: colunas }, (_, i) => {
+  const texto = Array.from({ length: 14 }, () => simbolos[Math.floor(r() * simbolos.length)]).join('\n');
+  return {
+    texto,
+    esquerda: ((i + r() * 0.6) / colunas) * 100,
+    duracao: 6 + r() * 4,
+    atraso: -r() * 10,
+    opacidade: 0.08 + r() * 0.16,
+  };
+});
+---
+<div class="chuva" aria-hidden="true" data-chuva>
+  {lista.map((c) => (
+    <span
+      class="chuva__coluna"
+      style={`--esq:${c.esquerda.toFixed(2)}%;--dur:${c.duracao.toFixed(2)}s;--atraso:${c.atraso.toFixed(2)}s;--op:${c.opacidade.toFixed(2)}`}
+    >{c.texto}{'\n'}{c.texto}</span>
+  ))}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-chuva]').forEach((el) => {
+    new IntersectionObserver(([e]) => el.classList.toggle('chuva--pausada', !e.isIntersecting)).observe(el);
+  });
+</script>
+
+<style>
+  .chuva {
+    position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1;
+    /* Duas máscaras em interseção: some no topo/base e no miolo, onde fica o texto */
+    mask-image:
+      linear-gradient(to bottom, transparent, #000 25%, #000 60%, transparent),
+      linear-gradient(to right, #000, transparent 14%, transparent 86%, #000);
+    mask-composite: intersect;
+    @media (width >= 64rem) {
+      /* Desktop: o texto fica à esquerda; a chuva aparece na margem e à direita, atrás do mapa */
+      mask-image:
+        linear-gradient(to bottom, transparent, #000 25%, #000 60%, transparent),
+        linear-gradient(to right, #000 4%, transparent 9%, transparent 52%, #000 64%);
+    }
+    display: none;
+  }
+  @media (prefers-reduced-motion: no-preference) { .chuva { display: block; } }
+  .chuva__coluna {
+    position: absolute; inset-block-start: 0; inset-inline-start: var(--esq);
+    white-space: pre; font-family: var(--font-mono); font-size: var(--passo--1); line-height: 1.6;
+    color: var(--accent); opacity: var(--op);
+    animation: chuva var(--dur) linear var(--atraso) infinite;
+    will-change: translate;
+  }
+  /* Celular: metade das colunas */
+  @media (width < 48rem) { .chuva__coluna:nth-child(even) { display: none; } }
+  .chuva--pausada .chuva__coluna { animation-play-state: paused; }
+  @keyframes chuva { from { translate: 0 -50%; } to { translate: 0 0; } }
+</style>

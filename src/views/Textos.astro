@@ -1,0 +1,61 @@
+---
+import Base from '@/layouts/Base.astro';
+import ComSidebar from '@/layouts/ComSidebar.astro';
+import Prompt from '@/components/Prompt.astro';
+import Arvore, { type NoDaArvore } from '@/components/Arvore.astro';
+import ListaTextos from '@/components/ListaTextos.astro';
+import Icone from '@/components/icones/Icone.astro';
+import type { Idioma } from '@/i18n/config';
+import { rotaTextos, type Alternativas } from '@/i18n/rotas';
+import { galhos, pilares, pilaresDo, useTraducoes, type Galho, type Pilar } from '@/i18n/ui';
+import { contagemPorPilar, galhoDo, textosEm } from '@/lib/textos';
+
+interface Props { idioma: Idioma; galho?: Galho; pilar?: Pilar }
+const { idioma, galho, pilar } = Astro.props;
+const t = useTraducoes(idioma);
+
+const todos = await textosEm(idioma);
+const textos = todos.filter((x) => (!galho || galhoDo(x) === galho) && (!pilar || x.data.pilar === pilar));
+const contagem = await contagemPorPilar(idioma);
+const aqui = rotaTextos(idioma, galho, pilar);
+
+const arvore: NoDaArvore[] = galhos.map((g) => ({
+  nome: g,
+  href: rotaTextos(idioma, g),
+  atual: aqui === rotaTextos(idioma, g),
+  filhos: pilaresDo(g).map((p) => ({
+    nome: p,
+    nota: String(contagem[p]),
+    href: rotaTextos(idioma, g, p),
+    atual: aqui === rotaTextos(idioma, g, p),
+  })),
+}));
+
+const caminho = ['textos', galho, pilar].filter(Boolean).join('/');
+const titulo = pilar ? pilares[pilar][idioma] : galho ? `${t('textos.titulo')} · ${galho}` : t('textos.titulo');
+const lead = galho && !pilar ? t(`galho.${galho}`) : t('textos.lead');
+const alternativas: Alternativas = { pt: rotaTextos('pt', galho, pilar), es: rotaTextos('es', galho, pilar) };
+---
+<Base idioma={idioma} titulo={titulo} descricao={lead} alternativas={alternativas} atual="textos" caminho={`~/arq/${caminho}`}>
+  <ComSidebar titulo={t('textos.pilares')} comando={t('textos.pilaresCmd')}>
+    <Fragment slot="sidebar">
+      <Arvore raiz="textos/" raizHref={rotaTextos(idioma)} itens={arvore} rotulo={t('textos.pilares')} />
+    </Fragment>
+
+    <header class="cabeca">
+      <Prompt comando={`ls -t ${caminho}/`} />
+      <h1>
+        {pilar && <Icone nome={pilar} tamanho="0.9em" class="cabeca__icone" />}
+        {titulo}
+      </h1>
+      <p class="lead">{lead}</p>
+    </header>
+    <ListaTextos idioma={idioma} textos={textos} />
+  </ComSidebar>
+</Base>
+
+<style>
+  .cabeca { margin-block-end: var(--espaco-l); }
+  h1 { display: flex; align-items: center; gap: var(--espaco-xs); margin-block-end: var(--espaco-xs); }
+  :global(.cabeca__icone) { color: var(--primary); }
+</style>
