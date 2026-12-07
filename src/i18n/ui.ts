@@ -67,6 +67,8 @@ const pt = {
   'nota.plantado': 'plantado',
   'nota.regado': 'regado',
   'nota.naoPublicada': 'não publicado',
+  /** Texto de um [[slug]] (sem texto próprio) que aponta para nota não publicada. */
+  'conexao.naoPublicada': 'nota ainda não publicada',
   'textos.leitura': 'min',
   'texto.indice': 'Neste texto',
   'texto.anterior': 'Anterior',
@@ -143,6 +145,7 @@ const es: Record<Chave, string> = {
   'nota.plantado': 'plantado',
   'nota.regado': 'regado',
   'nota.naoPublicada': 'no publicado',
+  'conexao.naoPublicada': 'nota todavía no publicada',
   'textos.leitura': 'min',
   'texto.indice': 'En este texto',
   'texto.anterior': 'Anterior',

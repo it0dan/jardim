@@ -4,7 +4,8 @@
  *
  * - Slug que não existe → o build falha com uma mensagem dizendo onde e o quê.
  * - `[[slug]]` sem texto próprio → o texto do link é o título da nota citada.
- * - Nota não publicada → vira texto simples (o texto do link ou o slug, nunca o título),
+ * - Nota não publicada → vira texto simples, sem título nem slug: o texto próprio ou, sem ele,
+ *   `textoNaoPublicada(idioma)` ("nota ainda não publicada"),
  *   para nada dela vazar. No `pnpm dev` vira link normal, como nas listas.
  * - Código (`inline` ou bloco) não é tocado: o Sätteri não entrega texto de dentro dele.
  */
@@ -13,11 +14,11 @@ import { relative, sep } from 'node:path';
 import { CONEXAO, PASTA_NOTAS, mapaDeNotas, visivel } from './notas.mjs';
 
 /**
- * @param {{ urlDaNota: (idioma: string, slug: string) => string, dev?: boolean, pasta?: string }} opcoes
+ * @param {{ urlDaNota: (idioma: string, slug: string) => string, textoNaoPublicada: (idioma: string) => string, dev?: boolean, pasta?: string }} opcoes
  *   `pasta`: onde ficam as notas, relativa à raiz do projeto (os testes usam uma pasta própria).
  * @returns {(ctx: { fileURL: URL | undefined }) => any}
  */
-export function conexoes({ urlDaNota, dev = false, pasta = PASTA_NOTAS }) {
+export function conexoes({ urlDaNota, textoNaoPublicada, dev = false, pasta = PASTA_NOTAS }) {
   return ({ fileURL }) => {
     if (!fileURL) return null;
     const caminho = relative(process.cwd(), fileURLToPath(fileURL)).split(sep).join('/');
@@ -51,7 +52,7 @@ export function conexoes({ urlDaNota, dev = false, pasta = PASTA_NOTAS }) {
             });
           } else {
             console.warn(`[jardim] [[${slug}]] em ${caminho}: a nota não está publicada; virou texto simples.`);
-            partes.push({ type: 'text', value: texto ?? slug });
+            partes.push({ type: 'text', value: texto ?? textoNaoPublicada(idioma) });
           }
           ultimo = m.index + m[0].length;
         }

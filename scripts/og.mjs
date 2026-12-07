@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path';
 import satori from 'satori';
 import sharp from 'sharp';
 
-const DIST = 'dist';
+const DIST = process.env.JARDIM_SAIDA ?? 'dist';
 const W = 1200;
 const H = 630;
 

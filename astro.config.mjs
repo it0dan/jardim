@@ -4,12 +4,16 @@ import sitemap from '@astrojs/sitemap';
 import { satteri } from '@astrojs/markdown-satteri';
 import { conexoes } from './src/lib/jardim/conexoes.mjs';
 import { rota } from './src/i18n/rotas.ts';
+import { useTraducoes } from './src/i18n/ui.ts';
 
 const dev = process.argv.includes('dev');
+// Só o teste de vazamento define: gera o site das notas de teste em outra pasta, sem tocar no dist/ nem no cache.
+const saidaDeTeste = process.env.JARDIM_SAIDA;
 const subsets = /** @type {[string, ...string[]]} */ (['latin', 'latin-ext']);
 
 export default defineConfig({
   site: 'https://daniloamaral.me',
+  ...(saidaDeTeste && { outDir: saidaDeTeste, cacheDir: `node_modules/.astro-${saidaDeTeste}` }),
   trailingSlash: 'always',
   i18n: {
     locales: ['pt', 'es'],
@@ -29,7 +33,11 @@ export default defineConfig({
   markdown: {
     // [[slug]] entre notas do jardim, resolvido no build (sem JS no cliente).
     processor: satteri({
-      mdastPlugins: [conexoes({ dev, urlDaNota: (idioma, slug) => `${rota('textos', /** @type {'pt'|'es'} */ (idioma))}${slug}/` })],
+      mdastPlugins: [conexoes({
+        dev,
+        urlDaNota: (idioma, slug) => `${rota('textos', /** @type {'pt'|'es'} */ (idioma))}${slug}/`,
+        textoNaoPublicada: (idioma) => useTraducoes(/** @type {'pt'|'es'} */ (idioma))('conexao.naoPublicada'),
+      })],
     }),
   },
   vite: {

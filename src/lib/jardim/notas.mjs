@@ -6,7 +6,11 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-export const PASTA_NOTAS = 'src/content/textos';
+/**
+ * Pasta das notas, relativa à raiz do projeto. O teste de vazamento gera o site com
+ * JARDIM_NOTAS=tests/fixtures/notas (ver tests/vazamento.spec.ts); no uso normal, nunca defina.
+ */
+export const PASTA_NOTAS = process.env.JARDIM_NOTAS ?? 'src/content/textos';
 
 /**
  * Entra no site? No build, só com `publicar: true`.

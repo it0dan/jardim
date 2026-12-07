@@ -2,6 +2,7 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { estagios, pilares } from './i18n/ui';
+import { PASTA_NOTAS } from './lib/jardim/notas.mjs';
 
 /**
  * Notas do jardim ficam em src/content/textos/<idioma>/<slug>.md.
@@ -11,7 +12,7 @@ import { estagios, pilares } from './i18n/ui';
  */
 const antigos = { data: 'plantado', atualizado: 'regado', rascunho: 'publicar' } as const;
 const textos = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/textos' }),
+  loader: glob({ pattern: '**/*.{md,mdx}', base: `./${PASTA_NOTAS}` }),
   // Antes de validar: campos antigos viram uma mensagem clara de migração.
   schema: z.preprocess((nota, ctx) => {
     if (nota && typeof nota === 'object') {

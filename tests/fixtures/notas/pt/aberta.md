@@ -1,12 +1,13 @@
 ---
 titulo: "Título da Aberta: com dois-pontos"
-descricao: Nota de teste.
+descricao: Nota de teste publicada.
 estagio: semente
 plantado: 2026-12-01
-regado: 2026-12-01
+regado: 2026-12-03
 publicar: true
-chave: aberta
+chave: par-misto
 pilar: arquitetura
+etiquetas: [etiqueta-aberta]
 ---
 
-Nota de teste (tests/jardim-unidade.spec.ts).
+Cita [[secreta-zimbro]] e [[secreta-zimbro|apelido livre]].

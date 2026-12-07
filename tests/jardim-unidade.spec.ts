@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ordemDoJardim, porPlantado } from '../src/lib/jardim/notas.mjs';
 import { conexoes } from '../src/lib/jardim/conexoes.mjs';
+import { useTraducoes } from '../src/i18n/ui';
 
 /**
  * Testes de unidade do jardim: não dependem das notas reais (que hoje têm regado = plantado).
@@ -30,9 +31,13 @@ test('ordem das listagens: regado mais recente primeiro; empate decide por plant
 });
 
 /** Roda o plugin [[slug]] sobre um texto, como se estivesse em tests/fixtures/notas/pt/citante.md. */
-function resolve_(texto: string, dev = false) {
-  const plugin = conexoes({ urlDaNota: (idioma, slug) => `/${idioma}/textos/${slug}/`, dev, pasta: 'tests/fixtures/notas' })({
-    fileURL: pathToFileURL(resolve('tests/fixtures/notas/pt/citante.md')),
+function resolve_(texto: string, dev = false, idioma = 'pt') {
+  const plugin = conexoes({
+    urlDaNota: (idioma, slug) => `/${idioma}/textos/${slug}/`,
+    textoNaoPublicada: (idioma) => useTraducoes(idioma as 'pt' | 'es')('conexao.naoPublicada'),
+    dev, pasta: 'tests/fixtures/notas',
+  })({
+    fileURL: pathToFileURL(resolve(`tests/fixtures/notas/${idioma}/${idioma === 'pt' ? 'citante' : 'abierta'}.md`)),
   });
   let partes: any[] | undefined;
   plugin.text({ type: 'text', value: texto }, { replaceNode: (_: unknown, novas: any[]) => (partes = novas) });
@@ -46,14 +51,16 @@ test('[[slug]] sem texto próprio mostra o título da nota; com texto próprio, 
   ]);
 });
 
-test('[[slug]] de nota não publicada vira texto simples, sem revelar o título', () => {
-  const saida = resolve_('Veja [[secreta]] e [[secreta|apelido]].');
-  expect(saida).toEqual(['Veja ', 'secreta', ' e ', 'apelido', '.']);
-  expect(JSON.stringify(saida)).not.toContain('Título Secreto');
+test('[[slug]] de nota não publicada vira texto simples, sem título nem slug', () => {
+  const pt = resolve_('Veja [[secreta-zimbro]] e [[secreta-zimbro|apelido]].');
+  expect(pt).toEqual(['Veja ', 'nota ainda não publicada', ' e ', 'apelido', '.']);
+  const es = resolve_('Mira [[oculta-enebro]] y [[oculta-enebro|alias]].', false, 'es');
+  expect(es).toEqual(['Mira ', 'nota todavía no publicada', ' y ', 'alias', '.']);
+  expect(JSON.stringify([pt, es])).not.toMatch(/Secreto|Oculto|zimbro|enebro/);
 });
 
 test('[[slug]] de nota não publicada vira link no pnpm dev (para revisar)', () => {
-  expect(resolve_('[[secreta]]', true)).toEqual([{ link: '/pt/textos/secreta/', texto: 'Título Secreto da Fixture' }]);
+  expect(resolve_('[[secreta-zimbro]]', true)).toEqual([{ link: '/pt/textos/secreta-zimbro/', texto: 'Título Secreto da Fixture' }]);
 });
 
 test('[[slug]] inexistente derruba o build com mensagem clara', () => {
