@@ -1,18 +1,23 @@
 ---
 /**
  * Conteúdo com sidebar contextual.
- * - Celular e tablet: a sidebar vira um <details> recolhível acima do conteúdo.
- * - Desktop (≥ 64rem): coluna fixa (sticky) ao lado, sempre aberta.
+ * - Celular e tablet (mobile-first): título (slot "cabeca") → sidebar recolhível (<details>) → conteúdo.
+ *   Quem chega vê primeiro onde está; o índice/filtro vem logo abaixo.
+ * - Desktop (≥ 64rem): sidebar fixa (sticky) à esquerda, ocupando a altura toda; título e conteúdo à direita.
  */
 interface Props {
   /** Nome humano (acessível) da sidebar. */
   titulo: string;
   /** Comando mostrado no resumo, ex.: tree textos/ */
   comando: string;
+  /** article quando a página inteira é uma nota (o índice fica dentro dela). */
+  como?: 'div' | 'article';
 }
-const { titulo, comando } = Astro.props;
+const { titulo, comando, como = 'div' } = Astro.props;
+const Tag = como;
 ---
-<div class="com-sidebar container--largo">
+<Tag class="com-sidebar container--largo">
+  <div class="com-sidebar__cabeca"><slot name="cabeca" /></div>
   <aside class="com-sidebar__lado" aria-label={titulo}>
     <details class="lado" data-sidebar>
       <summary class="lado__resumo mono">
@@ -23,7 +28,7 @@ const { titulo, comando } = Astro.props;
     </details>
   </aside>
   <div class="com-sidebar__conteudo"><slot /></div>
-</div>
+</Tag>
 
 <script>
   const mq = matchMedia('(width >= 64rem)');
@@ -35,14 +40,20 @@ const { titulo, comando } = Astro.props;
 <style>
   .com-sidebar {
     display: grid; gap: var(--espaco-m); grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'cabeca' 'lado' 'conteudo';
     padding-block-start: var(--espaco-m);
     @media (width >= 64rem) {
       grid-template-columns: var(--sidebar) minmax(0, 1fr);
-      gap: var(--espaco-xl);
+      grid-template-rows: auto 1fr;
+      grid-template-areas: 'lado cabeca' 'lado conteudo';
+      gap: 0 var(--espaco-xl);
       padding-block-start: var(--espaco-l-2xl);
     }
   }
-  .com-sidebar__conteudo { min-inline-size: 0; container: conteudo / inline-size; }
+  .com-sidebar__cabeca { grid-area: cabeca; min-inline-size: 0; }
+  .com-sidebar__cabeca:empty { display: none; }
+  .com-sidebar__lado { grid-area: lado; }
+  .com-sidebar__conteudo { grid-area: conteudo; min-inline-size: 0; container: conteudo / inline-size; }
 
   .lado { background: var(--surface); border-radius: var(--radius-cartao); }
   .lado__resumo {

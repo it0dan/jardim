@@ -43,7 +43,7 @@ const alternativas: Alternativas = { pt: rotaTextos('pt', galho, pilar), es: rot
       <Arvore raiz="textos/" raizHref={rotaTextos(idioma)} itens={arvore} rotulo={t('textos.pilares')} />
     </Fragment>
 
-    <header class="cabeca">
+    <header slot="cabeca" class="cabeca">
       <Prompt comando={`ls -t ${caminho}/`} />
       <h1>
         {pilar && <Icone nome={pilar} tamanho="0.9em" class="cabeca__icone" />}

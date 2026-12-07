@@ -37,7 +37,7 @@ const citacoes = await citadoPor(texto);
   tipo="article"
   progresso
 >
-  <ComSidebar titulo={t('texto.indice')} comando={`${t('texto.indiceCmd')} ${slug}.md`}>
+  <ComSidebar titulo={t('texto.indice')} comando={`${t('texto.indiceCmd')} ${slug}.md`} como="article">
     <Fragment slot="sidebar">
       <Toc headings={headings} />
       <p class="lado-pilar mono">
@@ -45,8 +45,7 @@ const citacoes = await citadoPor(texto);
       </p>
     </Fragment>
 
-    <article class="artigo" data-pagefind-body data-pagefind-meta={`title:${texto.data.titulo}`}>
-      <header data-pagefind-ignore>
+    <header slot="cabeca" class="artigo">
         <Prompt comando={`${texto.data.comando} ${slug}.md`} caminho={`~/${pasta}`} />
         <h1 style={`view-transition-name: texto-${slug}`}>{texto.data.titulo}</h1>
         <p class="meta mono" >
@@ -61,11 +60,11 @@ const citacoes = await citadoPor(texto);
             {texto.data.etiquetas.map((e) => <Etiqueta>{e}</Etiqueta>)}
           </p>
         )}
-      </header>
-      <div class="prosa">
-        <Content />
-      </div>
-    </article>
+    </header>
+
+    <div class="artigo prosa" data-pagefind-body data-pagefind-meta={`title:${texto.data.titulo}`}>
+      <Content />
+    </div>
 
     <CitadoPor idioma={idioma} slug={slug} notas={citacoes} />
     <Galho />
@@ -93,7 +92,7 @@ const citacoes = await citadoPor(texto);
   .meta { display: flex; flex-wrap: wrap; gap: var(--espaco-3xs) var(--espaco-2xs); font-size: var(--passo--1); color: var(--ink-muted); }
   .etiquetas { display: flex; gap: var(--espaco-2xs); flex-wrap: wrap; margin-block-start: var(--espaco-s); }
 
-  .prosa { margin-block-start: var(--espaco-l); font-size: var(--passo-0); line-height: 1.75; }
+  .prosa { font-size: var(--passo-0); line-height: 1.75; @media (width >= 64rem) { margin-block-start: var(--espaco-l); } }
   .prosa > :global(* + *) { margin-block-start: var(--espaco-s); }
   .prosa :global(h2) { font-size: var(--passo-3); margin-block-start: var(--espaco-xl); }
   .prosa :global(h3) { font-size: var(--passo-2); margin-block-start: var(--espaco-l); }

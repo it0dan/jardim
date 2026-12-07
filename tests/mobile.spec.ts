@@ -70,6 +70,26 @@ for (const [largura, altura] of [[360, 740], [390, 844]]) {
   });
 }
 
+test('celular: título antes do índice (nota) e do filtro (Textos)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'celular');
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const url of ['/pt/textos/man-mcp/', '/es/textos/', '/pt/textos/raiz/agentes/']) {
+    await page.goto(url);
+    const h1 = await page.locator('h1').boundingBox();
+    const lado = await page.locator('[data-sidebar]').boundingBox();
+    expect(h1!.y + h1!.height, url).toBeLessThanOrEqual(lado!.y);
+  }
+});
+
+test('desktop: sidebar à esquerda, título e texto à direita', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await page.goto('/pt/textos/man-mcp/');
+  const h1 = await page.locator('h1').boundingBox();
+  const lado = await page.locator('[data-sidebar]').boundingBox();
+  expect(lado!.x + lado!.width).toBeLessThan(h1!.x);
+  expect(Math.abs(lado!.y - h1!.y)).toBeLessThan(80);
+});
+
 test('desktop: a navbar nunca some', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   await page.goto('/pt/textos/man-mcp/');
