@@ -12,7 +12,17 @@ import { estagios, pilares } from './i18n/ui';
 const antigos = { data: 'plantado', atualizado: 'regado', rascunho: 'publicar' } as const;
 const textos = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/textos' }),
-  schema: z.object({
+  // Antes de validar: campos antigos viram uma mensagem clara de migração.
+  schema: z.preprocess((nota, ctx) => {
+    if (nota && typeof nota === 'object') {
+      for (const [velho, novo] of Object.entries(antigos)) {
+        if (velho in nota) {
+          ctx.addIssue({ code: 'custom', path: [velho], message: `"${velho}" saiu do frontmatter: use "${novo}"${velho === 'rascunho' ? ' (o contrário: publicar: true para publicar)' : ''}.` });
+        }
+      }
+    }
+    return nota;
+  }, z.object({
     titulo: z.string(),
     descricao: z.string(),
     /** Quanto a nota amadureceu: semente → muda → perene. */
@@ -28,20 +38,7 @@ const textos = defineCollection({
     /** Comando da série (ver comandos.md da marca), ex.: "cat", "man", "diff". */
     comando: z.string().default('cat'),
     etiquetas: z.array(z.string()).max(3).default([]),
-    // Campos antigos: aceitos só para dar uma mensagem clara de migração.
-    data: z.unknown().optional(),
-    atualizado: z.unknown().optional(),
-    rascunho: z.unknown().optional(),
-  }).superRefine((nota, ctx) => {
-    for (const [velho, novo] of Object.entries(antigos)) {
-      if (nota[velho as keyof typeof antigos] !== undefined) {
-        ctx.addIssue({ code: 'custom', path: [velho], message: `"${velho}" saiu do frontmatter: use "${novo}"${velho === 'rascunho' ? ' (o contrário: publicar: true para publicar)' : ''}.` });
-      }
-    }
-    if (nota.regado < nota.plantado) {
-      ctx.addIssue({ code: 'custom', path: ['regado'], message: '"regado" não pode ser anterior a "plantado".' });
-    }
-  }).transform(({ data: _d, atualizado: _a, rascunho: _r, ...nota }) => nota),
+  }).refine((nota) => nota.regado >= nota.plantado, { path: ['regado'], message: '"regado" não pode ser anterior a "plantado".' })),
 });
 
 const palestras = defineCollection({
