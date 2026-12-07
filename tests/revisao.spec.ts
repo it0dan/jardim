@@ -86,9 +86,18 @@ test('404 separa os idiomas e marca o espanhol', async ({ page }) => {
   await expect(es.getByRole('link', { name: 'Volver al inicio' })).toBeVisible();
 });
 
-test('rodapé mostra o monograma completo (q + raízes)', async ({ page }) => {
-  await page.goto('/pt/');
-  const m = page.locator('footer .monograma');
-  await expect(m.locator('circle')).toHaveCount(1);
-  await expect(m.locator('.monograma__raizes > *')).toHaveCount(3);
+test('cabeçalho e rodapé usam o logo compacto v2 (sem broto, raiz de duas pontas, ≥ 56px)', async ({ page }) => {
+  for (const idioma of ['pt', 'es']) {
+    await page.goto(`/${idioma}/`);
+    for (const onde of ['header', 'footer']) {
+      const logo = page.locator(`${onde} svg.logo`);
+      await expect(logo, `${onde} ${idioma}`).toHaveCount(1);
+      await expect(logo.locator('.logo__letras circle')).toHaveCount(2);
+      await expect(logo.locator('.logo__raizes > *')).toHaveCount(2);
+      await expect(logo.locator('.logo__broto')).toHaveCount(0);
+      expect((await logo.boundingBox())!.width, `${onde} ${idioma}`).toBeGreaterThanOrEqual(56);
+    }
+    // view-transition-name único na página: só o logo do cabeçalho tem
+    expect(await page.locator('svg.logo').evaluateAll((els) => els.filter((e) => getComputedStyle(e).viewTransitionName === 'logo').length)).toBe(1);
+  }
 });

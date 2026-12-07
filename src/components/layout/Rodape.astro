@@ -1,5 +1,5 @@
 ---
-import Monograma from './Monograma.astro';
+import Logo from './Logo.astro';
 import Icone from '@/components/icones/Icone.astro';
 import type { Idioma } from '@/i18n/config';
 import { menu, rota } from '@/i18n/rotas';
@@ -13,7 +13,7 @@ const ano = new Date().getFullYear();
 <footer class="rodape">
   <div class="container--largo rodape__grade">
     <div class="rodape__assinatura">
-      <Monograma tamanho={48} />
+      <Logo largura={72} animacao="entrada" />
       <p class="mono caminho">{caminho}</p>
     </div>
     <nav aria-label={t('nav.rotulo')} class="rodape__nav">
