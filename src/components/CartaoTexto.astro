@@ -6,12 +6,11 @@
 import Icone from './icones/Icone.astro';
 import Folha from './icones/Folha.astro';
 import type { Idioma } from '@/i18n/config';
-import { formatarData, useTraducoes } from '@/i18n/ui';
-import { galhoDo, minutosDeLeitura, slugDo, urlDo, type Texto } from '@/lib/textos';
+import MetaNota from './jardim/MetaNota.astro';
+import { galhoDo, slugDo, urlDo, type Texto } from '@/lib/textos';
 
 interface Props { idioma: Idioma; texto: Texto; destaque?: boolean }
 const { idioma, texto, destaque = false } = Astro.props;
-const t = useTraducoes(idioma);
 const slug = slugDo(texto);
 ---
 <article class:list={['cartao', 'surge', { 'cartao--destaque': destaque }]}>
@@ -25,10 +24,7 @@ const slug = slugDo(texto);
   <p class="cartao__descricao">{texto.data.descricao}</p>
   <p class="cartao__rodape mono">
     <Icone nome={texto.data.pilar} tamanho={20} class="cartao__icone" />
-    <span aria-hidden="true">-rw-r--r--</span>
-    <time datetime={texto.data.plantado.toISOString()}>{formatarData(texto.data.plantado, idioma, true)}</time>
-    <span aria-hidden="true">·</span>
-    <span>~{minutosDeLeitura(texto)} {t('textos.leitura')}</span>
+    <MetaNota idioma={idioma} texto={texto} />
     <Folha tamanho={12} class="cartao__folha" />
   </p>
 </article>
@@ -53,10 +49,11 @@ const slug = slugDo(texto);
   .cartao__titulo a { color: var(--ink); text-decoration: none; }
   .cartao__descricao { color: var(--ink-muted); font-size: var(--passo--1); flex: 1; }
   .cartao__rodape {
-    display: flex; align-items: center; gap: var(--espaco-2xs); flex-wrap: wrap;
+    display: flex; align-items: center; gap: var(--espaco-2xs);
     margin-block-start: var(--espaco-2xs); font-size: var(--passo--2); color: var(--ink-muted);
   }
-  .cartao__rodape :global(.cartao__icone) { color: var(--primary); }
+  .cartao__rodape :global(.cartao__icone) { color: var(--primary); flex: none; }
+  .cartao__rodape :global(.meta-nota) { flex: 1; min-inline-size: 0; }
   .cartao__rodape :global(.cartao__folha) { margin-inline-start: auto; }
   @media (prefers-reduced-motion: no-preference) {
     .cartao:hover :global(.cartao__icone :is(path, line, circle, ellipse, rect)) { animation: desenha 700ms var(--ease-saida) both; }

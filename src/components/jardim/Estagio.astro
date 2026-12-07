@@ -1,0 +1,34 @@
+---
+/**
+ * Selo de estágio da nota: desenho da marca + nome escrito (nunca só cor, nunca emoji).
+ * semente = círculo em root · muda = broto (caule e duas folhas) · perene = folha.
+ */
+import type { Idioma } from '@/i18n/config';
+import { estagios, type Estagio } from '@/i18n/ui';
+
+interface Props { estagio: Estagio; idioma: Idioma; class?: string }
+const { estagio, idioma, class: classe } = Astro.props;
+---
+<span class:list={['estagio', `estagio--${estagio}`, classe]} title={estagios[estagio].legenda[idioma]}>
+  <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+    {estagio === 'semente' && <circle cx="8" cy="9" r="4" class="estagio__semente" />}
+    {estagio === 'muda' && (
+      <>
+        <path d="M8 15 V8" class="estagio__caule" />
+        <path d="M8 9 Q3 9 2 4 Q7 4 8 9 Z" class="estagio__folha estagio__folha--2" />
+        <path d="M8 8 Q9 2 14 2 Q13 7 8 8 Z" class="estagio__folha" />
+      </>
+    )}
+    {estagio === 'perene' && <path d="M2 14 Q2 3 14 2 Q14 14 2 14 Z" class="estagio__folha" />}
+  </svg>
+  <span class="estagio__nome">{estagios[estagio][idioma]}</span>
+</span>
+
+<style>
+  .estagio { display: inline-flex; align-items: center; gap: 0.35em; color: var(--ink); white-space: nowrap; }
+  .estagio svg { flex: none; overflow: visible; }
+  .estagio__semente { fill: var(--root); }
+  .estagio__caule { fill: none; stroke: var(--branch); stroke-width: 1.8; stroke-linecap: round; }
+  .estagio__folha { fill: var(--leaf); }
+  .estagio__folha--2 { fill: color-mix(in oklab, var(--leaf) 70%, var(--bg)); }
+</style>

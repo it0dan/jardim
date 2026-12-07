@@ -1,0 +1,33 @@
+---
+/**
+ * Linha de metadados de uma nota: estágio · plantado dd/mm · regado dd/mm · ~N min.
+ * O ano só aparece quando não é o ano atual (do build). Datas em <time datetime>.
+ * O slot entra no fim (ex.: link para a tradução).
+ */
+import Estagio from './Estagio.astro';
+import type { Idioma } from '@/i18n/config';
+import { formatarDataNota, useTraducoes } from '@/i18n/ui';
+import { minutosDeLeitura, type Texto } from '@/lib/textos';
+
+interface Props { idioma: Idioma; texto: Texto; class?: string }
+const { idioma, texto, class: classe } = Astro.props;
+const t = useTraducoes(idioma);
+const { estagio, plantado, regado, publicar } = texto.data;
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+---
+<span class:list={['meta-nota', classe]}>
+  {!publicar && <span class="meta-nota__privada">{t('nota.naoPublicada')}</span>}
+  <Estagio estagio={estagio} idioma={idioma} />
+  <span aria-hidden="true">·</span>
+  <span>{t('nota.plantado')} <time datetime={iso(plantado)}>{formatarDataNota(plantado)}</time></span>
+  <span aria-hidden="true">·</span>
+  <span>{t('nota.regado')} <time datetime={iso(regado)}>{formatarDataNota(regado)}</time></span>
+  <span aria-hidden="true">·</span>
+  <span>~{minutosDeLeitura(texto)} {t('textos.leitura')}</span>
+  <slot />
+</span>
+
+<style>
+  .meta-nota { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--espaco-3xs) var(--espaco-2xs); }
+  .meta-nota__privada { color: var(--on-accent); background: var(--accent); padding-inline: 0.5em; border-radius: var(--radius-pilula); }
+</style>

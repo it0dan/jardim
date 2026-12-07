@@ -61,6 +61,9 @@ const pt = {
   'textos.traducao': 'Leia em espanhol',
   'textos.pilares': 'Pilares',
   'textos.todos': 'todos',
+  'nota.plantado': 'plantado',
+  'nota.regado': 'regado',
+  'nota.naoPublicada': 'não publicado',
   'textos.leitura': 'min',
   'texto.indice': 'Neste texto',
   'texto.anterior': 'Anterior',
@@ -131,6 +134,9 @@ const es: Record<Chave, string> = {
   'textos.traducao': 'Leer en portugués',
   'textos.pilares': 'Pilares',
   'textos.todos': 'todos',
+  'nota.plantado': 'plantado',
+  'nota.regado': 'regado',
+  'nota.naoPublicada': 'no publicado',
   'textos.leitura': 'min',
   'texto.indice': 'En este texto',
   'texto.anterior': 'Anterior',
@@ -210,6 +216,14 @@ export type Estagio = keyof typeof estagios;
 
 export function pilaresDo(galho: Galho): Pilar[] {
   return (Object.keys(pilares) as Pilar[]).filter((p) => pilares[p].galho === galho);
+}
+
+/** Data curta das notas: dd/mm, com o ano só quando não é o ano atual (do build). */
+export function formatarDataNota(data: Date, hoje = new Date()): string {
+  const dia = String(data.getUTCDate()).padStart(2, '0');
+  const mes = String(data.getUTCMonth() + 1).padStart(2, '0');
+  const ano = data.getUTCFullYear();
+  return ano === hoje.getUTCFullYear() ? `${dia}/${mes}` : `${dia}/${mes}/${ano}`;
 }
 
 export function formatarData(data: Date, idioma: Idioma, curta = false): string {

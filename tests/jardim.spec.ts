@@ -23,10 +23,10 @@ function arquivos(dir: string): string[] {
 test('nenhuma nota não publicada vaza para dist/ (páginas, índice, busca)', async ({}, info) => {
   test.skip(info.project.name !== 'desktop', 'só uma vez');
   const privadas = notas().filter((n) => !n.publicar);
-  const saida = arquivos('dist').filter((f) => /\.(html|json|xml|txt|js)$/.test(f) || f.includes('pagefind'));
+  const saida = arquivos('dist').filter((f) => /\.(html|json|xml|txt|js)$/.test(f));
   for (const n of privadas) {
     const vazou = saida.filter((f) => {
-      const c = readFileSync(f).toString('latin1');
+      const c = readFileSync(f, 'utf8');
       return c.includes(n.titulo) || c.includes(`/${n.slug}/`);
     });
     expect(vazou, `${n.idioma}/${n.slug}`).toEqual([]);

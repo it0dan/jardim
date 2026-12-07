@@ -8,8 +8,9 @@ import Toc from '@/components/Toc.astro';
 import Galho from '@/components/icones/Galho.astro';
 import Icone from '@/components/icones/Icone.astro';
 import { rota, rotaTextos } from '@/i18n/rotas';
-import { formatarData, pilares, useTraducoes } from '@/i18n/ui';
-import { alternativasDo, galhoDo, idiomaDo, minutosDeLeitura, slugDo, urlDo, vizinhosDo, type Texto } from '@/lib/textos';
+import { pilares, useTraducoes } from '@/i18n/ui';
+import MetaNota from '@/components/jardim/MetaNota.astro';
+import { alternativasDo, galhoDo, idiomaDo, slugDo, urlDo, vizinhosDo, type Texto } from '@/lib/textos';
 
 interface Props { texto: Texto }
 const { texto } = Astro.props;
@@ -47,12 +48,11 @@ const { anterior, proximo } = await vizinhosDo(texto);
         <Prompt comando={`${texto.data.comando} ${slug}.md`} caminho={`~/${pasta}`} />
         <h1 style={`view-transition-name: texto-${slug}`}>{texto.data.titulo}</h1>
         <p class="meta mono" >
-          <time datetime={texto.data.plantado.toISOString()}>{formatarData(texto.data.plantado, idioma)}</time>
-          <span aria-hidden="true">·</span>
-          <span>~{minutosDeLeitura(texto)} {t('textos.leitura')}</span>
-          {temTraducao
-            ? <><span aria-hidden="true">·</span><a href={alternativas[outro]} hreflang={outro === 'pt' ? 'pt-BR' : 'es-419'}>{t('textos.traducao')}</a></>
-            : <><span aria-hidden="true">·</span><span>{t('textos.semTraducao')}</span></>}
+          <MetaNota idioma={idioma} texto={texto}>
+            {temTraducao
+              ? <><span aria-hidden="true">·</span><a href={alternativas[outro]} hreflang={outro === 'pt' ? 'pt-BR' : 'es-419'}>{t('textos.traducao')}</a></>
+              : <><span aria-hidden="true">·</span><span>{t('textos.semTraducao')}</span></>}
+          </MetaNota>
         </p>
         {texto.data.etiquetas.length > 0 && (
           <p class="etiquetas">
