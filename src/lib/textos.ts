@@ -2,7 +2,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import { idiomas, type Idioma } from '@/i18n/config';
 import { rota, type Alternativas } from '@/i18n/rotas';
 import { galhos, pilares, pilaresDo, type Galho, type Pilar } from '@/i18n/ui';
-import { conexoesDe, porRegado, visivel } from './jardim/notas.mjs';
+import { conexoesDe, ordemDoJardim, porPlantado, porRegado, visivel } from './jardim/notas.mjs';
 
 export type Texto = CollectionEntry<'textos'>;
 
@@ -36,11 +36,8 @@ export function minutosDeLeitura(texto: Texto): number {
  */
 export async function textosEm(idioma: Idioma): Promise<Texto[]> {
   const todos = await getCollection('textos', (t) => idiomaDo(t) === idioma && visivel(t.data, import.meta.env.DEV));
-  return todos.sort((a, b) => porRegado(a.data, b.data) || porPlantado(a, b));
+  return todos.sort((a, b) => ordemDoJardim(a.data, b.data));
 }
-
-/** Mais recente primeiro por `plantado` (data de nascimento da nota). */
-const porPlantado = (a: Texto, b: Texto) => b.data.plantado.valueOf() - a.data.plantado.valueOf();
 
 /** URL de cada idioma para este texto: a tradução (mesma `chave`) ou, sem ela, a lista de textos. */
 export async function alternativasDo(texto: Texto): Promise<Alternativas> {
@@ -58,7 +55,7 @@ export async function alternativasDo(texto: Texto): Promise<Alternativas> {
  * Segue `plantado`, a sequência da série; regar uma nota não muda a ordem de leitura.
  */
 export async function vizinhosDo(texto: Texto): Promise<{ anterior?: Texto; proximo?: Texto }> {
-  const doPilar = (await textosEm(idiomaDo(texto))).filter((t) => t.data.pilar === texto.data.pilar).sort(porPlantado);
+  const doPilar = (await textosEm(idiomaDo(texto))).filter((t) => t.data.pilar === texto.data.pilar).sort((a, b) => porPlantado(a.data, b.data));
   const i = doPilar.findIndex((t) => t.id === texto.id);
   return { proximo: doPilar[i - 1], anterior: doPilar[i + 1] };
 }

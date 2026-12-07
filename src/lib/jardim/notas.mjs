@@ -23,9 +23,19 @@ export function publicada(dados) {
   return dados.publicar === true;
 }
 
-/** Notas de um idioma: do regado mais recente para o mais antigo. */
+/** Do regado mais recente para o mais antigo. */
 export function porRegado(a, b) {
   return b.regado.valueOf() - a.regado.valueOf();
+}
+
+/** Do plantado mais recente para o mais antigo (sequência da série). */
+export function porPlantado(a, b) {
+  return b.plantado.valueOf() - a.plantado.valueOf();
+}
+
+/** Ordem das listagens (Textos e home): regado; no empate, plantado. Recebe os dados (frontmatter). */
+export function ordemDoJardim(a, b) {
+  return porRegado(a, b) || porPlantado(a, b);
 }
 
 /** `[[slug]]` ou `[[slug|texto do link]]`. Grupo 1 = slug, grupo 2 = texto. */

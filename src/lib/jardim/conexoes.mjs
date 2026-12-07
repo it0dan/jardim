@@ -13,16 +13,17 @@ import { relative, sep } from 'node:path';
 import { CONEXAO, PASTA_NOTAS, mapaDeNotas, visivel } from './notas.mjs';
 
 /**
- * @param {{ urlDaNota: (idioma: string, slug: string) => string, dev?: boolean }} opcoes
+ * @param {{ urlDaNota: (idioma: string, slug: string) => string, dev?: boolean, pasta?: string }} opcoes
+ *   `pasta`: onde ficam as notas, relativa à raiz do projeto (os testes usam uma pasta própria).
  * @returns {(ctx: { fileURL: URL | undefined }) => any}
  */
-export function conexoes({ urlDaNota, dev = false }) {
+export function conexoes({ urlDaNota, dev = false, pasta = PASTA_NOTAS }) {
   return ({ fileURL }) => {
     if (!fileURL) return null;
     const caminho = relative(process.cwd(), fileURLToPath(fileURL)).split(sep).join('/');
-    if (!caminho.startsWith(`${PASTA_NOTAS}/`)) return null; // só notas do jardim
-    const idioma = caminho.slice(PASTA_NOTAS.length + 1).split('/')[0];
-    const notas = mapaDeNotas(); // relido por arquivo: barato e sempre atual no dev
+    if (!caminho.startsWith(`${pasta}/`)) return null; // só notas do jardim
+    const idioma = caminho.slice(pasta.length + 1).split('/')[0];
+    const notas = mapaDeNotas(pasta); // relido por arquivo: barato e sempre atual no dev
 
     return {
       name: 'arq-conexoes',
@@ -36,7 +37,7 @@ export function conexoes({ urlDaNota, dev = false }) {
           const alvo = notas.get(`${idioma}/${slug}`);
           if (!alvo) {
             throw new Error(
-              `[jardim] [[${slug}]] em ${caminho}: não existe a nota "${slug}" em ${PASTA_NOTAS}/${idioma}/. ` +
+              `[jardim] [[${slug}]] em ${caminho}: não existe a nota "${slug}" em ${pasta}/${idioma}/. ` +
               'Confira o nome do arquivo (sem .md) ou remova a conexão.',
             );
           }
