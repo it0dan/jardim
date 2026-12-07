@@ -1,3 +1,5 @@
+@AGENTS.md
+
 # daniloamaral.me
 
 Site Astro 7 estático, bilíngue: pt (pt-BR) e es (es-419, espanhol neutro latino-americano: "ustedes", nunca "vosotros").

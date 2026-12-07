@@ -1,0 +1,33 @@
+# arq · jardim digital de Danilo Amaral
+
+Site em Astro (daniloamaral.me), com rotas `/pt/` e `/es/`. Temas por `data-tema` no `<html>`: os tokens têm seis temas, mas o site usa só Raiz · escuro (padrão) e Raiz · claro, automático pelo sistema e com botão. Os outros quatro ficam para peças e séries fora do site.
+
+## Comandos
+
+Use o gerenciador do lockfile e os scripts do `package.json`. Rode o build antes de dar uma tarefa por concluída.
+
+## Identidade visual
+
+Antes de criar ou alterar interface, imagem ou texto visível, leia `arq-identidade/guia/GUIA-arq.md`.
+
+A fonte da marca é `../arq/00-marca`: `pnpm sync:marca` copia de lá os tokens para `src/styles/tokens.css` e os assets para `public/marca/`. Não edite essas cópias. `arq-identidade/` é o kit v2 (7/12/2026), de referência.
+
+- Cores, tipos e espaços vêm dos tokens (`src/styles/tokens.css`), pelos papéis (`bg`, `ink`, `accent`, `leaf`, `root`), para funcionar em qualquer tema.
+- Logos são os arquivos de `arq-identidade/logos/`. Cabeçalho e rodapé usam o compacto.
+- Terminal na frente; folha, semente e raiz só quando informam estágio, link ou progresso.
+- Respeite `prefers-reduced-motion` e contraste de 4,5:1 no texto.
+
+## Conteúdo
+
+- Texto novo de interface existe em PT-BR e ES.
+- Voz direta e informal, sem emoji.
+
+## Limites
+
+- Pergunte antes de: instalar dependência, mudar rotas ou URLs, alterar tokens ou logo.
+- Faça commit e push só quando eu pedir. Um plano aprovado que diga "um commit por passo" conta como pedido de commit, não de push.
+- Mantenha segredos fora do repositório.
+
+## Pronto quando
+
+Build passa; telas conferidas em tema claro e escuro, celular e desktop, PT e ES; resumo do que mudou entregue.
