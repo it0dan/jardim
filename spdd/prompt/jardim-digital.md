@@ -69,13 +69,13 @@ Faça um passo por vez, rode o build ao fim de cada um e faça um commit por pas
 
 1. **Schema.** Adicionar os campos. Nos textos de exemplo, usar `estagio: semente`, a data atual do texto em `plantado` e `regado`, e `publicar: true`.
 2. **Filtro de publicação.** Aplicar em todas as listagens, rotas, busca, sitemap, feeds e imagens OG.
-3. **Metadados.** Nos cartões e na nota, substituir o `-rw-r--r--` por `muda · plantado 05/12 · regado 07/12`. Mostrar o ano quando não for o atual.
+3. **Metadados.** Nos cartões e na nota, substituir o `-rw-r--r--` por `muda · plantado 05/12 · regado 07/12`. Mostrar o ano quando não for o atual. Os cartões não têm folha decorativa no canto: folha significa "perene".
 4. **Legenda.** Em Textos, uma legenda curta dos três estágios, com os textos da tabela acima.
-5. **Conexões.** Implementar `[[slug]]`. Slug inexistente falha o build com mensagem clara. Link para nota não publicada vira texto simples.
+5. **Conexões.** Implementar `[[slug]]`. Slug inexistente falha o build com mensagem clara. Em `[[slug]]` sem texto próprio, o texto do link é o título da nota citada. Link para nota não publicada vira texto simples, sem revelar o título (texto próprio, se houver; senão, o slug).
 6. **Backlinks.** No fim da nota: título "Citado por", com o prompt `grep -l "<slug>" *.md` acima. Sem backlinks, esconder o bloco.
-7. **Home.** Trocar "Textos recentes" por "Regados por último" (es: "Regados por último"), ordenado por `regado`, com o prompt `ls -lt textos/ | head -3`.
+7. **Home e Textos.** Trocar "Textos recentes" por "Regados por último" (es: "Regados por último"), ordenado por `regado`, com o prompt `ls -lt textos/ | head -3`. As listagens de Textos (geral, galho e pilar) também ordenam por `regado`.
 8. **Profissão na primeira tela.** Como saída do `whoami`, acima ou logo abaixo do título: `arquiteto de soluções · APIs · integrações · agentes de IA` (es: `arquitecto de soluciones · APIs · integraciones · agentes de IA`).
-9. **Sobre.** Um parágrafo curto: este site é um jardim digital, as notas mudam com o tempo e o estágio indica quanto confiar em cada uma. Me mostre o texto antes de publicar.
+9. **Sobre.** Um parágrafo curto: este site é um jardim digital, as notas mudam com o tempo e o estágio indica quanto confiar em cada uma. Me mostre o texto antes de publicar. Como o parágrafo anterior já começa com "Este site é a minha árvore", este começa com "Ele também é um jardim digital" (es: "También es un jardín digital").
 
 ## N · Norms (padrões)
 
@@ -96,6 +96,17 @@ Faça um passo por vez, rode o build ao fim de cada um e faça um commit por pas
 - Não corrigir outros problemas de layout fora deste escopo.
 - Não escrever notas ou conteúdo no meu lugar, além dos textos definidos aqui.
 - Fora do escopo: grafo visual, comentários, sincronização com ferramentas de notas.
+
+## Decisões de implementação
+
+Registradas depois da primeira execução, com aprovação:
+
+- **Campos reaproveitados:** `data` → `plantado`, `atualizado` → `regado`, `rascunho` → `publicar`. Campo antigo no frontmatter falha o build com mensagem de migração.
+- **`pnpm dev`:** mostra também as notas não publicadas, com o selo "não publicado", para revisão. O build gerado aplica o filtro estrito.
+- **Markdown:** `[[slug]]` é um plugin do Sätteri (processador padrão do Astro 7), em `src/lib/jardim/conexoes.mjs`. O `[[slug]]` vale dentro do mesmo idioma.
+- **Cache:** o build usa `astro build --force`, porque o HTML de uma nota depende da publicação e do título das outras.
+- **Anterior/próximo:** dentro de um pilar, segue a ordem de `plantado` (sequência da série). Listagens e home usam `regado`.
+- **Feeds:** o site não tem feed; quando tiver, usa o mesmo filtro.
 
 ---
 
