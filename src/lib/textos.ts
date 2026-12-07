@@ -2,6 +2,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import { idiomas, type Idioma } from '@/i18n/config';
 import { rota, type Alternativas } from '@/i18n/rotas';
 import { galhos, pilares, pilaresDo, type Galho, type Pilar } from '@/i18n/ui';
+import { visivel } from './jardim/notas.mjs';
 
 export type Texto = CollectionEntry<'textos'>;
 
@@ -27,15 +28,19 @@ export function minutosDeLeitura(texto: Texto): number {
   return Math.max(1, Math.round(palavras / 220));
 }
 
-/** Textos publicados de um idioma, do mais novo para o mais antigo. Não publicados só aparecem no `pnpm dev`. */
+/**
+ * Notas visíveis de um idioma, da plantada mais recente para a mais antiga.
+ * Todas as listagens, rotas, índice da busca e imagens OG partem daqui (filtro em ./jardim/notas.mjs).
+ * No build: só `publicar: true`. No `pnpm dev`: todas, para revisar.
+ */
 export async function textosEm(idioma: Idioma): Promise<Texto[]> {
-  const todos = await getCollection('textos', (t) => idiomaDo(t) === idioma && (import.meta.env.DEV || t.data.publicar));
+  const todos = await getCollection('textos', (t) => idiomaDo(t) === idioma && visivel(t.data, import.meta.env.DEV));
   return todos.sort((a, b) => b.data.plantado.valueOf() - a.data.plantado.valueOf());
 }
 
 /** URL de cada idioma para este texto: a tradução (mesma `chave`) ou, sem ela, a lista de textos. */
 export async function alternativasDo(texto: Texto): Promise<Alternativas> {
-  const todos = await getCollection('textos', (t) => t.data.chave === texto.data.chave && t.data.publicar);
+  const todos = await getCollection('textos', (t) => t.data.chave === texto.data.chave && visivel(t.data, import.meta.env.DEV));
   return Object.fromEntries(
     idiomas.map((id) => {
       const traducao = todos.find((t) => idiomaDo(t) === id);
