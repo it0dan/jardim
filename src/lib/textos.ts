@@ -27,15 +27,15 @@ export function minutosDeLeitura(texto: Texto): number {
   return Math.max(1, Math.round(palavras / 220));
 }
 
-/** Textos publicados de um idioma, do mais novo para o mais antigo. Rascunhos só aparecem no `pnpm dev`. */
+/** Textos publicados de um idioma, do mais novo para o mais antigo. Não publicados só aparecem no `pnpm dev`. */
 export async function textosEm(idioma: Idioma): Promise<Texto[]> {
-  const todos = await getCollection('textos', (t) => idiomaDo(t) === idioma && (import.meta.env.DEV || !t.data.rascunho));
-  return todos.sort((a, b) => b.data.data.valueOf() - a.data.data.valueOf());
+  const todos = await getCollection('textos', (t) => idiomaDo(t) === idioma && (import.meta.env.DEV || t.data.publicar));
+  return todos.sort((a, b) => b.data.plantado.valueOf() - a.data.plantado.valueOf());
 }
 
 /** URL de cada idioma para este texto: a tradução (mesma `chave`) ou, sem ela, a lista de textos. */
 export async function alternativasDo(texto: Texto): Promise<Alternativas> {
-  const todos = await getCollection('textos', (t) => t.data.chave === texto.data.chave && !t.data.rascunho);
+  const todos = await getCollection('textos', (t) => t.data.chave === texto.data.chave && t.data.publicar);
   return Object.fromEntries(
     idiomas.map((id) => {
       const traducao = todos.find((t) => idiomaDo(t) === id);

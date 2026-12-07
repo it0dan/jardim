@@ -26,7 +26,7 @@ const slug = slugDo(texto);
   <p class="cartao__rodape mono">
     <Icone nome={texto.data.pilar} tamanho={20} class="cartao__icone" />
     <span aria-hidden="true">-rw-r--r--</span>
-    <time datetime={texto.data.data.toISOString()}>{formatarData(texto.data.data, idioma, true)}</time>
+    <time datetime={texto.data.plantado.toISOString()}>{formatarData(texto.data.plantado, idioma, true)}</time>
     <span aria-hidden="true">·</span>
     <span>~{minutosDeLeitura(texto)} {t('textos.leitura')}</span>
     <Folha tamanho={12} class="cartao__folha" />

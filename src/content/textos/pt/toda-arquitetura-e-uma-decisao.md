@@ -1,7 +1,10 @@
 ---
 titulo: Toda arquitetura é uma decisão sobre quem decide
 descricao: Texto de exemplo do esqueleto. Troque por um de verdade.
-data: 2026-12-07
+estagio: semente
+plantado: 2026-12-07
+regado: 2026-12-07
+publicar: true
 chave: toda-arquitetura
 pilar: arquitetura
 comando: cat

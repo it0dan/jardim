@@ -196,6 +196,18 @@ export const pilares = {
 
 export type Pilar = keyof typeof pilares;
 
+/**
+ * Estágios de uma nota do jardim (do mais cru ao mais maduro).
+ * "broto" não é estágio: é uma pasta da árvore.
+ */
+export const estagios = {
+  semente: { pt: 'semente', es: 'semilla', legenda: { pt: 'ideia bruta, pode mudar muito', es: 'idea en bruto, puede cambiar mucho' } },
+  muda: { pt: 'muda', es: 'plántula', legenda: { pt: 'já tem forma, ainda em revisão', es: 'ya tiene forma, todavía en revisión' } },
+  perene: { pt: 'perene', es: 'perenne', legenda: { pt: 'madura, revisada quando preciso', es: 'madura, revisada cuando hace falta' } },
+} as const satisfies Record<string, { pt: string; es: string; legenda: Record<Idioma, string> }>;
+
+export type Estagio = keyof typeof estagios;
+
 export function pilaresDo(galho: Galho): Pilar[] {
   return (Object.keys(pilares) as Pilar[]).filter((p) => pilares[p].galho === galho);
 }

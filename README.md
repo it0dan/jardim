@@ -68,20 +68,23 @@ src/
 └── styles/        # global.css (camadas) → reset, tokens (cópia da marca), fluido, base, layout, movimento, utilidades
 ```
 
-## Escrever um texto
+## Escrever uma nota (jardim digital)
 
+O site é um jardim digital: as notas amadurecem, são regadas (revisadas) e se conectam.
 Crie `src/content/textos/pt/<slug>.md`:
 
 ```yaml
 ---
 titulo: Título em frase normal
 descricao: Uma linha.
-data: 2027-01-14
+estagio: semente        # semente → muda → perene
+plantado: 2027-01-14    # quando nasceu; nunca muda
+regado: 2027-01-14      # última revisão de verdade (à mão); >= plantado
+publicar: false         # privado por padrão: true para entrar no site
 chave: decisao          # igual na versão es
 pilar: arquitetura      # ver `pilares` em src/i18n/ui.ts
 comando: cat            # série: cat, man, diff, echo…
 etiquetas: [arquitetura]
-rascunho: false
 ---
 ```
 

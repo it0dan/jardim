@@ -1,7 +1,10 @@
 ---
 titulo: O que é MCP, explicado do zero
 descricao: Texto de exemplo da série man. Mostra o índice, o progresso de leitura e a navegação entre textos.
-data: 2026-12-05
+estagio: semente
+plantado: 2026-12-05
+regado: 2026-12-05
+publicar: true
 chave: man-mcp
 pilar: agentes
 comando: man

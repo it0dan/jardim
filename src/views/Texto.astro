@@ -47,7 +47,7 @@ const { anterior, proximo } = await vizinhosDo(texto);
         <Prompt comando={`${texto.data.comando} ${slug}.md`} caminho={`~/${pasta}`} />
         <h1 style={`view-transition-name: texto-${slug}`}>{texto.data.titulo}</h1>
         <p class="meta mono" >
-          <time datetime={texto.data.data.toISOString()}>{formatarData(texto.data.data, idioma)}</time>
+          <time datetime={texto.data.plantado.toISOString()}>{formatarData(texto.data.plantado, idioma)}</time>
           <span aria-hidden="true">·</span>
           <span>~{minutosDeLeitura(texto)} {t('textos.leitura')}</span>
           {temTraducao
