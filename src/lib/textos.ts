@@ -56,6 +56,11 @@ export async function vizinhosDo(texto: Texto): Promise<{ anterior?: Texto; prox
   return { proximo: doPilar[i - 1], anterior: doPilar[i + 1] };
 }
 
+/** As `n` notas regadas (revisadas) mais recentemente: o que está vivo no jardim. */
+export async function regadosPorUltimo(idioma: Idioma, n = 3): Promise<Texto[]> {
+  return (await textosEm(idioma)).toSorted((a, b) => porRegado(a.data, b.data)).slice(0, n);
+}
+
 /**
  * Backlinks: notas visíveis do mesmo idioma que citam esta com [[slug]], regadas por último primeiro.
  * Calculado no build a partir do corpo das notas; nunca escrito à mão.

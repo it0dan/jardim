@@ -12,13 +12,13 @@ import CabecaSecao from '@/components/CabecaSecao.astro';
 import type { Idioma } from '@/i18n/config';
 import { alternativasDe, menu, rota, rotaTextos } from '@/i18n/rotas';
 import { galhos, nomesRotas, pilares, pilaresDo, useTraducoes } from '@/i18n/ui';
-import { textosEm } from '@/lib/textos';
+import { regadosPorUltimo, textosEm } from '@/lib/textos';
 
 interface Props { idioma: Idioma }
 const { idioma } = Astro.props;
 const t = useTraducoes(idioma);
 const todos = await textosEm(idioma);
-const recentes = todos.slice(0, 3);
+const regados = await regadosPorUltimo(idioma, 3);
 const compilado = new Date();
 const login = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Sao_Paulo' }).format(compilado).replace(',', '');
 const mapa = menu.map((chave) => ({
@@ -76,11 +76,11 @@ const mapa = menu.map((chave) => ({
   </section>
 
   <section class="container--largo secao" aria-labelledby="recentes-titulo">
-    <CabecaSecao id="recentes-titulo" comando="ls -t textos/ | head -3">
+    <CabecaSecao id="recentes-titulo" comando="ls -lt textos/ | head -3">
       {t('inicio.recentes')}
       <BotaoLink slot="acao" href={rota('textos', idioma)} variante="terminal">ls<span class="sr-only"> · {t('inicio.todos')}</span></BotaoLink>
     </CabecaSecao>
-    <ListaTextos idioma={idioma} textos={recentes} />
+    <ListaTextos idioma={idioma} textos={regados} />
   </section>
 </Base>
 

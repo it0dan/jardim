@@ -32,3 +32,16 @@ test('nenhuma nota não publicada vaza para dist/ (páginas, índice, busca)', a
     expect(vazou, `${n.idioma}/${n.slug}`).toEqual([]);
   }
 });
+
+test('home: "Regados por último" em ordem de regado, e toda nota mostra estágio e datas', async ({ page }) => {
+  for (const idioma of ['pt', 'es']) {
+    await page.goto(`/${idioma}/`);
+    const secao = page.locator('section[aria-labelledby="recentes-titulo"]');
+    await expect(secao.getByRole('heading', { level: 2 })).toHaveText('Regados por último');
+    const regados = await secao.locator('.meta-nota time').evaluateAll((els) =>
+      els.filter((_, i) => i % 2 === 1).map((e) => e.getAttribute('datetime')!));
+    expect(regados.length).toBeGreaterThan(0);
+    expect([...regados].sort().reverse()).toEqual(regados);
+    await expect(secao.locator('.estagio').first()).toBeVisible();
+  }
+});
