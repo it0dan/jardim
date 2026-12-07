@@ -20,7 +20,10 @@ const t = useTraducoes(idioma);
 const todos = await textosEm(idioma);
 const regados = await regadosPorUltimo(idioma, 3);
 const compilado = new Date();
-const login = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'America/Sao_Paulo' }).format(compilado).replace(',', '');
+// "Last login": dia e hora separados (no celular só a hora aparece). O script no fim troca pela hora de quem visita.
+const fmtLogin = (opcoes: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', { ...opcoes, timeZone: 'America/Sao_Paulo' }).format(compilado).replace(',', '');
+const loginDia = fmtLogin({ weekday: 'short', month: 'short', day: '2-digit' });
+const loginHora = fmtLogin({ hour: '2-digit', minute: '2-digit', hour12: false });
 const mapa = menu.map((chave) => ({
   nome: nomesRotas[chave][idioma].pasta,
   nota: nomesRotas[chave][idioma].nota,
@@ -33,9 +36,10 @@ const mapa = menu.map((chave) => ({
     <ChuvaCaracteres />
     <div class="heroi__grade container--largo">
       <div class="heroi__texto">
+        <!-- Tablet+: duas linhas completas. Celular: uma linha só (arq 2027 LTS · tty1 · Last login 19:11). -->
         <div class="motd mono" aria-hidden="true">
-          <p>arq 2027 LTS GNU/Linux · tty1 · {idioma === 'pt' ? 'pt_BR' : 'es_419'}.UTF-8</p>
-          <p>Last login: <span data-ultimo-login>{login}</span> · {todos.length} *.md</p>
+          <p>arq 2027 LTS<span class="motd__extra"> GNU/Linux</span> · tty1<span class="motd__extra"> · {idioma === 'pt' ? 'pt_BR' : 'es_419'}.UTF-8</span></p>
+          <p><span class="motd__sep"> · </span>Last login<span class="motd__extra">:</span> <span class="motd__extra" data-login-dia>{loginDia}, </span><span data-login-hora>{loginHora}</span><span class="motd__extra"> · {todos.length} *.md</span></p>
         </div>
         <Prompt comando="whoami" />
         <p class="whoami mono">{t('inicio.profissao').split(' · ').map((parte, i, todas) => (
@@ -96,6 +100,18 @@ const mapa = menu.map((chave) => ({
   .whoami { font-size: var(--passo-0); color: var(--ink); margin-block: var(--espaco-3xs) var(--espaco-s); text-wrap: balance; }
   .whoami__item { white-space: nowrap; }
   .motd { font-size: var(--passo--2); color: var(--ink-muted); margin-block-end: var(--espaco-s); line-height: 1.6; overflow-wrap: anywhere; }
+  .motd__sep { display: none; }
+  /* Celular: topo compacto, para o botão "Ler os textos" caber na primeira tela */
+  @media (width < 48rem) {
+    .heroi { padding-block-start: var(--espaco-s); }
+    .motd { margin-block-end: var(--espaco-2xs); }
+    .motd p { display: inline; }
+    .motd__extra { display: none; }
+    .motd__sep { display: inline; }
+    .whoami { margin-block-end: var(--espaco-xs); }
+    .heroi h1 { margin-block-end: var(--espaco-xs); }
+    .heroi .lead { font-size: var(--passo-0); margin-block-end: var(--espaco-s); }
+  }
   @container conteudo (width >= 56rem) { .heroi__grade { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: var(--espaco-xl); } }
   .heroi h1 { font-size: var(--passo-5); margin-block-end: var(--espaco-s); }
   @media (width >= 48rem) { .heroi h1 { font-size: var(--passo-6); max-inline-size: 15ch; } }
@@ -128,8 +144,8 @@ const mapa = menu.map((chave) => ({
 
 <script>
   // "Last login" com a hora de agora, no fuso de quem visita.
-  document.querySelectorAll('[data-ultimo-login]').forEach((el) => {
-    el.textContent = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })
-      .format(new Date()).replace(',', '');
-  });
+  const agora = new Date();
+  const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', o).format(agora).replace(',', '');
+  document.querySelectorAll('[data-login-dia]').forEach((el) => (el.textContent = `${fmt({ weekday: 'short', month: 'short', day: '2-digit' })}, `));
+  document.querySelectorAll('[data-login-hora]').forEach((el) => (el.textContent = fmt({ hour: '2-digit', minute: '2-digit', hour12: false })));
 </script>

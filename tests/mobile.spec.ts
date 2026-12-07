@@ -56,6 +56,20 @@ test.describe('celular', () => {
   });
 });
 
+for (const [largura, altura] of [[360, 740], [390, 844]]) {
+  test(`home a ${largura}×${altura}: "Ler os textos" inteiro na primeira tela, acima da barra`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'celular');
+    await page.setViewportSize({ width: largura, height: altura });
+    for (const idioma of ['pt', 'es']) {
+      await page.goto(`/${idioma}/`);
+      const cta = await page.locator('.heroi__acoes a').first().boundingBox();
+      const barra = await page.locator('.barra').boundingBox();
+      expect(cta!.y + cta!.height, idioma).toBeLessThanOrEqual(barra!.y);
+      await expect(page.locator('.motd')).toHaveJSProperty('offsetHeight', await page.locator('.motd p').first().evaluate((e) => Math.round(parseFloat(getComputedStyle(e).lineHeight))));
+    }
+  });
+}
+
 test('desktop: a navbar nunca some', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   await page.goto('/pt/textos/man-mcp/');
