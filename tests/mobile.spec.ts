@@ -90,6 +90,30 @@ test('desktop: sidebar à esquerda, título e texto à direita', async ({ page }
   expect(Math.abs(lado!.y - h1!.y)).toBeLessThan(80);
 });
 
+test('celular: links e botões fora do texto corrido com alvo de toque ≥ 44px', async ({ page }, info) => {
+  test.skip(info.project.name !== 'celular');
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const url of ['/pt/', '/es/textos/', '/pt/textos/man-mcp/', '/es/textos/man-mcp/', '/pt/sobre/', '/es/charlas/', '/pt/contato/', '/404.html']) {
+    await page.goto(url);
+    const pequenos = await page.evaluate(() =>
+      [...document.querySelectorAll('a, button, summary')]
+        .filter((e) => e.checkVisibility() && !e.closest('dialog:not([open]), .prosa p, .prosa li, .cartao__titulo'))
+        .map((e) => ({ e, r: e.getBoundingClientRect() }))
+        .filter(({ r }) => r.width > 0 && r.height < 43.5 && r.width < 43.5 || r.height > 0 && r.height < 43.5 && r.width >= 43.5 && r.height < 30)
+        .map(({ e, r }) => `"${(e.textContent || '').trim().slice(0, 24)}" ${Math.round(r.width)}x${Math.round(r.height)}`));
+    expect(pequenos, url).toEqual([]);
+  }
+});
+
+test('nota: "cd .. # Voltar" tem espaço entre o comando e o comentário', async ({ page }) => {
+  await page.goto('/pt/textos/man-mcp/');
+  const link = page.locator('.voltar a');
+  const comentario = await link.locator('.mudo').boundingBox();
+  // Fim do texto "cd .." (primeiro nó de texto do link)
+  const fimCd = await link.evaluate((a) => { const r = document.createRange(); r.selectNodeContents(a.firstChild!); return r.getBoundingClientRect().right; });
+  expect(comentario!.x - fimCd).toBeGreaterThan(4);
+});
+
 test('desktop: a navbar nunca some', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop');
   await page.goto('/pt/textos/man-mcp/');

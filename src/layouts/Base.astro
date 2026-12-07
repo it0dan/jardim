@@ -100,7 +100,8 @@ const especulacao = JSON.stringify({
     <meta name="twitter:image:alt" content={ogAlt} />
     <Font cssVariable="--fonte-inter" preload={[{ weight: '400', style: 'normal', subset: 'latin' }]} />
     <Font cssVariable="--fonte-bricolage" preload={[{ subset: 'latin' }]} />
-    <Font cssVariable="--fonte-mono" />
+    <!-- Mono pré-carregada: o topo da home (login, whoami, profissão) e os prompts são quase todos mono -->
+    <Font cssVariable="--fonte-mono" preload={[{ weight: '400', style: 'normal', subset: 'latin' }]} />
     <script type="speculationrules" is:inline set:html={especulacao} />
   </head>
   <body>

@@ -51,7 +51,7 @@ const citacoes = await citadoPor(texto);
         <p class="meta mono" >
           <MetaNota idioma={idioma} texto={texto}>
             {temTraducao
-              ? <><span aria-hidden="true">·</span><a href={alternativas[outro]} hreflang={outro === 'pt' ? 'pt-BR' : 'es-419'}>{t('textos.traducao')}</a></>
+              ? <><span aria-hidden="true">·</span><a href={alternativas[outro]} hreflang={outro === 'pt' ? 'pt-BR' : 'es-419'} class="meta__traducao">{t('textos.traducao')}</a></>
               : <><span aria-hidden="true">·</span><span>{t('textos.semTraducao')}</span></>}
           </MetaNota>
         </p>
@@ -82,13 +82,15 @@ const citacoes = await citadoPor(texto);
         </a>
       )}
     </nav>
-    <p class="voltar"><a href={rotaTextos(idioma)} class="mono">cd ..{" "}<span class="mudo"># {t('textos.voltar')}</span></a></p>
+    <p class="voltar"><a href={rotaTextos(idioma)} class="mono">cd ..<span class="mudo"># {t('textos.voltar')}</span></a></p>
   </ComSidebar>
 </Base>
 
 <style>
   .artigo { max-inline-size: var(--largura-texto); }
   .artigo h1 { font-size: var(--passo-5); margin-block-end: var(--espaco-xs); }
+  /* Alvo de toque de 44px sem mudar a altura da linha (padding em elemento inline não empurra o layout) */
+  .meta__traducao { padding-block: calc((var(--alvo) - 1lh) / 2); }
   .meta { display: flex; flex-wrap: wrap; gap: var(--espaco-3xs) var(--espaco-2xs); font-size: var(--passo--1); color: var(--ink-muted); }
   .etiquetas { display: flex; gap: var(--espaco-2xs); flex-wrap: wrap; margin-block-start: var(--espaco-s); }
 
@@ -129,5 +131,6 @@ const citacoes = await citadoPor(texto);
   .vizinho--proximo .rotulo { justify-content: flex-end; }
   .vizinho__titulo { font-family: var(--font-titulo); font-weight: 700; font-size: var(--passo-1); line-height: 1.2; }
   .voltar { margin-block-start: var(--espaco-l); }
-  .voltar a { text-decoration: none; display: inline-flex; min-block-size: var(--alvo); align-items: center; }
+  /* gap em vez de espaço: o inline-flex descarta espaços entre os itens ("cd ..# Voltar") */
+  .voltar a { text-decoration: none; display: inline-flex; column-gap: 1ch; min-block-size: var(--alvo); align-items: center; }
 </style>
