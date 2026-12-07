@@ -4,7 +4,6 @@
  * ao abrir o texto, ele "voa" até o título do artigo (View Transitions entre páginas).
  */
 import Icone from './icones/Icone.astro';
-import Folha from './icones/Folha.astro';
 import type { Idioma } from '@/i18n/config';
 import MetaNota from './jardim/MetaNota.astro';
 import { galhoDo, slugDo, urlDo, type Texto } from '@/lib/textos';
@@ -25,7 +24,6 @@ const slug = slugDo(texto);
   <p class="cartao__rodape mono">
     <Icone nome={texto.data.pilar} tamanho={20} class="cartao__icone" />
     <MetaNota idioma={idioma} texto={texto} />
-    <Folha tamanho={12} class="cartao__folha" />
   </p>
 </article>
 
@@ -54,10 +52,8 @@ const slug = slugDo(texto);
   }
   .cartao__rodape :global(.cartao__icone) { color: var(--primary); flex: none; }
   .cartao__rodape :global(.meta-nota) { flex: 1; min-inline-size: 0; }
-  .cartao__rodape :global(.cartao__folha) { margin-inline-start: auto; }
   @media (prefers-reduced-motion: no-preference) {
     .cartao:hover :global(.cartao__icone :is(path, line, circle, ellipse, rect)) { animation: desenha 700ms var(--ease-saida) both; }
-    .cartao:hover :global(.folha-svg--balanca path) { animation: balanca 900ms var(--ease-saida); }
   }
   /* Cartão largo (container query): título maior e descrição ao lado */
   @container cartao (width >= 34rem) {
