@@ -1,10 +1,9 @@
-// Copia a identidade arq (../arq/00-marca) para dentro do site e gera os ícones PNG do PWA.
+// Copia a identidade arq (../arq/00-marca) para dentro do site: tokens, assets da marca, favicon e ícones do app.
 // A fonte da verdade continua sendo a pasta da marca: rode `pnpm sync:marca`
 // sempre que ela mudar, em vez de editar as cópias aqui.
-import { cp, copyFile, mkdir, readFile } from 'node:fs/promises';
+import { cp, copyFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import sharp from 'sharp';
 
 const raiz = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const marca = path.resolve(raiz, process.argv[2] ?? '../arq/00-marca');
@@ -20,20 +19,18 @@ for (const grupo of ['Logos', 'Elementos', 'Icones']) {
   });
 }
 
-const icone = path.join(marca, 'assets/Logos/arq-icone-app.svg');
-await copyFile(icone, destino('public/favicon.svg'));
-
-// Ícones do app: o SVG da marca já tem fundo Mata noite com cantos de 56/240.
-const svg = await readFile(icone);
-for (const lado of [32, 180, 192, 512]) {
-  await sharp(svg, { density: 384 }).resize(lado, lado).png().toFile(destino(`public/icones/icone-${lado}.png`));
-}
-// Maskable: quadrado cheio (o sistema recorta), com o monograma dentro da zona segura (80%).
-const fundo = '#14271d';
-const miolo = await sharp(svg, { density: 384 }).resize(400, 400).png().toBuffer();
-await sharp({ create: { width: 512, height: 512, channels: 4, background: fundo } })
-  .composite([{ input: miolo, gravity: 'center' }])
-  .png()
-  .toFile(destino('public/icones/icone-maskable-512.png'));
+// Favicon e ícones do app: prontos no kit v2 (assets/Web), com o símbolo (o "a" com broto).
+// Os nomes de destino são os que o site já usa (Base.astro, manifest, sw.js): nenhuma URL muda.
+const web = (arquivo) => path.join(marca, 'assets/Web', arquivo);
+const icones = {
+  'favicon.svg': 'public/favicon.svg',
+  'favicon.ico': 'public/favicon.ico',
+  'favicon-32.png': 'public/icones/icone-32.png',
+  'apple-touch-icon.png': 'public/icones/icone-180.png',
+  'icon-192.png': 'public/icones/icone-192.png',
+  'icon-512.png': 'public/icones/icone-512.png',
+  'icon-maskable-512.png': 'public/icones/icone-maskable-512.png',
+};
+for (const [origem, alvo] of Object.entries(icones)) await copyFile(web(origem), destino(alvo));
 
 console.log(`✓ marca sincronizada de ${marca}`);

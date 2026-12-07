@@ -1,7 +1,7 @@
 // Service worker do daniloamaral.me — escrito à mão, sem dependências.
 // HTML: rede primeiro (conteúdo sempre fresco), cache como reserva, /offline/ como último recurso.
 // Arquivos com hash (/_astro/), fontes, marca e ícones: cache primeiro.
-const VERSAO = 'arq-v1';
+const VERSAO = 'arq-v2'; // suba ao trocar ícones ou favicon: o cache-primeiro guardaria os antigos
 const ESSENCIAIS = ['/offline/', '/pt/', '/es/', '/favicon.svg', '/manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
