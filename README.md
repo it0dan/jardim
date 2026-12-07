@@ -88,4 +88,6 @@ etiquetas: [arquitetura]
 ---
 ```
 
+**Conexões:** `[[slug]]` ou `[[slug|texto do link]]` liga a outra nota do mesmo idioma (slug = nome do arquivo sem `.md`). Resolvido no build por `src/lib/jardim/conexoes.mjs` (plugin do Sätteri): slug inexistente derruba o build; nota não publicada vira texto simples. Por isso o build usa `astro build --force` (o HTML de uma nota depende das outras).
+
 Um texto sem tradução continua funcionando: o seletor de idioma leva para a lista de textos do outro idioma.

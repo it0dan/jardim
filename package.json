@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro check && astro build && node scripts/og.mjs && pagefind --site dist",
+    "build": "astro check && astro build --force && node scripts/og.mjs && pagefind --site dist",
     "preview": "astro preview",
     "sync:marca": "node scripts/sync-marca.mjs",
     "test": "playwright test",
@@ -17,6 +17,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@astrojs/markdown-satteri": "0.4.10",
     "@axe-core/playwright": "^4.14.1",
     "@fontsource/bricolage-grotesque": "^5.3.1",
     "@fontsource/inter": "^5.3.1",

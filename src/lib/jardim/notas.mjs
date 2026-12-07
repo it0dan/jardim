@@ -3,6 +3,8 @@
  * pipeline de Markdown (plugin de [[conexões]], que roda fora do astro:content).
  * Um lugar só para decidir o que é publicado.
  */
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 
 export const PASTA_NOTAS = 'src/content/textos';
 
@@ -24,4 +26,38 @@ export function publicada(dados) {
 /** Notas de um idioma: do regado mais recente para o mais antigo. */
 export function porRegado(a, b) {
   return b.regado.valueOf() - a.regado.valueOf();
+}
+
+/** `[[slug]]` ou `[[slug|texto do link]]`. Grupo 1 = slug, grupo 2 = texto. */
+export const CONEXAO = /\[\[([^\]|\n]+?)(?:\|([^\]\n]+?))?\]\]/g;
+
+/** Slugs citados num corpo de Markdown (sem repetir). */
+export function conexoesDe(corpo) {
+  return [...new Set([...(corpo ?? '').matchAll(CONEXAO)].map((m) => m[1].trim()))];
+}
+
+/** Valor simples do frontmatter (uma linha, com ou sem aspas). */
+function campo(frontmatter, nome) {
+  const m = frontmatter.match(new RegExp(`^${nome}:[ \\t]*(.*)$`, 'm'));
+  if (!m) return undefined;
+  const v = m[1].trim();
+  return /^(['"]).*\1$/.test(v) ? v.slice(1, -1) : v;
+}
+
+/**
+ * Lê o frontmatter das notas direto do disco (o plugin de Markdown roda fora do astro:content).
+ * Só o necessário para resolver conexões: idioma, slug e se está publicada.
+ * @returns {Map<string, { idioma: string, slug: string, publicar: boolean }>} chave "idioma/slug"
+ */
+export function mapaDeNotas(pasta = PASTA_NOTAS) {
+  const mapa = new Map();
+  for (const idioma of readdirSync(pasta)) {
+    for (const arquivo of readdirSync(join(pasta, idioma))) {
+      if (!/\.mdx?$/.test(arquivo)) continue;
+      const slug = arquivo.replace(/\.mdx?$/, '');
+      const fm = readFileSync(join(pasta, idioma, arquivo), 'utf8').split(/^---\s*$/m)[1] ?? '';
+      mapa.set(`${idioma}/${slug}`, { idioma, slug, publicar: campo(fm, 'publicar') === 'true' });
+    }
+  }
+  return mapa;
 }

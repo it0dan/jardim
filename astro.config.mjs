@@ -1,7 +1,11 @@
 // @ts-check
 import { defineConfig, fontProviders } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { satteri } from '@astrojs/markdown-satteri';
+import { conexoes } from './src/lib/jardim/conexoes.mjs';
+import { rota } from './src/i18n/rotas.ts';
 
+const dev = process.argv.includes('dev');
 const subsets = /** @type {[string, ...string[]]} */ (['latin', 'latin-ext']);
 
 export default defineConfig({
@@ -22,6 +26,12 @@ export default defineConfig({
     { provider: fontProviders.fontsource(), name: 'Inter', cssVariable: '--fonte-inter', weights: [400, 600], subsets, fallbacks: ['sans-serif'] },
     { provider: fontProviders.fontsource(), name: 'JetBrains Mono', cssVariable: '--fonte-mono', weights: [400, 600], subsets, fallbacks: ['monospace'] },
   ],
+  markdown: {
+    // [[slug]] entre notas do jardim, resolvido no build (sem JS no cliente).
+    processor: satteri({
+      mdastPlugins: [conexoes({ dev, urlDaNota: (idioma, slug) => `${rota('textos', /** @type {'pt'|'es'} */ (idioma))}${slug}/` })],
+    }),
+  },
   vite: {
     // O minificador de CSS (lightningcss) junta animation-timeline no atalho `animation`
     // (inválido nos navegadores) e remove o backdrop-filter sem prefixo, quebrando as

@@ -103,6 +103,12 @@ const { anterior, proximo } = await vizinhosDo(texto);
   .prosa :global(ul) { padding-inline-start: var(--espaco-m); }
   .prosa :global(li + li) { margin-block-start: var(--espaco-3xs); }
   .prosa :global(li::marker) { color: var(--root); }
+  /* Conexão entre notas ([[slug]]): sublinhado pontilhado em leaf, como um ramo até a outra nota */
+  .prosa :global(a.conexao) {
+    color: var(--ink); text-decoration-style: dotted; text-decoration-thickness: 2px;
+    text-decoration-color: var(--leaf); text-underline-offset: 0.25em;
+  }
+  .prosa :global(a.conexao:hover) { text-decoration-style: solid; }
   .prosa :global(img) { border-radius: var(--radius-cartao); }
 
   .lado-pilar { margin-block-start: var(--espaco-m); font-size: var(--passo--1); }
