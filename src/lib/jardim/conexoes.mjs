@@ -3,6 +3,7 @@
  * transforma `[[slug]]` e `[[slug|texto]]` em links entre notas do mesmo idioma.
  *
  * - Slug que não existe → o build falha com uma mensagem dizendo onde e o quê.
+ * - `[[slug]]` sem texto próprio → o texto do link é o título da nota citada.
  * - Nota não publicada → vira texto simples (o texto do link ou o slug, nunca o título),
  *   para nada dela vazar. No `pnpm dev` vira link normal, como nas listas.
  * - Código (`inline` ou bloco) não é tocado: o Sätteri não entrega texto de dentro dele.
@@ -45,7 +46,7 @@ export function conexoes({ urlDaNota, dev = false }) {
               type: 'link',
               url: urlDaNota(idioma, slug),
               data: { hProperties: { className: ['conexao'] } },
-              children: [{ type: 'text', value: texto ?? slug }],
+              children: [{ type: 'text', value: texto ?? alvo.titulo }],
             });
           } else {
             console.warn(`[jardim] [[${slug}]] em ${caminho}: a nota não está publicada; virou texto simples.`);

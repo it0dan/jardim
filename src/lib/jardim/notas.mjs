@@ -56,7 +56,7 @@ export function mapaDeNotas(pasta = PASTA_NOTAS) {
       if (!/\.mdx?$/.test(arquivo)) continue;
       const slug = arquivo.replace(/\.mdx?$/, '');
       const fm = readFileSync(join(pasta, idioma, arquivo), 'utf8').split(/^---\s*$/m)[1] ?? '';
-      mapa.set(`${idioma}/${slug}`, { idioma, slug, publicar: campo(fm, 'publicar') === 'true' });
+      mapa.set(`${idioma}/${slug}`, { idioma, slug, titulo: campo(fm, 'titulo') ?? slug, publicar: campo(fm, 'publicar') === 'true' });
     }
   }
   return mapa;
