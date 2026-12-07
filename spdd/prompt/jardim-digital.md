@@ -71,7 +71,7 @@ Faça um passo por vez, rode o build ao fim de cada um e faça um commit por pas
 2. **Filtro de publicação.** Aplicar em todas as listagens, rotas, busca, sitemap, feeds e imagens OG.
 3. **Metadados.** Nos cartões e na nota, substituir o `-rw-r--r--` por `muda · plantado 05/12 · regado 07/12`. Mostrar o ano quando não for o atual. Os cartões não têm folha decorativa no canto: folha significa "perene".
 4. **Legenda.** Em Textos, uma legenda curta dos três estágios, com os textos da tabela acima.
-5. **Conexões.** Implementar `[[slug]]`. Slug inexistente falha o build com mensagem clara. Em `[[slug]]` sem texto próprio, o texto do link é o título da nota citada. Link para nota não publicada vira texto simples, sem revelar o título (texto próprio, se houver; senão, o slug).
+5. **Conexões.** Implementar `[[slug]]`. Slug inexistente falha o build com mensagem clara. Em `[[slug]]` sem texto próprio, o texto do link é o título da nota citada. Link para nota não publicada vira texto simples, sem revelar título nem slug: com texto próprio, mantém o texto; sem texto próprio, mostra "nota ainda não publicada" (es: "nota todavía no publicada").
 6. **Backlinks.** No fim da nota: título "Citado por", com o prompt `grep -l "<slug>" *.md` acima. Sem backlinks, esconder o bloco.
 7. **Home e Textos.** Trocar "Textos recentes" por "Regados por último" (es: "Regados por último"), ordenado por `regado`, com o prompt `ls -lt textos/ | head -3`. As listagens de Textos (geral, galho e pilar) também ordenam por `regado`.
 8. **Profissão na primeira tela.** Como saída do `whoami`, acima ou logo abaixo do título: `arquiteto de soluções · APIs · integrações · agentes de IA` (es: `arquitecto de soluciones · APIs · integraciones · agentes de IA`).
@@ -107,6 +107,7 @@ Registradas depois da primeira execução, com aprovação:
 - **Cache:** o build usa `astro build --force`, porque o HTML de uma nota depende da publicação e do título das outras.
 - **Anterior/próximo:** dentro de um pilar, segue a ordem de `plantado` (sequência da série). Listagens e home usam `regado`.
 - **Feeds:** o site não tem feed; quando tiver, usa o mesmo filtro.
+- **Teste de vazamento automático:** gera o site com as notas de teste de `tests/fixtures/notas/` (pt e es, com pelo menos uma `publicar: false` em cada idioma) numa pasta de saída separada e procura, em todos os arquivos (inclusive o índice da busca descomprimido e os nomes de arquivo), título, descrição, etiquetas, URL e slug de cada nota privada. Falha se não houver nota privada para testar em algum idioma ou se as notas de teste não entrarem no build.
 
 ---
 
@@ -116,6 +117,7 @@ Registradas depois da primeira execução, com aprovação:
 2. Criar duas notas temporárias, uma citando a outra, e conferir o "Citado por".
 3. Marcar uma como `publicar: false` e procurar o título dela na pasta de saída: não deve aparecer.
 4. Testar um `[[slug]]` inexistente e confirmar que o build falha.
+4b. Quebrar o filtro de publicação de propósito, confirmar que o teste de vazamento falha e restaurar.
 5. Apagar as notas temporárias.
 
 Se a implementação precisar divergir deste prompt, atualize primeiro este arquivo, me avise e só depois altere o código.
