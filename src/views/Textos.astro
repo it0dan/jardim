@@ -5,6 +5,7 @@ import Prompt from '@/components/Prompt.astro';
 import Arvore, { type NoDaArvore } from '@/components/Arvore.astro';
 import ListaTextos from '@/components/ListaTextos.astro';
 import Icone from '@/components/icones/Icone.astro';
+import LegendaEstagios from '@/components/jardim/LegendaEstagios.astro';
 import type { Idioma } from '@/i18n/config';
 import { rotaTextos, type Alternativas } from '@/i18n/rotas';
 import { galhos, pilares, pilaresDo, useTraducoes, type Galho, type Pilar } from '@/i18n/ui';
@@ -49,6 +50,7 @@ const alternativas: Alternativas = { pt: rotaTextos('pt', galho, pilar), es: rot
         {titulo}
       </h1>
       <p class="lead">{lead}</p>
+      <LegendaEstagios idioma={idioma} />
     </header>
     <ListaTextos idioma={idioma} textos={textos} />
   </ComSidebar>

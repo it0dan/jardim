@@ -1,0 +1,30 @@
+---
+/** Legenda curta dos três estágios do jardim (desenho + nome + o que significa). */
+import Estagio from './Estagio.astro';
+import type { Idioma } from '@/i18n/config';
+import { estagios, useTraducoes, type Estagio as TipoEstagio } from '@/i18n/ui';
+
+interface Props { idioma: Idioma }
+const { idioma } = Astro.props;
+const t = useTraducoes(idioma);
+---
+<section class="legenda" aria-labelledby="legenda-titulo">
+  <h2 id="legenda-titulo" class="legenda__titulo">{t('estagios.titulo')}</h2>
+  <dl>
+    {(Object.keys(estagios) as TipoEstagio[]).map((e) => (
+      <div>
+        <dt><Estagio estagio={e} idioma={idioma} /></dt>
+        <dd>{estagios[e].legenda[idioma]}</dd>
+      </div>
+    ))}
+  </dl>
+</section>
+
+<style>
+  .legenda { margin-block-start: var(--espaco-s); font-size: var(--passo--1); }
+  .legenda__titulo { font-family: var(--font-sans); font-size: var(--passo--1); font-weight: 600; color: var(--ink-muted); margin: 0 0 var(--espaco-3xs); letter-spacing: 0; }
+  dl { display: flex; flex-wrap: wrap; gap: var(--espaco-3xs) var(--espaco-m); margin: 0; }
+  dl > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--espaco-2xs); }
+  dt { font-family: var(--font-mono); }
+  dd { margin: 0; color: var(--ink-muted); }
+</style>
