@@ -1,0 +1,65 @@
+import { test, expect, type Page } from '@playwright/test';
+
+/** Rola em passos (como um dedo), dando tempo para o requestAnimationFrame. */
+async function rola(page: Page, dy: number) {
+  const passo = Math.sign(dy) * 60;
+  for (let feito = 0; Math.abs(feito) < Math.abs(dy); feito += passo) {
+    await page.mouse.wheel(0, passo);
+    await page.waitForTimeout(30);
+  }
+  await page.waitForTimeout(400); // fim da transição
+}
+
+const foraDaTela = (page: Page) => page.evaluate(() => {
+  const n = document.querySelector('.navbar')!.getBoundingClientRect();
+  const b = document.querySelector('.barra')!.getBoundingClientRect();
+  return { navbar: n.bottom <= 1, barra: b.top >= innerHeight - 1 };
+});
+
+test.describe('celular', () => {
+  test.beforeEach(({}, info) => test.skip(info.project.name !== 'celular', 'só celular'));
+
+  test('barras somem ao rolar para baixo e voltam ao subir', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/pt/textos/man-mcp/');
+    await rola(page, 600);
+    expect(await foraDaTela(page)).toEqual({ navbar: true, barra: true });
+    await rola(page, -120);
+    expect(await foraDaTela(page)).toEqual({ navbar: false, barra: false });
+  });
+
+  test('barras voltam no fim da página', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/pt/textos/man-mcp/');
+    await rola(page, 600);
+    await rola(page, 6000);
+    expect(await foraDaTela(page)).toEqual({ navbar: false, barra: false });
+  });
+
+  test('barras voltam ao abrir a paleta (ou a gaveta) e ficam enquanto estiver aberta', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/pt/textos/man-mcp/');
+    await rola(page, 600);
+    await expect(page.locator('html')).toHaveAttribute('data-barras', 'ocultas');
+    await page.keyboard.press('Control+k');
+    await expect(page.locator('#paleta')).toBeVisible();
+    await expect(page.locator('html')).not.toHaveAttribute('data-barras', 'ocultas');
+    await page.mouse.wheel(0, 300); await page.waitForTimeout(300);
+    await expect(page.locator('html')).not.toHaveAttribute('data-barras', 'ocultas');
+  });
+
+  test('celular deitado: rolando, a área de leitura fica livre', async ({ page }) => {
+    await page.setViewportSize({ width: 740, height: 360 });
+    await page.goto('/pt/textos/man-mcp/');
+    await rola(page, 500);
+    expect(await foraDaTela(page)).toEqual({ navbar: true, barra: true });
+  });
+});
+
+test('desktop: a navbar nunca some', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop');
+  await page.goto('/pt/textos/man-mcp/');
+  await rola(page, 600);
+  const n = await page.locator('.navbar').boundingBox();
+  expect(n!.y).toBeGreaterThanOrEqual(0);
+});

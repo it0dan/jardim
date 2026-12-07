@@ -56,7 +56,11 @@ const links2 = ['contato'] as const;
     -webkit-backdrop-filter: blur(14px) saturate(1.3);
     border-block-start: 1px solid var(--line);
     view-transition-name: barra-inferior;
+    transition: translate var(--duracao) var(--ease-saida);
   }
+  /* Celular lendo: a barra desce para fora da tela (scripts/barras.ts) */
+  :global([data-barras='ocultas']) .barra { translate: 0 100%; }
+  @media (prefers-reduced-motion: reduce) { .barra { transition: none; } }
   ul { display: grid; grid-template-columns: repeat(5, 1fr); margin: 0; block-size: var(--barra-altura); }
   a, button {
     position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;

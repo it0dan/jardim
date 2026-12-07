@@ -71,7 +71,13 @@ const t = useTraducoes(idioma);
     -webkit-backdrop-filter: blur(14px) saturate(1.3);
     border-block-end: 1px solid var(--line);
     view-transition-name: navbar;
+    transition: translate var(--duracao) var(--ease-saida);
   }
+  /* Celular lendo: a navbar sobe para fora da tela (o galho de progresso, logo abaixo dela, continua visível) */
+  @media (width < 48rem) {
+    :global([data-barras='ocultas']) .navbar { translate: 0 -100%; }
+  }
+  @media (prefers-reduced-motion: reduce) { .navbar { transition: none; } }
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: scroll()) {
       .navbar {
