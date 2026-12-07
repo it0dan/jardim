@@ -25,6 +25,12 @@ const t = useTraducoes(Astro.props.idioma);
   type Pref = (typeof ordem)[number];
   const raiz = document.documentElement;
 
+  /** Escolha de quem visita (botão ou comando `theme` da paleta): guarda e aplica. */
+  function escolhe(pref: Pref) {
+    try { localStorage.setItem('tema', pref); } catch {}
+    aplica(pref);
+  }
+
   function aplica(pref: Pref) {
     const escuro = pref === 'escuro' || (pref === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
     raiz.dataset.tema = escuro ? 'raiz-escuro' : 'raiz-claro';
@@ -42,8 +48,7 @@ const t = useTraducoes(Astro.props.idioma);
     botao.addEventListener('click', () => {
       const atual = (raiz.dataset.preferencia as Pref) ?? 'auto';
       const proxima = ordem[(ordem.indexOf(atual) + 1) % ordem.length];
-      try { localStorage.setItem('tema', proxima); } catch {}
-      const troca = () => aplica(proxima);
+      const troca = () => escolhe(proxima);
       if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(troca);
       else troca();
     });
@@ -55,9 +60,7 @@ const t = useTraducoes(Astro.props.idioma);
 
   // A paleta de comandos troca o tema por evento.
   addEventListener('arq:tema', (e) => {
-    const pref = (e as CustomEvent<Pref>).detail;
-    try { localStorage.setItem('tema', pref); } catch {}
-    aplica(pref);
+    escolhe((e as CustomEvent<Pref>).detail);
   });
 </script>
 

@@ -1,24 +1,13 @@
 ---
 /** Saída de `tree`: pastas em primary, arquivos em ink, linhas em branch, notas em ink-muted. */
-export interface NoDaArvore {
-  nome: string;
-  nota?: string;
-  href?: string;
-  /** Página atual: ganha aria-current e uma folha. */
-  atual?: boolean;
-  /** Presente (mesmo vazio) = pasta, mostrada com "/" no fim. */
-  filhos?: NoDaArvore[];
-}
+import type { NoDaArvore } from '@/lib/arvore';
 interface Props {
   raiz?: string;
   raizHref?: string;
   itens: NoDaArvore[];
   rotulo?: string;
-  /** nav (padrão) quando são links de navegação; div quando é só ilustração. */
-  como?: 'nav' | 'div';
 }
-const { raiz, raizHref, itens, rotulo, como = 'nav' } = Astro.props;
-const Tag = como;
+const { raiz, raizHref, itens, rotulo } = Astro.props;
 
 type Linha = { prefixo: string; no: NoDaArvore; pasta: boolean; nivel: number };
 const linhas: Linha[] = [];
@@ -32,7 +21,7 @@ function percorre(nos: NoDaArvore[], prefixo: string, nivel: number) {
 }
 percorre(itens, '', 0);
 ---
-<Tag class="arvore" aria-label={rotulo ?? raiz ?? 'tree'}>
+<nav class="arvore" aria-label={rotulo ?? raiz ?? 'tree'}>
   {raiz && (raizHref ? <a href={raizHref} class="arvore__linha arvore__raiz">{raiz}</a> : <div class="arvore__linha arvore__raiz">{raiz}</div>)}
   <ul role="list">
     {linhas.map(({ prefixo, no, pasta }) => (
@@ -43,7 +32,7 @@ percorre(itens, '', 0);
       </li>
     ))}
   </ul>
-</Tag>
+</nav>
 
 <style>
   /* container: a árvore nunca empurra a largura do pai (linhas em `pre` não quebram) */

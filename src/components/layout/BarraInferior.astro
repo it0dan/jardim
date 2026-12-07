@@ -2,48 +2,51 @@
 /** Navegação do polegar: só no celular (< 48rem). Respeita a área segura do aparelho. */
 import Icone from '@/components/icones/Icone.astro';
 import Folha from '@/components/icones/Folha.astro';
+import RotuloComando from '@/components/RotuloComando.astro';
 import type { Idioma } from '@/i18n/config';
 import { rota, type ChaveRota } from '@/i18n/rotas';
 import { nomesRotas, useTraducoes } from '@/i18n/ui';
+import type { NomeIcone } from '@/components/icones/desenhos';
 
 interface Props { idioma: Idioma; atual?: ChaveRota }
 const { idioma, atual } = Astro.props;
 const t = useTraducoes(idioma);
-const links = ['sobre', 'textos'] as const;
-const links2 = ['contato'] as const;
+
+/** Na ordem da barra: páginas viram links; grep e tree abrem a paleta e a gaveta. */
+type Item =
+  | { tipo: 'pagina'; chave: ChaveRota }
+  | { tipo: 'dialogo'; alvo: 'paleta' | 'gaveta'; icone: NomeIcone; cmd: string; nome: string };
+const itens: Item[] = [
+  { tipo: 'pagina', chave: 'sobre' },
+  { tipo: 'pagina', chave: 'textos' },
+  { tipo: 'dialogo', alvo: 'paleta', icone: 'busca', cmd: 'grep', nome: t('busca.abrir') },
+  { tipo: 'pagina', chave: 'contato' },
+  { tipo: 'dialogo', alvo: 'gaveta', icone: 'menu', cmd: 'tree', nome: t('menu.abrir') },
+];
 ---
 <nav class="barra so-celular" aria-label={t('nav.inferior')}>
   <ul role="list">
-    {links.map((chave) => (
+    {itens.map((item) => (
       <li>
-        <a href={rota(chave, idioma)} aria-current={chave === atual ? 'page' : undefined}>
-          <Folha tamanho={8} animacao="brota" class="barra__folha" />
-          <Icone nome={chave} tamanho={24} />
-          <span class="mono">{nomesRotas[chave][idioma].cmd}</span><span class="sr-only"> · {nomesRotas[chave][idioma].menu}</span>
-        </a>
+        {item.tipo === 'pagina' ? (
+          <a href={rota(item.chave, idioma)} aria-current={item.chave === atual ? 'page' : undefined}>
+            <Folha tamanho={8} animacao="brota" class="barra__folha" />
+            <Icone nome={item.chave} tamanho={24} />
+            <RotuloComando cmd={nomesRotas[item.chave][idioma].cmd} nome={nomesRotas[item.chave][idioma].menu} />
+          </a>
+        ) : item.alvo === 'paleta' ? (
+          <button type="button" commandfor="paleta" command="show-modal" data-abre-paleta>
+            <Icone nome={item.icone} tamanho={24} />
+            <RotuloComando cmd={item.cmd} nome={item.nome} />
+          </button>
+        ) : (
+          <button type="button" commandfor="gaveta" command="show-modal" data-abre-gaveta aria-haspopup="dialog">
+            <Icone nome={item.icone} tamanho={24} />
+            <RotuloComando cmd={item.cmd} nome={item.nome} />
+          </button>
+        )}
       </li>
     ))}
-    <li>
-      <button type="button" commandfor="paleta" command="show-modal" data-abre-paleta>
-        <Icone nome="busca" tamanho={24} />
-        <span class="mono">grep</span><span class="sr-only"> · {t('busca.abrir')}</span>
-      </button>
-    </li>
-    {links2.map((chave) => (
-      <li>
-        <a href={rota(chave, idioma)} aria-current={chave === atual ? 'page' : undefined}>
-          <Folha tamanho={8} animacao="brota" class="barra__folha" />
-          <Icone nome={chave} tamanho={24} />
-          <span class="mono">{nomesRotas[chave][idioma].cmd}</span><span class="sr-only"> · {nomesRotas[chave][idioma].menu}</span>
-        </a>
-      </li>
-    ))}
-    <li>
-      <button type="button" commandfor="gaveta" command="show-modal" data-abre-gaveta aria-haspopup="dialog">
-        <Icone nome="menu" tamanho={24} />
-        <span class="mono">tree</span><span class="sr-only"> · {t('menu.abrir')}</span>
-      </button>
-    </li>
   </ul>
 </nav>
 

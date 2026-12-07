@@ -4,6 +4,7 @@ import SeletorTema from './SeletorTema.astro';
 import SeletorIdioma from '@/components/SeletorIdioma.astro';
 import Icone from '@/components/icones/Icone.astro';
 import Folha from '@/components/icones/Folha.astro';
+import RotuloComando from '@/components/RotuloComando.astro';
 import type { Idioma } from '@/i18n/config';
 import { menu, rota, type Alternativas, type ChaveRota } from '@/i18n/rotas';
 import { nomesRotas, useTraducoes } from '@/i18n/ui';
@@ -30,7 +31,7 @@ const t = useTraducoes(idioma);
           <li>
             <a href={rota(chave, idioma)} aria-current={chave === atual ? 'page' : undefined} title={nomesRotas[chave][idioma].menu}>
               {chave === atual && <Folha tamanho={10} animacao="brota" class="navbar__folha" />}
-              <span class="mono">{nomesRotas[chave][idioma].cmd}</span><span class="sr-only"> · {nomesRotas[chave][idioma].menu}</span>
+              <RotuloComando cmd={nomesRotas[chave][idioma].cmd} nome={nomesRotas[chave][idioma].menu} />
             </a>
           </li>
         ))}
@@ -40,7 +41,7 @@ const t = useTraducoes(idioma);
     <div class="navbar__acoes">
       <button type="button" class="navbar__busca" commandfor="paleta" command="show-modal" data-abre-paleta aria-keyshortcuts="Control+K Meta+K /">
         <Icone nome="busca" tamanho={20} />
-        <span class="a-partir-tablet mono">grep</span><span class="sr-only"> · {t('busca.abrir')}</span>
+        <RotuloComando cmd="grep" nome={t('busca.abrir')} class="a-partir-tablet" />
         <kbd class="a-partir-tablet" data-atalho>Ctrl K</kbd>
       </button>
       <SeletorIdioma idioma={idioma} alternativas={alternativas} />

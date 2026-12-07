@@ -1,22 +1,18 @@
 ---
 /** Link com cara de botão da marca. Um `primario` por tela. A folha balança no hover. */
 import Folha from './icones/Folha.astro';
-import Icone from './icones/Icone.astro';
-import type { NomeIcone } from './icones/desenhos';
 
 interface Props {
   href: string;
   variante?: 'primario' | 'secundario' | 'terminal';
   folha?: boolean;
-  icone?: NomeIcone;
 }
-const { href, variante = 'primario', folha = false, icone } = Astro.props;
+const { href, variante = 'primario', folha = false } = Astro.props;
 ---
 <a href={href} class:list={['botao', `botao--${variante}`]}>
   {folha && variante !== 'terminal' && <Folha tamanho={14} cor={variante === 'primario' ? 'var(--on-primary)' : 'var(--leaf)'} />}
   {variante === 'terminal' && <span aria-hidden="true">$</span>}
   <slot />
-  {icone && <Icone nome={icone} tamanho={18} />}
 </a>
 
 <style>

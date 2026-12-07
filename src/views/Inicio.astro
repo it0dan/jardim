@@ -9,7 +9,7 @@ import Galho from '@/components/icones/Galho.astro';
 import Broto from '@/components/icones/Broto.astro';
 import Icone from '@/components/icones/Icone.astro';
 import CabecaSecao from '@/components/CabecaSecao.astro';
-import type { Idioma } from '@/i18n/config';
+import { infoIdioma, type Idioma } from '@/i18n/config';
 import { alternativasDe, menu, rota, rotaTextos } from '@/i18n/rotas';
 import { galhos, nomesRotas, pilares, pilaresDo, useTraducoes } from '@/i18n/ui';
 import { regadosPorUltimo, textosEm } from '@/lib/textos';
@@ -38,7 +38,7 @@ const mapa = menu.map((chave) => ({
       <div class="heroi__texto">
         <!-- Tablet+: duas linhas completas. Celular: uma linha só (arq 2027 LTS · tty1 · Last login 19:11). -->
         <div class="motd mono" aria-hidden="true">
-          <p>arq 2027 LTS<span class="motd__extra"> GNU/Linux</span> · tty1<span class="motd__extra"> · {idioma === 'pt' ? 'pt_BR' : 'es_419'}.UTF-8</span></p>
+          <p>arq 2027 LTS<span class="motd__extra"> GNU/Linux</span> · tty1<span class="motd__extra"> · {infoIdioma[idioma].terminal}.UTF-8</span></p>
           <p><span class="motd__sep"> · </span>Last login<span class="motd__extra">:</span> <span class="motd__extra" data-login-dia>{loginDia}, </span><span data-login-hora>{loginHora}</span><span class="motd__extra"> · {todos.length} *.md</span></p>
         </div>
         <Prompt comando="whoami" />

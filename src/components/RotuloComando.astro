@@ -1,0 +1,9 @@
+---
+/**
+ * Rótulo de link ou botão no estilo da marca: o comando à vista (mono) e o nome humano
+ * só para leitor de tela ("ls · Textos"). O comando é tempero; o nome dá o sentido.
+ */
+interface Props { cmd: string; nome: string; class?: string }
+const { cmd, nome, class: classe } = Astro.props;
+---
+<span class:list={['mono', classe]}>{cmd}</span><span class="sr-only"> · {nome}</span>

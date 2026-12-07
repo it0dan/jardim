@@ -2,13 +2,14 @@
 import Base from '@/layouts/Base.astro';
 import ComSidebar from '@/layouts/ComSidebar.astro';
 import Prompt from '@/components/Prompt.astro';
-import Arvore, { type NoDaArvore } from '@/components/Arvore.astro';
+import Arvore from '@/components/Arvore.astro';
+import { arvoreDosTextos } from '@/lib/arvore';
 import ListaTextos from '@/components/ListaTextos.astro';
 import Icone from '@/components/icones/Icone.astro';
 import LegendaEstagios from '@/components/jardim/LegendaEstagios.astro';
 import type { Idioma } from '@/i18n/config';
 import { rotaTextos, type Alternativas } from '@/i18n/rotas';
-import { galhos, pilares, pilaresDo, useTraducoes, type Galho, type Pilar } from '@/i18n/ui';
+import { pilares, useTraducoes, type Galho, type Pilar } from '@/i18n/ui';
 import { contagemPorPilar, galhoDo, textosEm } from '@/lib/textos';
 
 interface Props { idioma: Idioma; galho?: Galho; pilar?: Pilar }
@@ -20,17 +21,7 @@ const textos = todos.filter((x) => (!galho || galhoDo(x) === galho) && (!pilar |
 const contagem = await contagemPorPilar(idioma);
 const aqui = rotaTextos(idioma, galho, pilar);
 
-const arvore: NoDaArvore[] = galhos.map((g) => ({
-  nome: g,
-  href: rotaTextos(idioma, g),
-  atual: aqui === rotaTextos(idioma, g),
-  filhos: pilaresDo(g).map((p) => ({
-    nome: p,
-    nota: String(contagem[p]),
-    href: rotaTextos(idioma, g, p),
-    atual: aqui === rotaTextos(idioma, g, p),
-  })),
-}));
+const arvore = arvoreDosTextos(idioma, aqui, contagem);
 
 const caminho = ['textos', galho, pilar].filter(Boolean).join('/');
 const titulo = pilar ? pilares[pilar][idioma] : galho ? `${t('textos.titulo')} · ${galho}` : t('textos.titulo');

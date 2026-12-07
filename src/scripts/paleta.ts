@@ -2,9 +2,9 @@
  * Paleta de comandos: um "terminal" de navegação e busca.
  * Comandos: cd, cat/grep/ls, lang, theme, tree, help. Texto livre = busca.
  */
-type Pagina = { nome: string; titulo: string; url: string };
-type Texto = { titulo: string; descricao: string; url: string; pilar: string; slug: string };
-type Indice = { paginas: Pagina[]; textos: Texto[] };
+import { idiomas, infoIdioma, type Idioma } from '@/i18n/config';
+import type { Indice, ItemPagina as Pagina, ItemTexto as Texto } from '@/lib/indice';
+
 type Item = { id: string; grupo: string; titulo: string; detalhe?: string; trecho?: string; url?: string; acao?: () => void; preenche?: string };
 type Rotulos = Record<string, string>;
 
@@ -20,7 +20,7 @@ export function instalaPaleta() {
   const lista = dialogo.querySelector<HTMLUListElement>('[data-paleta-lista]')!;
   const status = dialogo.querySelector<HTMLElement>('[data-paleta-status]')!;
   const r: Rotulos = JSON.parse(dialogo.dataset.rotulos ?? '{}');
-  const idioma = dialogo.dataset.idioma ?? 'pt';
+  const idioma = (dialogo.dataset.idioma ?? 'pt') as Idioma;
 
   let indice: Indice | null = null;
   let pagefind: Pagefind | null | undefined;
@@ -76,9 +76,9 @@ export function instalaPaleta() {
       return idx.paginas.filter((p) => normaliza(p.nome).includes(arg) || normaliza(p.titulo).includes(arg)).map(paginaItem);
     }
     if (cmd === 'lang') {
-      return ['pt', 'es']
+      return idiomas
         .filter((l) => l !== idioma && l.startsWith(arg))
-        .map((l) => ({ id: `l-${l}`, grupo: r.comandos, titulo: `lang ${l}`, detalhe: l === 'pt' ? 'Português' : 'Español', url: alternativa(l) }));
+        .map((l) => ({ id: `l-${l}`, grupo: r.comandos, titulo: `lang ${l}`, detalhe: infoIdioma[l].rotulo, url: alternativa(l) }));
     }
     if (cmd === 'theme') {
       return ['auto', 'escuro', 'claro']

@@ -1,6 +1,7 @@
 ---
 import Logo from './Logo.astro';
 import Icone from '@/components/icones/Icone.astro';
+import RotuloComando from '@/components/RotuloComando.astro';
 import type { Idioma } from '@/i18n/config';
 import { menu, rota } from '@/i18n/rotas';
 import { nomesRotas, useTraducoes } from '@/i18n/ui';
@@ -19,7 +20,7 @@ const ano = new Date().getFullYear();
     <nav aria-label={t('nav.rotulo')} class="rodape__nav">
       <ul role="list">
         {menu.map((chave) => (
-          <li><a href={rota(chave, idioma)} title={nomesRotas[chave][idioma].menu}>{nomesRotas[chave][idioma].cmd}<span class="sr-only"> · {nomesRotas[chave][idioma].menu}</span></a></li>
+          <li><a href={rota(chave, idioma)} title={nomesRotas[chave][idioma].menu}><RotuloComando cmd={nomesRotas[chave][idioma].cmd} nome={nomesRotas[chave][idioma].menu} /></a></li>
         ))}
       </ul>
     </nav>

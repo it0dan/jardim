@@ -1,43 +1,11 @@
 ---
 /** 404 bilíngue: o mesmo recado em dois blocos, cada um marcado com seu idioma. */
-import Base from '@/layouts/Base.astro';
-import Prompt from '@/components/Prompt.astro';
+import PaginaDeErro from '@/components/PaginaDeErro.astro';
 import BotaoLink from '@/components/BotaoLink.astro';
-import Broto from '@/components/icones/Broto.astro';
-import { alternativasDe } from '@/i18n/rotas';
+import { rota } from '@/i18n/rotas';
+import { useTraducoes } from '@/i18n/ui';
 ---
-<Base idioma="pt" titulo="404" alternativas={alternativasDe('inicio')} semIndexar caminho="~/arq/404">
-  <section class="container pagina">
-    <Prompt comando="cd página-perdida/" />
-    <p class="mono erro">cd: no such file or directory</p>
-    <Broto tamanho={88} />
-    <div class="idiomas">
-      <div class="idioma">
-        <p class="idioma__rotulo mono" aria-hidden="true">LANG=pt_BR.UTF-8</p>
-        <h1>Essa página não brotou</h1>
-        <BotaoLink href="/pt/" folha>Voltar ao início</BotaoLink>
-      </div>
-      <div class="idioma" lang="es-419">
-        <p class="idioma__rotulo mono" aria-hidden="true">LANG=es_419.UTF-8</p>
-        <p class="idioma__titulo">Esta página no brotó</p>
-        <BotaoLink href="/es/" variante="secundario">Volver al inicio</BotaoLink>
-      </div>
-    </div>
-  </section>
-</Base>
-
-<style>
-  .erro { color: var(--accent); margin-block-end: var(--espaco-m); }
-  .idiomas {
-    display: grid; gap: var(--espaco-m); margin-block-start: var(--espaco-s);
-    @media (width >= 48rem) { grid-template-columns: 1fr 1fr; gap: var(--espaco-l); }
-  }
-  .idioma { display: grid; justify-items: start; align-content: start; gap: var(--espaco-xs); }
-  .idioma + .idioma {
-    padding-block-start: var(--espaco-m); border-block-start: 1px dashed var(--line);
-    @media (width >= 48rem) { padding-block-start: 0; border-block-start: 0; padding-inline-start: var(--espaco-l); border-inline-start: 1px dashed var(--line); }
-  }
-  .idioma__rotulo { font-size: var(--passo--1); color: var(--ink-muted); margin: 0; }
-  h1, .idioma__titulo { font-size: var(--passo-3); margin: 0 0 var(--espaco-2xs); }
-  .idioma__titulo { font-family: var(--font-titulo); font-weight: 700; line-height: 1.15; color: var(--ink); text-wrap: balance; }
-</style>
+<PaginaDeErro pagina="404" comando="cd página-perdida/" erro="cd: no such file or directory" chaveTitulo="erro404.titulo">
+  <BotaoLink slot="acao-pt" href={rota('inicio', 'pt')} folha>{useTraducoes('pt')('erro404.voltar')}</BotaoLink>
+  <BotaoLink slot="acao-es" href={rota('inicio', 'es')} variante="secundario">{useTraducoes('es')('erro404.voltar')}</BotaoLink>
+</PaginaDeErro>
