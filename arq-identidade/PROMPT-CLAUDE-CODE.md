@@ -11,7 +11,7 @@ Mapeie o projeto: onde ficam logos, favicons, manifest, imagem OG, variáveis de
 1. **Ícones.** Copie o conteúdo de `arq-identidade/web/` para `public/` (ajuste ao padrão do projeto) e atualize no `<head>`: `favicon.ico`, `favicon.svg`, `apple-touch-icon.png`, `site.webmanifest` e `theme-color`. Remova os ícones antigos só depois de confirmar que nada os referencia.
 2. **Imagem OG.** Use `og-pt.png` em `/pt/` e `og-es.png` em `/es/`. Hoje o site aponta para `/og/pt.png`.
 3. **Cabeçalho.** Use `arq-logo-compacto-*` (sem broto), com pelo menos 56px de largura.
-4. **Rodapé.** Troque o "q" solto pelo logo compacto, com "por Danilo Amaral" (arquivos `arq-assinatura-nome-*` se houver espaço para o logo com pelo menos 96px; senão, texto ao lado). Em ES, "por Danilo Amaral" também vale.
+4. **Rodapé.** Troque o "q" solto pelo logo compacto, com "por Dan" (arquivos `arq-assinatura-nome-*` se houver espaço para o logo com pelo menos 96px; senão, texto ao lado). Em ES, "por Dan" também vale.
 5. **Logo por tema.** `raiz-escuro`, `mata-escuro` e `barro-escuro` usam o arquivo de mesmo nome; todos os temas claros usam `raiz-claro`. Prefira um único componente com SVG inline e as cores vindas das variáveis do tema (`ink`, `leaf`, `root`), respeitando a preferência automática.
 6. **Tokens.** Compare `arq-identidade/tokens/tokens.css` com as variáveis atuais. Reaproveite os nomes que o código já usa e me mostre as diferenças de valor antes de substituir.
 7. **Terminal na frente, planta com função.** Remova o galho decorativo usado como divisória. Folha, semente e raiz ficam só onde informam estágio, link ou progresso (o logo é a exceção).

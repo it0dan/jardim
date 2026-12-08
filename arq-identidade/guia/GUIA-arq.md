@@ -43,7 +43,7 @@ Um logo em quatro níveis. Escolha pelo espaço disponível, não pelo gosto do 
 
 **Cores** (`<cor>`): `raiz-escuro` (padrão), `raiz-claro` (todos os temas claros), `mata-escuro`, `barro-escuro`, `mono-tinta-escura` e `mono-tinta-clara`.
 
-**Assinatura.** `arq-assinatura-nome-<cor>.svg` (logo + "por Danilo Amaral") em palestras, documentos e na primeira vez que a marca aparece para um público novo. `arq-assinatura-prompt.svg` (`~/arq` com cursor) em rodapés.
+**Assinatura.** `arq-assinatura-nome-<cor>.svg` (logo + "por Dan") em palestras, documentos e na primeira vez que a marca aparece para um público novo. `arq-assinatura-prompt.svg` (`~/arq` com cursor) em rodapés.
 
 **Construção.** Grade-mestra de 270×192. Traço das letras 14, com pontas redondas. Raiz 8 no principal, 12 no compacto, 6 no expandido. O *a* e o *q* são círculos com haste, o *r* é uma haste com uma curva.
 
@@ -153,7 +153,7 @@ Grade de 48×48, traço `stroke-icone` (3,5) com pontas e junções redondas, se
 
 Ao pedir uma peça para outra IA ou ferramenta (Canva, Figma, gerador de slides), cole o resumo abaixo.
 
-> Identidade "arq" (Dan). Tema padrão Raiz · escuro: fundo #14271d, cartões #3b2618, texto #f1e7d6, texto secundário #cbb89c, primária #a3b86c, acento #f2b544 (uso mínimo). Variações: Mata · escuro (fundo #0b1a12, acento #5be37d), Barro · escuro (fundo #170f0a, acento #f2b544), Raiz · claro (fundo #f1e7d6, texto #3b2618, acento #9c4621). Fontes: Bricolage Grotesque 700 nos títulos, Inter no texto, JetBrains Mono em comandos, caminhos e números. Logo: "arq" geométrico, broto no a e raiz no q; símbolo é o a com broto; assinatura "por Danilo Amaral". Terminal na frente, planta só com função. Elementos: folhas como quadrados com dois cantos redondos, raízes de três curvas, árvore de diretórios (├── └──), cursor em bloco. Estilo: natureza em modo terminal, traço grosso de pontas redondas, sem fotos de planta, sem gradientes, sem emoji, sem robôs.
+> Identidade "arq" (Dan). Tema padrão Raiz · escuro: fundo #14271d, cartões #3b2618, texto #f1e7d6, texto secundário #cbb89c, primária #a3b86c, acento #f2b544 (uso mínimo). Variações: Mata · escuro (fundo #0b1a12, acento #5be37d), Barro · escuro (fundo #170f0a, acento #f2b544), Raiz · claro (fundo #f1e7d6, texto #3b2618, acento #9c4621). Fontes: Bricolage Grotesque 700 nos títulos, Inter no texto, JetBrains Mono em comandos, caminhos e números. Logo: "arq" geométrico, broto no a e raiz no q; símbolo é o a com broto; assinatura "por Dan". Terminal na frente, planta só com função. Elementos: folhas como quadrados com dois cantos redondos, raízes de três curvas, árvore de diretórios (├── └──), cursor em bloco. Estilo: natureza em modo terminal, traço grosso de pontas redondas, sem fotos de planta, sem gradientes, sem emoji, sem robôs.
 
 # Comandos e estrutura
 
