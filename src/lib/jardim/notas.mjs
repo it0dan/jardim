@@ -5,6 +5,7 @@
  */
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { parseFrontmatter } from 'astro/markdown';
 
 /**
  * Pasta das notas, relativa à raiz do projeto. O teste de vazamento gera o site com
@@ -50,18 +51,24 @@ export function conexoesDe(corpo) {
   return [...new Set([...(corpo ?? '').matchAll(CONEXAO)].map((m) => m[1].trim()))];
 }
 
-/** Valor simples do frontmatter (uma linha, com ou sem aspas). */
-function campo(frontmatter, nome) {
-  const m = frontmatter.match(new RegExp(`^${nome}:[ \\t]*(.*)$`, 'm'));
-  if (!m) return undefined;
-  const v = m[1].trim();
-  return /^(['"]).*\1$/.test(v) ? v.slice(1, -1) : v;
+/**
+ * Frontmatter como YAML de verdade, com o mesmo parser do loader de conteúdo do Astro:
+ * comentários, aspas e `#` são lidos igual nos dois lados.
+ * @param {string} arquivo caminho, só para a mensagem de erro
+ * @returns {{ frontmatter: Record<string, any>, content: string }}
+ */
+export function lerNota(arquivo) {
+  try {
+    return parseFrontmatter(readFileSync(arquivo, 'utf8'));
+  } catch (erro) {
+    throw new Error(`[jardim] frontmatter inválido em ${arquivo}: ${erro instanceof Error ? erro.message : erro}`);
+  }
 }
 
 /**
  * Lê o frontmatter das notas direto do disco (o plugin de Markdown roda fora do astro:content).
  * Só o necessário para resolver conexões: idioma, slug e se está publicada.
- * @returns {Map<string, { idioma: string, slug: string, publicar: boolean }>} chave "idioma/slug"
+ * @returns {Map<string, { idioma: string, slug: string, titulo: string, publicar: boolean }>} chave "idioma/slug"
  */
 export function mapaDeNotas(pasta = PASTA_NOTAS) {
   const mapa = new Map();
@@ -69,8 +76,8 @@ export function mapaDeNotas(pasta = PASTA_NOTAS) {
     for (const arquivo of readdirSync(join(pasta, idioma))) {
       if (!/\.mdx?$/.test(arquivo)) continue;
       const slug = arquivo.replace(/\.mdx?$/, '');
-      const fm = readFileSync(join(pasta, idioma, arquivo), 'utf8').split(/^---\s*$/m)[1] ?? '';
-      mapa.set(`${idioma}/${slug}`, { idioma, slug, titulo: campo(fm, 'titulo') ?? slug, publicar: campo(fm, 'publicar') === 'true' });
+      const { frontmatter: fm } = lerNota(join(pasta, idioma, arquivo));
+      mapa.set(`${idioma}/${slug}`, { idioma, slug, titulo: String(fm.titulo ?? slug), publicar: publicada(fm) });
     }
   }
   return mapa;

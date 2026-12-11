@@ -3,6 +3,7 @@ import { execSync } from 'node:child_process';
 import { readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { gunzipSync } from 'node:zlib';
+import { lerNota, publicada } from '../src/lib/jardim/notas.mjs';
 
 /**
  * Nota com `publicar: false` não pode vazar em nenhuma saída do build.
@@ -20,12 +21,11 @@ type Nota = { idioma: string; slug: string; titulo: string; descricao: string; e
 function notasDeTeste(): Nota[] {
   return readdirSync(NOTAS).flatMap((idioma) =>
     readdirSync(join(NOTAS, idioma)).filter((f) => f.endsWith('.md')).map((f) => {
-      const [, fm, corpo] = readFileSync(join(NOTAS, idioma, f), 'utf8').split(/^---\s*$/m);
-      const campo = (k: string) => fm.match(new RegExp(`^${k}:[ \\t]*(.*)$`, 'm'))?.[1].trim().replace(/^(['"])(.*)\1$/, '$2') ?? '';
+      const { frontmatter: fm, content } = lerNota(join(NOTAS, idioma, f));
       return {
-        idioma, slug: f.replace(/\.md$/, ''), titulo: campo('titulo'), descricao: campo('descricao'),
-        etiquetas: campo('etiquetas').replace(/[[\]]/g, '').split(',').map((e) => e.trim()).filter(Boolean),
-        corpo: corpo.trim().split(/[.!?]/)[0], publicar: campo('publicar') === 'true',
+        idioma, slug: f.replace(/\.md$/, ''), titulo: String(fm.titulo), descricao: String(fm.descricao),
+        etiquetas: (fm.etiquetas ?? []).map(String),
+        corpo: content.trim().split(/[.!?]/)[0], publicar: publicada(fm),
       };
     }));
 }

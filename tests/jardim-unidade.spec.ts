@@ -66,3 +66,7 @@ test('[[slug]] de nota não publicada vira link no pnpm dev (para revisar)', () 
 test('[[slug]] inexistente derruba o build com mensagem clara', () => {
   expect(() => resolve_('[[nao-existe]]')).toThrow(/\[jardim\] \[\[nao-existe\]\] em tests\/fixtures\/notas\/pt\/citante\.md: não existe a nota "nao-existe"/);
 });
+
+test('[[slug]] lê o frontmatter como YAML: comentário no publicar e # no título', () => {
+  expect(resolve_('[[comentada]]')).toEqual([{ link: '/pt/textos/comentada/', texto: 'Comentada: com # no título' }]);
+});
