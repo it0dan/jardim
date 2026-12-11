@@ -52,6 +52,16 @@ const slug = slugDo(texto);
   }
   .cartao__rodape :global(.cartao__icone) { color: var(--primary); flex: none; }
   .cartao__rodape :global(.meta-nota) { flex: 1; min-inline-size: 0; }
+  /* Desktop: cada item é um bloco atômico com o "·" no fim (como vírgula) e a linha é balanceada,
+     então nunca sobra "· ~1 min" sozinho embaixo nem a linha quebra no meio de um item. */
+  @media (width >= 64rem) {
+    .cartao__rodape :global(.meta-nota) { display: block; text-wrap: balance; line-height: 1.7; }
+    .cartao__rodape :global(.meta-nota > :not(.estagio)) { display: inline-block; }
+    .cartao__rodape :global(.meta-nota > *) { white-space: nowrap; margin-inline-end: var(--espaco-2xs); vertical-align: middle; }
+    .cartao__rodape :global(.meta-nota > [aria-hidden='true']) { display: none; }
+    .cartao__rodape :global(.meta-nota > :has(+ [aria-hidden='true'])::after) { content: '·' / ''; margin-inline-start: var(--espaco-2xs); }
+    .cartao__rodape :global(.meta-nota > .estagio::after) { margin-inline-start: 0.15em; }
+  }
   @media (prefers-reduced-motion: no-preference) {
     .cartao:hover :global(.cartao__icone :is(path, line, circle, ellipse, rect)) { animation: desenha 700ms var(--ease-saida) both; }
   }
