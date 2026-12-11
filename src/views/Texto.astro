@@ -67,7 +67,7 @@ const citacoes = await citadoPor(texto);
     </div>
 
     <CitadoPor idioma={idioma} slug={slug} notas={citacoes} />
-    <Galho />
+    <Galho class="fim-nota" />
     <nav class="vizinhos" aria-label={pilares[texto.data.pilar][idioma]}>
       {anterior && (
         <a href={urlDo(anterior)} class="vizinho vizinho--anterior">
@@ -88,6 +88,10 @@ const citacoes = await citadoPor(texto);
 
 <style>
   .artigo { max-inline-size: var(--largura-texto); }
+  /* Desktop: o fim da nota (citado por, galho, vizinhos, cd ..) na mesma largura da prosa. */
+  @media (width >= 64rem) {
+    .vizinhos, .voltar, :global(.galho.fim-nota), :global(.citado-por) { max-inline-size: var(--largura-texto); }
+  }
   .artigo h1 { font-size: var(--passo-5); margin-block-end: var(--espaco-xs); }
   /* Alvo de toque de 44px sem mudar a altura da linha (padding em elemento inline não empurra o layout) */
   .meta__traducao { padding-block: calc((var(--alvo) - 1lh) / 2); }
