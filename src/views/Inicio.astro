@@ -124,6 +124,16 @@ const mapa = menu.map((chave) => ({
   }
   .heroi__mapa-topo { display: flex; justify-content: space-between; align-items: flex-end; margin-block-end: var(--espaco-xs); }
 
+  /* Desktop: herói cabe na primeira tela mesmo em notebook baixo (1366×768), árvore centrada
+     no texto, ritmo uniforme entre as seções. Em telas altas o título fica no --passo-6. */
+  @media (width >= 64rem) {
+    .heroi { padding-block: clamp(var(--espaco-m), 7dvh, var(--espaco-3xl)) var(--espaco-xl); }
+    .heroi__grade { align-items: center; }
+    .heroi h1 { font-size: clamp(var(--passo-4), 7dvh, var(--passo-6)); }
+    .secao + .secao { margin-block-start: var(--espaco-2xl); }
+    .secao:last-child { padding-block-end: var(--espaco-2xl); }
+  }
+
 
   .galhos { container: galhos / inline-size; display: grid; gap: var(--espaco-s); grid-template-columns: minmax(0, 1fr); margin: 0; }
   @container conteudo (width >= 48rem) { .galhos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
