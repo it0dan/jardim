@@ -18,6 +18,15 @@ main { container: conteudo / inline-size; min-inline-size: 0; }
   margin-inline: auto;
 }
 .pagina { padding-block: var(--espaco-l-2xl); }
+/* Desktop: página de coluna única (Sobre, Palestras, Contato, 404) começa no mesmo eixo do logo,
+   como a home e Textos. O conteúdo continua com a largura de leitura: a sobra vira padding à direita
+   (% do padding se refere ao bloco pai, o mesmo 100% da largura). */
+@media (width >= 64rem) {
+  .container.pagina {
+    inline-size: min(100% - 2 * var(--calha), var(--largura-max));
+    padding-inline-end: max(0px, min(100% - 2 * var(--calha), var(--largura-max)) - var(--largura-texto));
+  }
+}
 
 /* Pilha com espaço uniforme entre filhos */
 .pilha > * + * { margin-block-start: var(--pilha-espaco, var(--espaco-s)); }
