@@ -8,12 +8,12 @@ Use o gerenciador do lockfile e os scripts do `package.json`. Rode o build antes
 
 ## Identidade visual
 
-Antes de criar ou alterar interface, imagem ou texto visível, leia `arq-identidade/guia/GUIA-arq.md`.
+Antes de criar ou alterar interface, imagem ou texto visível, leia `../arq/00-marca/guia-arq.md`.
 
-A fonte da marca é `../arq/00-marca`: `pnpm sync:marca` copia de lá os tokens para `src/styles/tokens.css` e os assets para `public/marca/`. Não edite essas cópias. `arq-identidade/` é o kit v2 (7/12/2026), de referência.
+A fonte da marca é `../arq/00-marca`: `pnpm sync:marca` copia de lá os tokens para `src/styles/tokens.css` e os assets para `public/marca/`. Não edite essas cópias. A marca (kit v2, 7/12/2026) é versionada no git de `../arq`.
 
 - Cores, tipos e espaços vêm dos tokens (`src/styles/tokens.css`), pelos papéis (`bg`, `ink`, `accent`, `leaf`, `root`), para funcionar em qualquer tema.
-- Logos são os arquivos de `arq-identidade/logos/`. Cabeçalho e rodapé usam o compacto.
+- Logos são os arquivos de `../arq/00-marca/assets/Logos/`. Cabeçalho e rodapé usam o compacto (desenhado inline em `src/components/layout/Logo.astro`).
 - Terminal na frente; folha, semente e raiz só quando informam estágio, link ou progresso.
 - Respeite `prefers-reduced-motion` e contraste de 4,5:1 no texto.
 
