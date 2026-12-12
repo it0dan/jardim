@@ -1,0 +1,147 @@
+# Modelo de ameaças
+
+> Estado: **desenho** (passo 0). A coluna "Teste" diz se a prova já existe ou em que passo ela nasce. Este documento é atualizado a cada passo; o mapa completo controle → ameaça → teste fica em `controles.md` (passo 9).
+
+## Como ler
+
+**Princípio:** robusto sem overengineering. Cada controle responde à pergunta "que ameaça isso mitiga aqui?". Controle sem ameaça correspondente não entra, e ameaça sem controle aparece como **risco aceito**, com o motivo.
+
+**STRIDE** é um jeito de não esquecer categorias de ameaça. Cada letra é uma pergunta:
+
+| Letra | Ameaça | Pergunta | Propriedade que protege |
+|---|---|---|---|
+| S | *Spoofing*, falsificação | alguém pode se passar por outro? | autenticidade |
+| T | *Tampering*, adulteração | alguém pode mudar dado ou código? | integridade |
+| R | *Repudiation*, repúdio | alguém pode negar o que fez? | rastreabilidade |
+| I | *Information disclosure*, vazamento | algo que não devia sair, sai? | confidencialidade |
+| D | *Denial of service*, negação de serviço | alguém pode derrubar ou encarecer? | disponibilidade |
+| E | *Elevation of privilege*, elevação | alguém pode fazer mais do que devia? | autorização |
+
+**IDs:** `INTERFACE-LETRA número`, por exemplo `API-D1`. As fronteiras (F1 a F7) estão em [`../arquitetura.md`](../arquitetura.md#fronteiras-de-confiança).
+
+**O que estamos protegendo, em ordem:**
+
+1. **Notas privadas** (`publicar: false`). O maior risco do projeto: vazar um texto que eu ainda não quis mostrar.
+2. **Integridade do que é publicado.** Ninguém além de mim pode pôr palavras no meu site.
+3. **Segredos** (credencial do túnel, do bucket, do registro).
+4. **Disponibilidade e custo.** O site no ar sem conta surpresa.
+
+**Quem ataca, de forma realista:** scanners automáticos, bots de raspagem, alguém tentando achar rascunhos, um pacote npm malicioso na cadeia de dependências e, no MCP, conteúdo de terceiros tentando manipular um agente. Atacante estatal com zero-day fica fora do escopo, e está escrito aqui para isso ficar claro.
+
+## Referências (versões conferidas em 12/12/2026)
+
+| Sigla neste documento | Padrão | Observação |
+|---|---|---|
+| `T10:A0x` | OWASP Top 10:2025 | A03 *Software Supply Chain Failures* e A10 *Mishandling of Exceptional Conditions* são novas |
+| `API0x` | OWASP API Security Top 10, edição 2023 | edição vigente; não há edição mais nova |
+| `MCP0x` | OWASP MCP Top 10 (2025) | **em beta (v0.1)**: os nomes podem mudar |
+| `ASI0x` | OWASP Top 10 for Agentic Applications 2026 | publicado em 9/12/2025 |
+| `ASVS` | OWASP ASVS 5.0.0 | checklist de verificação; os IDs vão citados como `v5.0.0-x.y.z` no `controles.md` |
+| — | Especificação MCP 2026-07-28 | núcleo sem estado, `server/discover`; detalhes conferidos no passo 4 |
+| — | RFC 9457, RFC 9116, RFC 9728, OAuth 2.1 | erros, `security.txt`, desenho futuro de autorização |
+
+## Transversal: vazamento de nota privada
+
+É a ameaça número 1 e atravessa todas as interfaces, por isso vem primeiro.
+
+| ID | STRIDE | Ameaça | Controle | Referência | Teste |
+|---|---|---|---|---|---|
+| ALL-I1 | I | Nota `publicar: false` aparece em alguma saída (HTML, Pagefind, índice, API, MCP, CLI, `.md`, `llms-full.txt`, feeds, áudio, logs) | O filtro `visivel` roda só no build; tudo parte de `textosEm`/`citadoPor` ([0005](../adr/0005-indice-publico-como-unica-fonte.md)); o servidor só recebe o `dist/` | T10:A01, API03 | **existe:** `tests/vazamento.spec.ts` (HTML + Pagefind). Estendido no passo 1 (índice), no 2 (`.md`, feeds, `llms`), no 3 (API), no 4 (MCP), no 5 (CLI) e no 6 (áudio) |
+| ALL-I2 | I | `[[slug]]` de nota privada no Markdown público entrega o slug ou o título | `resolverConexoesMd` aplica a regra do plugin a toda saída em Markdown; comentários HTML removidos | T10:A01 | **existe** para o HTML: `tests/jardim-unidade.spec.ts`. Passo 1: unidade da função + varredura do índice |
+| ALL-I3 | I | Existência de nota privada inferida por contagem, tamanho de lista, hash ou buraco na paginação | Contagens, cursores e o hash do índice são calculados só sobre o público | T10:A01 | passo 1 (hash e contagens do índice comparados com e sem notas privadas nas fixtures) |
+| BUILD-I1 | I | Dado privado chega à imagem de produção | O `Containerfile` copia só `dist/` e `servidor/`; `.dockerignore` exclui `src/content/` | T10:A02 | passo 7 (teste que lista os arquivos da imagem e procura as notas de teste) |
+
+## Site (estático, Caddy)
+
+| ID | STRIDE | Ameaça | Controle | Referência | Teste |
+|---|---|---|---|---|---|
+| SITE-T1 | T | Script injetado na página (XSS) via conteúdo ou dependência | CSP estrita com hash dos scripts inline (`security.csp` do Astro); sem `unsafe-inline` em `script-src`; `'wasm-unsafe-eval'` só porque o Pagefind usa WASM | T10:A05 | passo 7 (CSP no HTML servido + página sem violações no console) |
+| SITE-T2 | T | Clickjacking: o site num `<iframe>` alheio | `frame-ancestors 'none'` no cabeçalho (CSP em `<meta>` não aceita essa diretiva) | T10:A02 | passo 7 |
+| SITE-I1 | I | Rebaixamento para HTTP ou cookie/estado vazado entre origens | HSTS, `Referrer-Policy`, COOP, CORP, `X-Content-Type-Options` | T10:A02, T10:A04 | passo 7 |
+| SITE-D1 | D | Pico de tráfego derruba a origem ou gera custo | Cache na borda; estático servido pelo Caddy; túnel sem porta aberta ([0003](../adr/0003-tunel-sem-porta-de-entrada.md)) | API04 | risco residual aceito; runbook no passo 9 |
+| SITE-I2 | I | O service worker guarda e serve resposta de `/api` ou `/mcp` desatualizada ou de outra origem | O `sw.js` só cacheia navegação e estáticos da mesma origem | T10:A02 | passo 3 (teste de que `/api` e `/mcp` passam direto pelo SW) |
+
+## API REST (`/api/v1`)
+
+| ID | STRIDE | Ameaça | Controle | Referência | Teste |
+|---|---|---|---|---|---|
+| API-T1 | T | Entrada malformada (parâmetro desconhecido, enum inválido, `q` gigante, Unicode estranho) causa erro inesperado ou comportamento indefinido | Validação estrita por esquema (zod), derivada do OpenAPI; parâmetros desconhecidos rejeitados com 400 | API08, T10:A05, T10:A10 | passo 3 (contrato + fuzz de propriedade) |
+| API-T2 | T | Alguém tenta escrever (`POST`, `PUT`, `DELETE`) | Não existe rota de escrita ([0002](../adr/0002-sem-api-de-escrita.md)); métodos fora de `GET`/`HEAD`/`OPTIONS` recebem 405 | API05 | passo 3 (todo método × toda rota) |
+| API-E1 | E | Endpoint não documentado expõe função interna | Rotas definidas só a partir do OpenAPI; teste compara as rotas registradas com o contrato | API09, API05 | passo 3 |
+| API-I1 | I | Resposta traz campo interno (caminho de arquivo, `publicar`, corpo cru) | Saída validada contra o esquema de resposta; projeção da Nota pública só com os campos permitidos | API03 | passo 3 (contrato de resposta + vazamento) |
+| API-I2 | I | Erro expõe stack trace, versão ou caminho interno | Erros em `application/problem+json` (RFC 9457) genéricos; detalhe só no log; falha fechada | T10:A10, API08 | passo 3 (forçar exceção e conferir o corpo) |
+| API-D1 | D | Raspagem intensa ou loop de cliente esgota CPU/memória | Rate limit na borda + token bucket por IP no app; paginação por cursor com tamanho máximo; `ETag` e `Cache-Control` | API04 | passo 3 (estourar o bucket e receber 429) |
+| API-D2 | D | Busca cara (`q` longo ou padrão patológico) trava o processo | Tamanho máximo de `q`; busca por substring normalizada, sem regex vinda do usuário | API04, T10:A05 | passo 3 (fuzz com entradas longas e tempo limite) |
+| API-S1 | S | Página de terceiro usa o navegador do visitante para chamar a API com credenciais | CORS liberado só para `GET`, **sem** credenciais; a API não usa cookie | T10:A01 | passo 3 |
+| API-R1 | R | Abuso sem rastro para investigar | Log JSON de eventos de segurança (429, 400, 405), com IP truncado ou com hash e sal rotativo | T10:A09 | passo 3 (log gerado e sem IP inteiro) |
+
+## MCP (`/mcp`)
+
+| ID | STRIDE | Ameaça | Controle | Referência | Teste |
+|---|---|---|---|---|---|
+| MCP-S1 | S | Servidor falso se passa pelo meu (*shadow MCP*) e entrega conteúdo adulterado | Endereço único documentado (`https://daniloamaral.me/mcp`), servido só por HTTPS com HSTS; descoberta pelo mecanismo da especificação | MCP09 | passo 4 (documentação + teste de que `/mcp` só responde por HTTPS na config do Caddy, no passo 7) |
+| MCP-T1 | T | Ferramenta usada para alterar dado | Só ferramentas de leitura, anotadas como `readOnly` e idempotentes ([0002](../adr/0002-sem-api-de-escrita.md)) | ASI02, MCP02 | passo 4 (lista de ferramentas e anotações) |
+| MCP-T2 | T | Descrição de ferramenta com instrução escondida para o modelo (*tool poisoning*) | Descrições curtas, revisadas, só explicando o uso; testadas por *snapshot* para qualquer mudança aparecer na revisão | MCP03, ASI01 | passo 4 |
+| MCP-I1 | I | Nota privada sai por uma ferramenta | Ferramentas leem só o índice público em memória | MCP10, ALL-I1 | passo 4 (vazamento no MCP) |
+| MCP-I2 | I | Conteúdo de uma nota manipula o agente que o lê (*prompt injection* indireta) | Só eu escrevo as notas; o conteúdo vai como dado estruturado, sem texto de sistema; saída com tamanho máximo | MCP06, ASI01, ASI06 | passo 4 (limite de saída). Risco residual documentado |
+| MCP-D1 | D | Chamadas em massa ou respostas gigantes esgotam o servidor ou o contexto do agente | Rate limit compartilhado com a API; limite de entrada e saída por ferramenta | API04, ASI08 | passo 4 |
+| MCP-E1 | E | Ferramenta busca URL externa (SSRF), executa comando ou lê arquivo | Nenhuma ferramenta faz isso; o código do servidor não importa `fetch` externo, `child_process` nem `fs` fora da leitura inicial do índice | MCP05, ASI05, API07 | passo 4 (teste estático das importações) + container só leitura no passo 7 |
+| MCP-E2 | E | Token de um cliente repassado ou com escopo além do necessário | Não há tokens: servidor público sem autorização ([0009](../adr/0009-mcp-sem-autorizacao.md)); OAuth 2.1/RFC 9728 só desenhado | MCP01, MCP07, ASI03 | — (sem superfície). Revisitar se nascer uma ferramenta não pública |
+
+## CLI `arq`
+
+| ID | STRIDE | Ameaça | Controle | Referência | Teste |
+|---|---|---|---|---|---|
+| CLI-S1 | S | A CLI conversa com um servidor falso (*man-in-the-middle*) | Só HTTPS para o domínio fixo; sem opção de desligar a verificação de TLS | T10:A04 | passo 5 |
+| CLI-T1 | T | Resposta maliciosa injeta sequências de escape ANSI no terminal de quem usa | Caracteres de controle removidos antes de imprimir; `--json` sai sem interpretação | T10:A05, API10 | passo 5 (resposta com escapes falsos) |
+| CLI-T2 | T | Pacote npm da CLI adulterado ou nome parecido (*typosquatting*) | Pacote com escopo (`@daniloamaral/arq`), zero dependências, publicação com proveniência do npm | T10:A03 | passo 5 (zero dependências verificado) + passo 8 |
+| CLI-I1 | I | A CLI mostra nota privada | A CLI só consome a API pública | ALL-I1 | passo 5 (vazamento na CLI contra o servidor de teste) |
+| CLI-D1 | D | Servidor lento trava o terminal | Timeout em toda requisição e mensagem de erro no tom da marca | T10:A10 | passo 5 |
+
+## Rotas de operação (`/ops/*`)
+
+| ID | STRIDE | Ameaça | Controle | Referência | Teste |
+|---|---|---|---|---|---|
+| OPS-S1 | S | Alguém forja o cabeçalho do Access ou chega à origem sem passar pela borda | O app valida o JWT: assinatura (JWKS), `iss`, `aud`, `exp`, algoritmo fixo ([0004](../adr/0004-access-e-jwt-no-app.md)) | T10:A07, API02 | passo 7 (JWT válido, expirado, `aud` errado, `alg: none`, sem cabeçalho) |
+| OPS-I1 | I | Métricas ou saúde detalhada ajudam a mapear o sistema | Só sob Access + JWT; `/healthz` público responde só `ok` | API08 | passo 7 |
+| OPS-E1 | E | Falha na regra do Access abre as rotas de operação | Defesa em profundidade: sem JWT válido, o app nega mesmo assim | T10:A01 | passo 7 |
+
+## Pipeline e cadeia de suprimentos
+
+| ID | STRIDE | Ameaça | Controle | Referência | Teste |
+|---|---|---|---|---|---|
+| SUP-T1 | T | Imagem adulterada entre o CI e a VM (registro comprometido) | Assinatura cosign keyless + verificação na VM antes de trocar; imagens por digest ([0007](../adr/0007-deploy-pull-com-assinatura.md)) | T10:A03, T10:A08 | passo 8 (assinatura e atestado gerados) + script da VM, passo 7 |
+| SUP-T2 | T | Dependência maliciosa ou recém-sequestrada entra no build | Lockfile congelado; auditoria (osv-scanner); avaliar idade mínima para versão nova; Renovate/Dependabot com revisão; dependência nova só com justificativa | T10:A03, MCP04, ASI04 | passo 8 |
+| SUP-S1 | S | Workflow alheio ou *fork* se passa pelo meu CI | Identidade OIDC exigida na verificação (repo + workflow + branch); actions fixadas por SHA; permissões mínimas por job | T10:A03, T10:A08 | passo 8 |
+| SUP-I1 | I | Segredo vaza em log do CI ou no histórico do git | Varredura de segredos (gitleaks) como portão; OIDC no lugar de segredo; nada de segredo impresso | T10:A04, MCP01 | passo 8 |
+| SUP-R1 | R | Não dá para provar o que foi publicado e por quem | Commits assinados no `main`, SBOM e atestado de proveniência por imagem | T10:A08, T10:A09 | passo 8 + recomendação de proteção de branch no passo 9 |
+| SUP-T3 | T | Código com falha comum (injeção, uso inseguro de API) passa na revisão | Análise estática (CodeQL ou Semgrep) como portão | T10:A05 | passo 8 |
+
+## VM
+
+| ID | STRIDE | Ameaça | Controle | Referência | Teste |
+|---|---|---|---|---|---|
+| VM-S1 | S | Acesso SSH por força bruta ou chave vazada | Sem SSH público: só pela rede privada ou via Access ([0003](../adr/0003-tunel-sem-porta-de-entrada.md)) | T10:A07 | passo 7 (script de endurecimento revisado; nada é aplicado) |
+| VM-T1 | T | Processo comprometido altera arquivos ou o próprio código | Container sem root, sistema de arquivos só leitura, `cap_drop: ALL`, `no-new-privileges`; sem rota de escrita no app | T10:A02, T10:A08 | passo 7 (teste lê o compose e confere cada opção) |
+| VM-D1 | D | Vazamento de memória ou laço infinito derruba a VM inteira | Limites de CPU e memória por container; healthcheck com reinício | API04, T10:A10 | passo 7 |
+| VM-E1 | E | Escape de container ou serviço exposto por engano | Firewall nega toda entrada; atualização automática do sistema; imagem mínima (distroless) | T10:A02, T10:A06 | passo 7 |
+
+## Áudio
+
+| ID | STRIDE | Ameaça | Controle | Referência | Teste |
+|---|---|---|---|---|---|
+| AUDIO-I1 | I | Nota privada vira áudio e sobe para o bucket | O script de áudio lê só o índice público, nunca `src/content/` ([0006](../adr/0006-audio-gerado-localmente.md)) | ALL-I1 | passo 6 (manifesto e bucket de teste varridos) |
+| AUDIO-T1 | T | Alguém troca um arquivo de áudio no bucket | Credencial de escrita só no meu PC, com escopo mínimo; o manifesto versionado guarda o hash de cada arquivo | T10:A08 | passo 6 (hash conferido pelo script) |
+| AUDIO-S1 | S | Voz sintética passa por gravação minha | Aviso "voz sintética" no player e `sintetica: true` nos metadados | ASI09 | passo 6 (aviso presente na página e no índice) |
+
+## Riscos aceitos (e por quê)
+
+- **Leitura anônima** ([0001](../adr/0001-leitura-anonima.md)): não sei quem lê, só quanto. O conteúdo é público de qualquer forma.
+- **Dependência da Cloudflare:** se a borda ou o túnel cair, o site cai. Uma VM com porta aberta seria um risco maior.
+- **Prompt injection indireta via minhas notas (MCP-I2):** controlada por quem escreve (só eu), não por filtro de conteúdo. Filtro de texto contra prompt injection dá falsa sensação de segurança.
+- **Robots e bots de IA:** `robots.txt` é um **pedido**, não um controle. Um bot que ignora o arquivo consegue raspar o conteúdo, que é público. A política entra no passo 2, mas não aparece aqui como mitigação de nada.
+- **Atacante com zero-day no Node, no Caddy ou no kernel:** fora do escopo. O endurecimento do container reduz o estrago, mas não é prova contra isso.
+
+## Fora do escopo (pelo spec)
+
+Banco de dados, Kubernetes, multirregião, login de leitores, comentários, chatbot no site, painel admin e API de escrita. Cada um traria ameaças novas; nenhum entra.

@@ -1,17 +1,44 @@
 # HANDOFF
 
-Estado do projeto ao fim da sessão de 11/12/2026. Leia junto com `CLAUDE.md` e `AGENTS.md`.
+Estado do projeto ao fim da sessão de 12/12/2026. Leia junto com `CLAUDE.md` e `AGENTS.md`.
 
 ## Onde está
 
 - **Site** (`daniloamaral.me/`, branch `main`):
-  - Build e testes passam: `pnpm build && pnpm test` → 152 passed, 0 failed, 49 skipped (o normal da suíte, que pula alguns casos por tamanho de tela).
+  - Build e testes passam: `pnpm build && pnpm test`.
   - Sem remote configurado, nada foi enviado. Para publicar: `git remote add origin <url> && git push -u origin main`.
-- **Marca** (`../arq/`, branch `main`):
-  - Repositório git próprio (commit `c220ef9` "Marca arq v2"), também sem remote.
-  - É a fonte dos tokens e dos logos; o site copia com `pnpm sync:marca`.
+- **Marca** (`../arq/`, branch `main`): repositório git próprio, também sem remote. É a fonte dos tokens e dos logos; o site copia com `pnpm sync:marca`.
 
-## O que mudou nesta sessão
+## Projeto em andamento: arq como servidor
+
+Spec: `spdd/prompt/servidor-jardim.md` (REASONS Canvas). Um passo de Operations por sessão, um commit por passo, push só quando o Dan pedir.
+
+**Ordem aprovada:** 0 → 1 → 2 → 3 → 4 → 5 → 7 → 8 → 6 → 9.
+
+| Passo | Estado |
+|---|---|
+| 0 · Desenho (docs, ADRs, ameaças) | **feito em 12/12/2026**, aguardando revisão do Dan |
+| 1 · Índice público | próximo |
+| 2 a 9 | não começados |
+
+**Feito no passo 0** (sem código):
+- `docs/arquitetura.md`: contexto, contêineres, fluxo de leitura e de publicação, fronteiras de confiança (F1 a F7) e classificação dos dados, com diagramas em Mermaid.
+- `docs/adr/0001` a `0009`, uma ADR por decisão (índice em `docs/adr/README.md`).
+- `docs/seguranca/modelo-de-ameacas.md`: STRIDE por interface, 47 ameaças, cada uma com controle, referência OWASP e teste (existente ou passo em que nasce). Versões dos padrões conferidas em 12/12/2026; a OWASP MCP Top 10 ainda está em beta (v0.1).
+- O spec ganhou os ajustes do plano aprovado: o índice sai de um endpoint estático (`src/pages/jardim.v1.json.ts`) e não de `scripts/indice.mjs`, porque `textosEm` depende de `astro:content`; o `conteudo` passa por `resolverConexoesMd`, para `[[slug]]` privado não vazar no Markdown público.
+
+**Decisões pendentes do Dan:**
+- [ ] Política de robots para bots de IA (proposta no spec, seção "Decisões"). Precisa estar decidida antes do passo 2.
+- [ ] Licença de código e de conteúdo (sugestão: MIT + CC BY-SA 4.0). Antes do passo 9.
+
+**Para o passo 1, lembrar:**
+- Extrair `resolverConexoesMd` de `src/lib/jardim/conexoes.mjs` sem mudar o HTML atual (o teste de unidade de `[[slug]]` precisa continuar passando).
+- O `astro` vai para `devDependencies` só quando o servidor existir (passo 3), não antes.
+- Dependências novas entram no passo em que forem usadas, sempre perguntando antes (tabela no plano e na ADR 0008).
+
+## Sessão anterior (11/12/2026)
+
+### O que mudou
 
 1. **Jardim:** o frontmatter das notas passou a ser lido como YAML pelo parser do Astro (`lerNota` em `src/lib/jardim/notas.mjs`). YAML inválido derruba o build com `[jardim] frontmatter inválido em …`. Commit `2640812`.
 2. **Marca:** a cópia `arq-identidade/` foi removida e a fonte única é `../arq/00-marca` (`6adc208`).

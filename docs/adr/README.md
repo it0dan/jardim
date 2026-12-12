@@ -1,0 +1,42 @@
+# ADRs · registros de decisão de arquitetura
+
+Uma ADR (*Architecture Decision Record*) registra **uma** decisão: o contexto, o que foi escolhido, o que ficou de fora e o preço da escolha. Não é documentação do código; é a memória do porquê. Quando uma decisão muda, a ADR antiga não é apagada: ganha o estado "substituída por NNNN" e uma nova é escrita.
+
+Formato: [MADR](https://adr.github.io/madr/) curto, em português.
+
+| # | Decisão | Estado |
+|---|---|---|
+| [0001](0001-leitura-anonima.md) | Leitura pública anônima, mas verificada | aceita |
+| [0002](0002-sem-api-de-escrita.md) | Não existe API de escrita: publicar é `git push` | aceita |
+| [0003](0003-tunel-sem-porta-de-entrada.md) | Origem atrás de túnel de saída, sem porta de entrada | aceita |
+| [0004](0004-access-e-jwt-no-app.md) | Rotas de operação: Cloudflare Access e validação do JWT no app | aceita |
+| [0005](0005-indice-publico-como-unica-fonte.md) | Índice público gerado no build é a única fonte do servidor | aceita |
+| [0006](0006-audio-gerado-localmente.md) | Áudio gerado localmente com Kokoro, servido como arquivo | aceita |
+| [0007](0007-deploy-pull-com-assinatura.md) | Deploy pull com imagem assinada (cosign keyless) | aceita |
+| [0008](0008-servidor-separado-em-hono.md) | Servidor separado do site, em Hono, sem workspace | aceita |
+| [0009](0009-mcp-sem-autorizacao.md) | MCP público sem autorização; OAuth 2.1 só desenhado | aceita |
+
+## Modelo
+
+```markdown
+# NNNN · Título curto no imperativo ou como afirmação
+
+- Estado: proposta | aceita | substituída por NNNN
+- Data: AAAA-MM-DD
+
+## Contexto
+O problema e as forças em jogo. Sem jargão sem explicação.
+
+## Decisão
+O que foi escolhido, numa frase, e os detalhes que importam.
+
+## Alternativas consideradas
+- Opção: por que não.
+
+## Consequências
+- Boas:
+- Ruins (o preço):
+
+## Ameaças relacionadas
+IDs do modelo de ameaças que esta decisão mitiga.
+```
