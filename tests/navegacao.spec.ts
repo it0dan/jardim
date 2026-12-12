@@ -55,3 +55,21 @@ test('tema escolhido persiste entre páginas', async ({ page }) => {
   await page.goto('/pt/textos/');
   await expect(page.locator('html')).toHaveAttribute('data-tema', 'raiz-claro');
 });
+
+test('menu do topo mostra as pastas e diz para onde leva (pt e es)', async ({ page }, info) => {
+  test.skip(info.project.name === 'celular', 'menu do topo é do tablet em diante');
+  const casos = [
+    { url: '/pt/', rotulo: 'Navegação principal', pastas: ['sobre/', 'textos/', 'palestras/', 'contato/'], textos: '/pt/textos/' },
+    { url: '/es/', rotulo: 'Navegación principal', pastas: ['sobre-mi/', 'textos/', 'charlas/', 'contacto/'], textos: '/es/textos/' },
+  ];
+  for (const c of casos) {
+    await page.goto(c.url);
+    const topo = page.locator('.navbar').getByRole('navigation', { name: c.rotulo });
+    await expect(topo.locator('li')).toHaveText(c.pastas.map((p) => new RegExp(`^${p}`)));
+    await expect(topo.getByRole('link', { name: /^textos\// })).toHaveAttribute('href', c.textos);
+    // Uma linha só: nenhum rótulo quebra.
+    for (const link of await topo.getByRole('link').all()) {
+      expect((await link.boundingBox())!.height).toBeLessThanOrEqual(48);
+    }
+  }
+});

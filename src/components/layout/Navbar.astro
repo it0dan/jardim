@@ -29,9 +29,9 @@ const t = useTraducoes(idioma);
       <ul role="list">
         {menu.map((chave) => (
           <li>
-            <a href={rota(chave, idioma)} aria-current={chave === atual ? 'page' : undefined} title={nomesRotas[chave][idioma].menu}>
+            <a href={rota(chave, idioma)} aria-current={chave === atual ? 'page' : undefined} title={`$ ${nomesRotas[chave][idioma].cmd}`}>
               {chave === atual && <Folha tamanho={10} animacao="brota" class="navbar__folha" />}
-              <RotuloComando cmd={nomesRotas[chave][idioma].cmd} nome={nomesRotas[chave][idioma].menu} />
+              <RotuloComando cmd={`${nomesRotas[chave][idioma].pasta}/`} nome={nomesRotas[chave][idioma].menu} />
             </a>
           </li>
         ))}
@@ -103,10 +103,14 @@ const t = useTraducoes(idioma);
     position: relative; display: inline-flex; align-items: center; gap: 6px;
     min-block-size: var(--alvo); padding-inline: var(--espaco-xs);
     border-radius: var(--radius-pilula);
-    color: var(--ink-muted); text-decoration: none; font-size: var(--passo--1);
+    color: var(--ink-muted); text-decoration: none; font-size: var(--passo--1); white-space: nowrap;
     transition: color var(--duracao-rapida), background-color var(--duracao-rapida);
     @media (hover: hover) { &:hover { color: var(--ink); background: var(--surface); } }
     &[aria-current='page'] { color: var(--accent); }
+  }
+  /* Tablet: os rótulos de pasta (sobre-mi/, contacto/…) ocupam mais espaço; a busca fica só no ícone, como no celular. */
+  @media (48rem <= width < 64rem) {
+    .navbar__busca :global(.a-partir-tablet) { display: none; }
   }
 
   .navbar__acoes { display: flex; align-items: center; gap: var(--espaco-3xs); }
