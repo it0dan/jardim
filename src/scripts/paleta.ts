@@ -1,6 +1,6 @@
 /**
  * Paleta de comandos: um "terminal" de navegação e busca.
- * Comandos: cd, cat/grep/ls, lang, theme, tree, help. Texto livre = busca.
+ * Comandos: cd, cat/grep/ls, man, lang, theme, tree, help. Texto livre = busca.
  */
 import { idiomas, infoIdioma, type Idioma } from '@/i18n/config';
 import type { Indice, ItemPagina as Pagina, ItemTexto as Texto } from '@/lib/indice';
@@ -51,6 +51,7 @@ export function instalaPaleta() {
       { id: 'c-lang', grupo: r.comandos, titulo: 'lang', detalhe: r.lang, preenche: 'lang ' },
       { id: 'c-theme', grupo: r.comandos, titulo: 'theme', detalhe: r.theme, preenche: 'theme ' },
       { id: 'c-tree', grupo: r.comandos, titulo: 'tree', detalhe: r.tree, preenche: 'tree' },
+      { id: 'c-man', grupo: r.comandos, titulo: `man ${r.manArg}`, detalhe: r.man, url: r.manUrl },
     ];
   }
 
@@ -66,6 +67,7 @@ export function instalaPaleta() {
     if (!v) return [...idx.paginas.slice(0, 5).map(paginaItem), ...comandos()];
     if (cmd === 'help') return comandos();
     if (cmd === 'tree') return idx.paginas.map(paginaItem);
+    if (cmd === 'man') return [{ id: 'man', grupo: r.paginas, titulo: `man ${r.manArg}`, detalhe: r.man, url: r.manUrl }];
     if (cmd === 'cd') {
       if (arg === '..') {
         const partes = location.pathname.split('/').filter(Boolean);
@@ -93,7 +95,7 @@ export function instalaPaleta() {
 
   async function completaComPagefind(valor: string, base: Item[], minhaGeracao: number) {
     const v = valor.trim().replace(/^(cat|grep|ls)\s+/, '');
-    if (!v || /^(cd|lang|theme|tree|help)\b/.test(valor.trim())) return;
+    if (!v || /^(cd|lang|theme|tree|help|man)\b/.test(valor.trim())) return;
     const pf = await carregaPagefind();
     if (!pf) return;
     const res = await pf.search(v);

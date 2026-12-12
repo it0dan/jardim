@@ -10,7 +10,7 @@ import { resolverConexoesMd } from './jardim/conexoes.mjs';
 import { conexoesDe } from './jardim/notas.mjs';
 import { fechaIndice, VERSAO_INDICE, type IndicePublico, type NotaPublica } from './jardim/esquema-indice';
 import { palestrasRecentes } from './palestras';
-import { redes } from './redes';
+import { ehReal, redes } from './redes';
 import { citadoPor, contagemPorPilar, galhoDo, slugDo, textosEm, urlDo, type Texto } from './textos';
 
 const dia = (data: Date) => data.toISOString().slice(0, 10);
@@ -43,6 +43,18 @@ async function notaPublica(texto: Texto, idioma: Idioma, publicos: Set<string>, 
   };
 }
 
+let doBuild: Promise<IndicePublico> | undefined;
+
+/**
+ * O índice desta execução: no build, montado uma vez e compartilhado por todas as saídas
+ * (jardim.v1.json, .md, llms, feeds, JSON-LD), com o mesmo `geradoEm` e o mesmo hash.
+ * No `pnpm dev`, remontado a cada pedido para refletir as notas em edição.
+ */
+export function indicePublico(site: URL): Promise<IndicePublico> {
+  if (import.meta.env.DEV) return montaIndicePublico(site);
+  return (doBuild ??= montaIndicePublico(site));
+}
+
 export async function montaIndicePublico(site: URL): Promise<IndicePublico> {
   const notas: NotaPublica[] = [];
   const contagens = {} as Record<Idioma, Record<Pilar, number>>;
@@ -72,7 +84,7 @@ export async function montaIndicePublico(site: URL): Promise<IndicePublico> {
       apelido: 'Dan',
       site: site.href,
       textos: { pt: textosDe('pt'), es: textosDe('es') },
-      links: redes.filter((r) => !r.href.includes('TODO')).map(({ nome, rotulo, href }) => ({ nome, rotulo, href })),
+      links: redes.filter((r) => ehReal(r.href)).map(({ nome, rotulo, href }) => ({ nome, rotulo, href })),
     },
     pilares: (Object.keys(pilares) as Pilar[]).map((chave) => ({
       chave,

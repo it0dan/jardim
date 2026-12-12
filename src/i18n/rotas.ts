@@ -13,6 +13,7 @@ export const rotas = {
   contato: { pt: '/pt/contato/', es: '/es/contacto/' },
   privacidade: { pt: '/pt/privacidade/', es: '/es/privacidad/' },
   acessibilidade: { pt: '/pt/acessibilidade/', es: '/es/accesibilidad/' },
+  jardim: { pt: '/pt/jardim/', es: '/es/jardin/' },
 } as const satisfies Record<string, Record<Idioma, string>>;
 
 export type ChaveRota = keyof typeof rotas;

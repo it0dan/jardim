@@ -1,14 +1,15 @@
 ---
 import Icone from '@/components/icones/Icone.astro';
 import type { Idioma } from '@/i18n/config';
-import { useTraducoes } from '@/i18n/ui';
+import { rota } from '@/i18n/rotas';
+import { nomesRotas, useTraducoes } from '@/i18n/ui';
 
 interface Props { idioma: Idioma }
 const { idioma } = Astro.props;
 const t = useTraducoes(idioma);
 const rotulos = {
   paginas: t('busca.paginas'), textos: t('busca.textos'), comandos: t('busca.comandos'), vazio: t('busca.vazio'), resultados: t('busca.resultados'),
-  cd: t('busca.help.cd'), cat: t('busca.help.cat'), lang: t('busca.help.lang'), theme: t('busca.help.theme'), tree: t('busca.help.tree'),
+  cd: t('busca.help.cd'), cat: t('busca.help.cat'), man: t('busca.help.man'), manUrl: rota('jardim', idioma), manArg: nomesRotas.jardim[idioma].arg, lang: t('busca.help.lang'), theme: t('busca.help.theme'), tree: t('busca.help.tree'),
 };
 ---
 <dialog id="paleta" class="paleta" closedby="any" aria-label={t('busca.titulo')} data-idioma={idioma} data-rotulos={JSON.stringify(rotulos)}>

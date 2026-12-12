@@ -1,6 +1,6 @@
 # Modelo de ameaças
 
-> Estado: **desenho** (passo 0). A coluna "Teste" diz se a prova já existe ou em que passo ela nasce. Atualizado no passo 1. Este documento é atualizado a cada passo; o mapa completo controle → ameaça → teste fica em `controles.md` (passo 9).
+> Estado: **desenho** (passo 0). A coluna "Teste" diz se a prova já existe ou em que passo ela nasce. Atualizado no passo 2. Este documento é atualizado a cada passo; o mapa completo controle → ameaça → teste fica em `controles.md` (passo 9).
 
 ## Como ler
 
@@ -46,7 +46,7 @@
 
 | ID | STRIDE | Ameaça | Controle | Referência | Teste |
 |---|---|---|---|---|---|
-| ALL-I1 | I | Nota `publicar: false` aparece em alguma saída (HTML, Pagefind, índice, API, MCP, CLI, `.md`, `llms-full.txt`, feeds, áudio, logs) | O filtro `visivel` roda só no build; tudo parte de `textosEm`/`citadoPor` ([0005](../adr/0005-indice-publico-como-unica-fonte.md)); o servidor só recebe o `dist/` | T10:A01, API03 | **existe:** `tests/vazamento.spec.ts` (HTML, Pagefind e, desde o passo 1, `jardim.v1.json`). Estendido no passo 2 (`.md`, feeds, `llms`), no 3 (API), no 4 (MCP), no 5 (CLI) e no 6 (áudio) |
+| ALL-I1 | I | Nota `publicar: false` aparece em alguma saída (HTML, Pagefind, índice, API, MCP, CLI, `.md`, `llms-full.txt`, feeds, áudio, logs) | O filtro `visivel` roda só no build; tudo parte de `textosEm`/`citadoPor` ([0005](../adr/0005-indice-publico-como-unica-fonte.md)); o servidor só recebe o `dist/` | T10:A01, API03 | **existe:** `tests/vazamento.spec.ts` (HTML, Pagefind, `jardim.v1.json` e, desde o passo 2, `.md`, feeds, `llms.txt` e `llms-full.txt`, que o teste exige existirem antes de varrer). Estendido no passo 3 (API), no 4 (MCP), no 5 (CLI) e no 6 (áudio) |
 | ALL-I2 | I | `[[slug]]` de nota privada no Markdown público entrega o slug ou o título | Regra única `destinoDaConexao`, usada pelo plugin (HTML) e por `resolverConexoesMd` (Markdown público), de forma conservadora ([0012](../adr/0012-markdown-publico-conservador.md)) | T10:A01 | **existe:** `tests/jardim-unidade.spec.ts` (HTML e Markdown) + `tests/vazamento.spec.ts` (conteúdo do índice) |
 | ALL-I3 | I | Existência de nota privada inferida por contagem, tamanho de lista, hash ou buraco na paginação | Contagens, cursores e o hash do índice são calculados só sobre o público. Resíduo aceito: o aviso "nota ainda não publicada" revela que *alguma* nota não publicada é citada, nunca qual | T10:A01 | **existe:** `tests/vazamento.spec.ts` (contagens dos pilares = notas públicas; hash recalculado só com o público). Cursores no passo 3 |
 | ALL-I4 | I | Comentário HTML (rascunho) numa nota pública sai no HTML ou no Markdown. **Saía no HTML até o passo 1**; nenhuma nota real tinha comentário | Plugin remove nós de comentário; `resolverConexoesMd` remove todos ([0012](../adr/0012-markdown-publico-conservador.md)) | T10:A01 | **existe:** `tests/vazamento.spec.ts` (comentário marcado em `pt/aberta.md`, procurado em todas as saídas) + unidade |
@@ -60,6 +60,7 @@
 | SITE-T2 | T | Clickjacking: o site num `<iframe>` alheio | `frame-ancestors 'none'` no cabeçalho (CSP em `<meta>` não aceita essa diretiva) | T10:A02 | passo 7 |
 | SITE-I1 | I | Rebaixamento para HTTP ou cookie/estado vazado entre origens | HSTS, `Referrer-Policy`, COOP, CORP, `X-Content-Type-Options` | T10:A02, T10:A04 | passo 7 |
 | SITE-D1 | D | Pico de tráfego derruba a origem ou gera custo | Cache na borda; estático servido pelo Caddy; túnel sem porta aberta ([0003](../adr/0003-tunel-sem-porta-de-entrada.md)) | API04 | risco residual aceito; runbook no passo 9 |
+| SITE-S1 | S | `security.txt` com contato falso ou de placeholder manda relatos de falha para lugar nenhum | O arquivo só é gerado com contato real (`contatoSeguranca` em `src/lib/redes.ts`); `Expires` renovado a cada build, a 180 dias | T10:A09 | **existe:** `tests/descoberta.spec.ts` (ausente enquanto TODO) + unidade em `tests/saidas-unidade.spec.ts` |
 | SITE-I2 | I | O service worker guarda e serve resposta de `/api` ou `/mcp` desatualizada ou de outra origem | O `sw.js` só cacheia navegação e estáticos da mesma origem | T10:A02 | passo 3 (teste de que `/api` e `/mcp` passam direto pelo SW) |
 
 ## API REST (`/api/v1`)

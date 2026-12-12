@@ -16,6 +16,9 @@ import { alternativasDe, menu, rota, rotaTextos } from '@/i18n/rotas';
 import { galhos, nomesRotas, pilares, pilaresDo, useTraducoes } from '@/i18n/ui';
 import { regadosPorUltimo, textosEm } from '@/lib/textos';
 import { palestrasRecentes } from '@/lib/palestras';
+import JsonLd from '@/components/JsonLd.astro';
+import { indicePublico } from '@/lib/indice-publico';
+import { pessoa } from '@/lib/jsonld';
 
 interface Props { idioma: Idioma }
 const { idioma } = Astro.props;
@@ -23,6 +26,7 @@ const t = useTraducoes(idioma);
 const todos = await textosEm(idioma);
 const regados = await regadosPorUltimo(idioma, 3);
 const palestras = await palestrasRecentes(3);
+const indice = await indicePublico(Astro.site!);
 const compilado = new Date();
 // "Last login": dia e hora separados (no celular só a hora aparece). O script no fim troca pela hora de quem visita.
 const fmtLogin = (opcoes: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', { ...opcoes, timeZone: 'America/Sao_Paulo' }).format(compilado).replace(',', '');
@@ -38,6 +42,7 @@ const mapa = menu.map((chave) => ({
 }));
 ---
 <Base idioma={idioma} titulo="Danilo Amaral" alternativas={alternativasDe('inicio')} atual="inicio">
+  <JsonLd slot="head" dados={pessoa(indice, idioma)} />
   <section class="heroi">
     <ChuvaCaracteres />
     <div class="heroi__grade container--largo">

@@ -1,7 +1,7 @@
 ---
 /** Links de contato (./linkedin, ./github…): usados na página de contato e na home. */
 import Icone from '@/components/icones/Icone.astro';
-import { redes } from '@/lib/redes';
+import { ehReal, redes } from '@/lib/redes';
 
 interface Props {
   /** Na home, em tela larga, os quatro numa linha só. */
@@ -12,7 +12,7 @@ const { largo = false } = Astro.props;
 <ul role="list" class:list={['redes', { 'redes--largo': largo }]}>
   {redes.map((r) => (
     <li>
-      <a href={r.href} class="rede surge">
+      <a href={r.href} class="rede surge" rel={ehReal(r.href) && r.nome !== 'email' ? 'me' : undefined}>
         <span class="mono acento">./{r.nome}</span>
         <span class="rede__rotulo">{r.rotulo}</span>
         <Icone nome={r.nome === 'email' ? 'contato' : 'externo'} tamanho={20} />

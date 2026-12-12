@@ -103,6 +103,9 @@ const especulacao = JSON.stringify({
     <!-- Mono pré-carregada: o topo da home (login, whoami, profissão) e os prompts são quase todos mono -->
     <Font cssVariable="--fonte-mono" preload={[{ weight: '400', style: 'normal', subset: 'latin' }]} />
     <script type="speculationrules" is:inline set:html={especulacao} />
+    <link rel="alternate" type="application/atom+xml" title={t('saidas.feed')} href={new URL(`/${idioma}/feed.xml`, Astro.site)} />
+    <!-- Dados estruturados (JSON-LD) e versões alternativas (Markdown) de cada página. -->
+    <slot name="head" />
   </head>
   <body>
     <a class="pular" href="#conteudo">{t('nav.pular')}</a>

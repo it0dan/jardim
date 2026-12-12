@@ -1,0 +1,136 @@
+---
+/**
+ * `man jardim`: o manual do site. Explica as pastas do jardim, os galhos da árvore de textos,
+ * os estágios e as datas das notas, as conexões e as outras formas de ler (feed, .md, llms, JSON).
+ * Tudo vem dos nomes que o site já usa (nomesRotas, galhos, pilares, estagios): nada repetido à mão.
+ */
+import Base from '@/layouts/Base.astro';
+import Prompt from '@/components/Prompt.astro';
+import type { Idioma } from '@/i18n/config';
+import { alternativasDe, rota, rotaTextos } from '@/i18n/rotas';
+import { estagios, galhos, nomesRotas, pilares, pilaresDo, useTraducoes, type Estagio } from '@/i18n/ui';
+
+interface Props { idioma: Idioma }
+const { idioma } = Astro.props;
+const t = useTraducoes(idioma);
+const nome = nomesRotas.jardim[idioma];
+const pastas = (['sobre', 'textos', 'palestras', 'contato'] as const).map((chave) => ({
+  chave,
+  pasta: `${nomesRotas[chave][idioma].jardim}/`,
+  comando: `${nomesRotas[chave][idioma].cmd} ${nomesRotas[chave][idioma].arg}`,
+  url: rota(chave, idioma),
+}));
+const ordemEstagios = Object.keys(estagios) as Estagio[];
+---
+<Base idioma={idioma} titulo={t('jardim.titulo')} descricao={t('jardim.lead')} alternativas={alternativasDe('jardim')} caminho={`~/arq/${nome.pasta}`}>
+  <article class="container pagina manual">
+    <Prompt comando={`${nome.cmd} ${nome.arg}`} caminho="~" />
+    <h1>{t('jardim.titulo')}</h1>
+    <p class="lead">{t('jardim.lead')}</p>
+
+    <section aria-labelledby="pastas">
+      <h2 id="pastas">{t('jardim.pastas.titulo')}</h2>
+      <div class="manual__tabela" role="region" aria-labelledby="pastas" tabindex="0">
+        <table>
+          <caption class="sr-only">{t('jardim.pastas.legenda')}</caption>
+          <thead><tr><th scope="col">{t('jardim.col.pasta')}</th><th scope="col">{t('jardim.col.oque')}</th></tr></thead>
+          <tbody>
+            {pastas.map((p) => (
+              <tr>
+                <th scope="row" class="mono">
+                  <a href={p.url}>{p.pasta}</a>
+                  <span class="manual__cmd"><span class="sr-only">{t('jardim.col.comando')}: </span>{p.comando}</span>
+                </th>
+                <td>{t(`jardim.pastas.${p.chave}`)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="galhos">
+      <h2 id="galhos">{t('jardim.galhos.titulo')}</h2>
+      <p>{t('jardim.galhos.texto')}</p>
+      <div class="manual__tabela" role="region" aria-labelledby="galhos" tabindex="0">
+        <table>
+          <caption class="sr-only">{t('jardim.galhos.legenda')}</caption>
+          <thead><tr><th scope="col">{t('jardim.col.galho')}</th><th scope="col">{t('jardim.col.significa')}</th><th scope="col">{t('jardim.col.pilares')}</th></tr></thead>
+          <tbody>
+            {galhos.map((g) => (
+              <tr>
+                <th scope="row" class="mono"><a href={rotaTextos(idioma, g)}>{g}/</a></th>
+                <td>{t(`galho.${g}`)}</td>
+                <td>{pilaresDo(g).map((p) => pilares[p][idioma]).join(', ')}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="estagios">
+      <h2 id="estagios">{t('jardim.estagios.titulo')}</h2>
+      <p>{t('jardim.estagios.texto')}</p>
+      <div class="manual__tabela" role="region" aria-labelledby="estagios" tabindex="0">
+        <table>
+          <caption class="sr-only">{t('jardim.estagios.legenda')}</caption>
+          <thead><tr><th scope="col">{t('jardim.col.estagio')}</th><th scope="col">{t('jardim.col.significa')}</th></tr></thead>
+          <tbody>
+            {ordemEstagios.map((e) => (
+              <tr><th scope="row" class="mono">{estagios[e][idioma]}</th><td>{estagios[e].legenda[idioma]}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="datas">
+      <h2 id="datas">{t('jardim.datas.titulo')}</h2>
+      <dl class="manual__datas">
+        <dt class="mono">{t('nota.plantado')}</dt><dd>{t('jardim.datas.plantado')}</dd>
+        <dt class="mono">{t('nota.regado')}</dt><dd>{t('jardim.datas.regado')}</dd>
+      </dl>
+    </section>
+
+    <section aria-labelledby="conexoes">
+      <h2 id="conexoes">{t('jardim.conexoes.titulo')}</h2>
+      <p>{t('jardim.conexoes.texto')}</p>
+    </section>
+
+    <section aria-labelledby="outras">
+      <h2 id="outras">{t('jardim.outras.titulo')}</h2>
+      <ul>
+        <li><a href={`/${idioma}/feed.xml`} class="mono">feed.xml</a> · {t('jardim.outras.feed')}</li>
+        <li><span class="mono">.md</span> · {t('jardim.outras.md')}</li>
+        <li><a href="/llms.txt" class="mono">llms.txt</a> · {t('jardim.outras.llms')}</li>
+        <li><a href="/jardim.v1.json" class="mono">jardim.v1.json</a> · {t('jardim.outras.json')}</li>
+      </ul>
+    </section>
+  </article>
+</Base>
+
+<style>
+  .manual > :global(* + *) { margin-block-start: var(--espaco-s); }
+  .manual section { margin-block-start: var(--espaco-l); }
+  .manual section > * + * { margin-block-start: var(--espaco-xs); }
+  .manual h2 { font-size: var(--passo-2); }
+  .manual ul { padding-inline-start: var(--espaco-m); }
+  .manual li + li { margin-block-start: var(--espaco-3xs); }
+  .manual li::marker { color: var(--root); }
+
+  /* Tabela larga rola sozinha no celular, sem empurrar a página. */
+  .manual__tabela { overflow-x: auto; border-radius: var(--radius-bloco); }
+  .manual__tabela:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .manual table { inline-size: 100%; border-collapse: collapse; }
+  .manual th, .manual td { padding: var(--espaco-2xs) var(--espaco-xs); text-align: start; vertical-align: top; border-block-end: 1px solid var(--line); }
+  .manual thead th { font-size: var(--passo--1); color: var(--ink-muted); font-weight: 600; }
+  .manual tbody th { font-weight: 600; white-space: nowrap; }
+  .manual__cmd { display: block; font-weight: 400; color: var(--ink-muted); font-size: var(--passo--1); }
+  /* Links da tabela e da lista: alvo de toque de 44px, como no resto do site. */
+  .manual th a, .manual li a { display: inline-flex; align-items: center; min-block-size: var(--alvo); }
+
+  .manual__datas { display: grid; grid-template-columns: max-content 1fr; gap: var(--espaco-3xs) var(--espaco-s); }
+  .manual__datas dt { font-weight: 600; }
+  .manual__datas dd { margin: 0; }
+</style>

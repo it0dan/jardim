@@ -1,0 +1,6 @@
+---
+/** Dados estruturados (schema.org) em JSON-LD. `<` escapado: o JSON nunca fecha o <script>. */
+interface Props { dados: Record<string, unknown> }
+const json = JSON.stringify(Astro.props.dados).replace(/</g, '\\u003c');
+---
+<script type="application/ld+json" is:inline set:html={json} />

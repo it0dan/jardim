@@ -69,6 +69,12 @@ test('nenhuma nota com publicar: false vaza na saída do build (notas de teste, 
   const saida = arquivos(SAIDA).map((f) => ({ nome: relative(SAIDA, f), texto: /\.(png|jpe?g|webp|avif|woff2?|ico)$/.test(f) ? '' : conteudo(f) }));
   const tudo = (agulha: string) => saida.filter((f) => f.nome.includes(agulha) || f.texto.includes(agulha)).map((f) => f.nome);
 
+  // As saídas para agentes e leitores de feed existem (senão a varredura não as cobriria).
+  const nomes = new Set(saida.map((f) => f.nome));
+  for (const arquivo of ['jardim.v1.json', 'llms.txt', 'pt/llms-full.txt', 'es/llms-full.txt', 'pt/feed.xml', 'es/feed.xml', 'robots.txt', 'pt/textos/aberta.md', 'es/textos/abierta.md']) {
+    expect(nomes.has(arquivo), `${arquivo} gerado`).toBe(true);
+  }
+
   // O build usou mesmo as notas de teste (senão "não vazou" não provaria nada).
   for (const n of notas.filter((n) => n.publicar)) expect(tudo(n.titulo), `nota pública ${n.idioma}/${n.slug} no build`).not.toEqual([]);
 

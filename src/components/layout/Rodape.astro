@@ -27,8 +27,9 @@ const politicas = ['privacidade', 'acessibilidade'] as const;
       </ul>
     </nav>
     <div class="rodape__fim">
-      <p class="mono mudo">© {ano} Danilo Amaral · {t('rodape.feito')}</p>
+      <p class="mono mudo">© {ano} Danilo Amaral · {t('rodape.feito')} · <a href="https://creativecommons.org/licenses/by/4.0/" rel="license" class="rodape__licenca">{t('rodape.licenca')}</a></p>
       <div class="rodape__acoes">
+      <a href={rota('jardim', idioma)} class="rodape__manual" title={nomesRotas.jardim[idioma].menu}><RotuloComando cmd={`${nomesRotas.jardim[idioma].cmd} ${nomesRotas.jardim[idioma].arg}`} nome={nomesRotas.jardim[idioma].menu} /></a>
       <nav aria-label={t('rodape.politicas')} class="rodape__politicas">
         <ul role="list">
           {politicas.map((chave) => (
@@ -61,8 +62,10 @@ const politicas = ['privacidade', 'acessibilidade'] as const;
   /* Políticas e "head" andam juntos: quando a linha quebra, os dois descem lado a lado. */
   .rodape__acoes { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--espaco-m); flex: 1 1 auto; @media (width >= 48rem) { flex-grow: 0; } }
   .rodape__politicas ul { display: flex; flex-wrap: wrap; gap: 0 var(--espaco-s); margin: 0; }
-  .rodape__politicas a { display: inline-flex; align-items: center; min-block-size: var(--alvo); color: var(--ink-muted); text-decoration: none; }
-  .rodape__politicas a:hover { color: var(--ink); }
+  .rodape__politicas a, .rodape__manual { display: inline-flex; align-items: center; min-block-size: var(--alvo); color: var(--ink-muted); text-decoration: none; }
+  .rodape__politicas a:hover, .rodape__manual:hover { color: var(--ink); }
+  .rodape__licenca { display: inline-flex; align-items: center; min-block-size: var(--alvo); color: inherit; }
+  .rodape__licenca:hover { color: var(--ink); }
   .rodape__topo { display: inline-flex; align-items: center; gap: 6px; min-block-size: var(--alvo); color: var(--ink-muted); text-decoration: none; }
   .rodape__topo:hover { color: var(--ink); }
 </style>

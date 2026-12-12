@@ -11,7 +11,7 @@ export interface Indice { paginas: ItemPagina[]; textos: ItemTexto[] }
 export async function montaIndice(idioma: Idioma): Promise<Indice> {
   const paginas: ItemPagina[] = [
     { nome: '~', titulo: nomesRotas.inicio[idioma].menu, url: rota('inicio', idioma) },
-    ...([...menu, 'privacidade', 'acessibilidade'] as ChaveRota[]).map((chave) => ({ nome: nomesRotas[chave][idioma].pasta, titulo: nomesRotas[chave][idioma].menu, url: rota(chave, idioma) })),
+    ...([...menu, 'jardim', 'privacidade', 'acessibilidade'] as ChaveRota[]).map((chave) => ({ nome: nomesRotas[chave][idioma].pasta, titulo: nomesRotas[chave][idioma].menu, url: rota(chave, idioma) })),
     ...galhos.map((g) => ({ nome: `textos/${g}`, titulo: g, url: rotaTextos(idioma, g) })),
     ...galhos.flatMap((g) => pilaresDo(g).map((p) => ({ nome: `textos/${g}/${p}`, titulo: pilares[p][idioma], url: rotaTextos(idioma, g, p) }))),
   ];

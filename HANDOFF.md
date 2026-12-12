@@ -5,7 +5,7 @@ Estado do projeto ao fim da sessão de 12/12/2026. Leia junto com `CLAUDE.md` e 
 ## Onde está
 
 - **Site** (`daniloamaral.me/`, branch `main`):
-  - Build e testes passam: `pnpm build && pnpm test` → 165 passed, 0 failed, 75 skipped (o normal: vários testes rodam só no projeto desktop).
+  - Build e testes passam: `pnpm build && pnpm test` → 195 passed, 0 failed, 105 skipped (o normal: vários testes rodam só no projeto desktop).
   - Sem remote configurado, nada foi enviado. Para publicar: `git remote add origin <url> && git push -u origin main`.
 - **Marca** (`../arq/`, branch `main`): repositório git próprio, também sem remote. É a fonte dos tokens e dos logos; o site copia com `pnpm sync:marca`.
 
@@ -18,9 +18,10 @@ Spec: `spdd/prompt/servidor-jardim.md` (REASONS Canvas). Um passo de Operations 
 | Passo | Estado |
 |---|---|
 | 0 · Desenho (docs, ADRs, ameaças) | feito em 12/12/2026 |
-| 1 · Índice público | **feito em 12/12/2026** |
-| 2 · Arquivos para agentes e descoberta | próximo |
-| 3, 4, 5, 7, 8, 6, 9 | não começados |
+| 1 · Índice público | feito em 12/12/2026 |
+| 2 · Arquivos para agentes e descoberta | **feito em 12/12/2026**; texto do `man jardim` aguardando aprovação do Dan |
+| 3 · API v1 | próximo (começa pelo `openapi/jardim.v1.yaml`, que o Dan revisa antes do código) |
+| 4, 5, 7, 8, 6, 9 | não começados |
 
 **Feito no passo 0** (sem código):
 - `docs/arquitetura.md`: contexto, contêineres, fluxo de leitura e de publicação, fronteiras de confiança (F1 a F7) e classificação dos dados, com diagramas em Mermaid.
@@ -40,7 +41,17 @@ Spec: `spdd/prompt/servidor-jardim.md` (REASONS Canvas). Um passo de Operations 
 - Testes novos: `tests/indice-esquema.spec.ts` (esquema e hash), `tests/indice-publico.spec.ts` (índice real contra o da paleta), unidade de `resolverConexoesMd` e do visitor de comentários, e um segundo teste em `tests/vazamento.spec.ts` que varre o índice gerado com as notas de teste.
 - Verificação do spec feita: nota temporária privada com título único não apareceu em `dist/` (texto, índice, Pagefind descomprimido); com o `visivel` quebrado e com a remoção de comentários quebrada, os testes de vazamento falharam; tudo restaurado e a nota apagada.
 
+**Feito no passo 2:**
+- Saídas a partir do índice (funções puras em `src/lib/saidas.ts`, endpoints finos): `/llms.txt` (bilíngue, llmstxt.org), `/pt|es/llms-full.txt`, `/pt|es/textos/<slug>.md` (com `<link rel="alternate" type="text/markdown">` na página), `/pt|es/feed.xml` (Atom, só resumo e links), `robots.txt` (ADR 0010).
+- `/.well-known/security.txt` (RFC 9116) **só é gerado quando `contatoSeguranca` (em `src/lib/redes.ts`) deixar de ser TODO**. Pendente do Dan.
+- JSON-LD `Person` (home e Sobre) e `Article` (notas) em `src/lib/jsonld.ts`, via slot `head` do `Base.astro`. `rel="me"` só em link real de rede (hoje nenhum).
+- Página `man jardim` (`/pt/jardim/`, `/es/jardin/`), rota `jardim`, no rodapé (`man jardim`) e na paleta (`man`, e no `help`). Rodapé também mostra "textos em CC BY 4.0".
+- Testes novos: `tests/saidas-unidade.spec.ts`, `tests/descoberta.spec.ts`; manual incluído no axe, no responsivo e no alvo de toque; vazamento exige que as saídas novas existam antes de varrer.
+- Verificação do spec feita de novo: nota privada temporária não apareceu em nenhuma saída; com o `visivel` quebrado, o teste pegou o vazamento em `llms.txt`, `feed.xml`, `.md` e `llms-full.txt`.
+
 **Para os próximos passos, lembrar:**
+- Passo 7 (Caddy): servir `.md` como `text/markdown; charset=utf-8`, `.txt` como `text/plain; charset=utf-8` e `feed.xml` como `application/atom+xml`. O `astro preview` serve `.md` com outro tipo; o teste aceita os dois por enquanto.
+- Shell desta máquina: `grep` é o `ugrep`; padrão que começa com `-` precisa de `--`. Não encadeie `pnpm build | grep`: se o grep falhar, o build morre no meio.
 - O esquema usa `astro/zod`. No passo 3 (servidor sem Astro), trocar por `zod` direto, a mesma v4, perguntando antes de instalar.
 - O `astro` vai para `devDependencies` só no passo 3.
 - O `whoami.links` do índice está vazio enquanto `src/lib/redes.ts` tiver `TODO`; o mesmo vale para `rel="me"` e o JSON-LD `Person` no passo 2.
@@ -82,7 +93,7 @@ Spec: `spdd/prompt/servidor-jardim.md` (REASONS Canvas). Um passo de Operations 
 
 ## Pendências (do Dan)
 
-- [ ] `src/lib/redes.ts`: links reais de LinkedIn, GitHub, Instagram e e-mail (hoje `TODO`). As páginas de contato, privacidade e acessibilidade dependem disso para o "Falar comigo".
+- [ ] `src/lib/redes.ts`: links reais de LinkedIn, GitHub, Instagram e e-mail (hoje `TODO`), e o `contatoSeguranca` do `security.txt`. As páginas de contato, privacidade e acessibilidade dependem disso para o "Falar comigo".
 - [ ] Bio real em `src/pages/pt/sobre.astro` e `src/pages/es/sobre-mi.astro` (TODO no arquivo).
 - [ ] Revisar os textos de privacidade e acessibilidade (`privacidade.*` e `acessibilidade.*` em `src/i18n/ui.ts`). São um rascunho, não um parecer jurídico.
 - [ ] Escolher a hospedagem e citar o provedor em "O servidor" (TODO em `src/views/Privacidade.astro`).

@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const paginas = ['/pt/', '/es/', '/pt/sobre/', '/es/textos/', '/pt/textos/raiz/agentes/', '/pt/textos/man-mcp/', '/es/charlas/', '/pt/contato/', '/pt/privacidade/', '/es/accesibilidad/', '/404.html'];
+const paginas = ['/pt/', '/es/', '/pt/sobre/', '/es/textos/', '/pt/textos/raiz/agentes/', '/pt/textos/man-mcp/', '/es/charlas/', '/pt/contato/', '/pt/privacidade/', '/es/accesibilidad/', '/pt/jardim/', '/es/jardin/', '/404.html'];
 
 for (const tema of ['dark', 'light'] as const) {
   for (const url of paginas) {

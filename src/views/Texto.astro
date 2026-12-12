@@ -12,6 +12,10 @@ import { pilares, useTraducoes } from '@/i18n/ui';
 import MetaNota from '@/components/jardim/MetaNota.astro';
 import CitadoPor from '@/components/jardim/CitadoPor.astro';
 import { alternativasDo, citadoPor, galhoDo, idiomaDo, slugDo, urlDo, vizinhosDo, type Texto } from '@/lib/textos';
+import JsonLd from '@/components/JsonLd.astro';
+import { indicePublico } from '@/lib/indice-publico';
+import { artigo } from '@/lib/jsonld';
+import { urlMd } from '@/lib/saidas';
 
 interface Props { texto: Texto }
 const { texto } = Astro.props;
@@ -26,6 +30,9 @@ const pasta = `${galho}/${texto.data.pilar}`;
 const slug = slugDo(texto);
 const { anterior, proximo } = await vizinhosDo(texto);
 const citacoes = await citadoPor(texto);
+const indice = await indicePublico(Astro.site!);
+// A nota como sai no índice público (a mesma das saídas .md, llms e feeds).
+const publica = indice.notas.find((n) => n.idioma === idioma && n.slug === slug);
 ---
 <Base
   idioma={idioma}
@@ -37,6 +44,8 @@ const citacoes = await citadoPor(texto);
   tipo="article"
   progresso
 >
+  {publica && <link slot="head" rel="alternate" type="text/markdown" href={urlMd(publica.url)} />}
+  {publica && <JsonLd slot="head" dados={artigo(publica, indice)} />}
   <ComSidebar titulo={t('texto.indice')} comando={`${t('texto.indiceCmd')} ${slug}.md`} como="article">
     <Fragment slot="sidebar">
       <Toc headings={headings} />
