@@ -1,9 +1,9 @@
 // TODO: preencher com os links reais.
 /**
  * Contato para quem encontrar uma falha de segurança (RFC 9116: mailto: ou https:).
- * Enquanto for TODO, o /.well-known/security.txt não é gerado.
+ * Se voltar a ser TODO, o /.well-known/security.txt deixa de ser gerado.
  */
-export const contatoSeguranca = 'mailto:TODO@daniloamaral.me';
+export const contatoSeguranca = 'mailto:jardim@daniloamaral.me';
 
 /** Link real (não TODO): só esses entram em rel="me", JSON-LD e no índice público. */
 export const ehReal = (href: string) => !href.includes('TODO');

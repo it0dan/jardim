@@ -19,7 +19,7 @@ Spec: `spdd/prompt/servidor-jardim.md` (REASONS Canvas). Um passo de Operations 
 |---|---|
 | 0 · Desenho (docs, ADRs, ameaças) | feito em 12/12/2026 |
 | 1 · Índice público | feito em 12/12/2026 |
-| 2 · Arquivos para agentes e descoberta | **feito em 12/12/2026**; texto do `man jardim` aguardando aprovação do Dan |
+| 2 · Arquivos para agentes e descoberta | feito em 12/12/2026; texto do `man jardim` aprovado pelo Dan |
 | 3 · API v1 | próximo (começa pelo `openapi/jardim.v1.yaml`, que o Dan revisa antes do código) |
 | 4, 5, 7, 8, 6, 9 | não começados |
 
@@ -43,7 +43,7 @@ Spec: `spdd/prompt/servidor-jardim.md` (REASONS Canvas). Um passo de Operations 
 
 **Feito no passo 2:**
 - Saídas a partir do índice (funções puras em `src/lib/saidas.ts`, endpoints finos): `/llms.txt` (bilíngue, llmstxt.org), `/pt|es/llms-full.txt`, `/pt|es/textos/<slug>.md` (com `<link rel="alternate" type="text/markdown">` na página), `/pt|es/feed.xml` (Atom, só resumo e links), `robots.txt` (ADR 0010).
-- `/.well-known/security.txt` (RFC 9116) **só é gerado quando `contatoSeguranca` (em `src/lib/redes.ts`) deixar de ser TODO**. Pendente do Dan.
+- `/.well-known/security.txt` (RFC 9116) com `Contact: mailto:jardim@daniloamaral.me` (definido pelo Dan em 12/12/2026, `contatoSeguranca` em `src/lib/redes.ts`). Se o contato voltar a ser TODO, o arquivo deixa de ser gerado.
 - JSON-LD `Person` (home e Sobre) e `Article` (notas) em `src/lib/jsonld.ts`, via slot `head` do `Base.astro`. `rel="me"` só em link real de rede (hoje nenhum).
 - Página `man jardim` (`/pt/jardim/`, `/es/jardin/`), rota `jardim`, no rodapé (`man jardim`) e na paleta (`man`, e no `help`). Rodapé também mostra "textos em CC BY 4.0".
 - Testes novos: `tests/saidas-unidade.spec.ts`, `tests/descoberta.spec.ts`; manual incluído no axe, no responsivo e no alvo de toque; vazamento exige que as saídas novas existam antes de varrer.
@@ -93,7 +93,7 @@ Spec: `spdd/prompt/servidor-jardim.md` (REASONS Canvas). Um passo de Operations 
 
 ## Pendências (do Dan)
 
-- [ ] `src/lib/redes.ts`: links reais de LinkedIn, GitHub, Instagram e e-mail (hoje `TODO`), e o `contatoSeguranca` do `security.txt`. As páginas de contato, privacidade e acessibilidade dependem disso para o "Falar comigo".
+- [ ] `src/lib/redes.ts`: links reais de LinkedIn, GitHub, Instagram e e-mail (hoje `TODO`). O contato de segurança já está definido. As páginas de contato, privacidade e acessibilidade dependem disso para o "Falar comigo".
 - [ ] Bio real em `src/pages/pt/sobre.astro` e `src/pages/es/sobre-mi.astro` (TODO no arquivo).
 - [ ] Revisar os textos de privacidade e acessibilidade (`privacidade.*` e `acessibilidade.*` em `src/i18n/ui.ts`). São um rascunho, não um parecer jurídico.
 - [ ] Escolher a hospedagem e citar o provedor em "O servidor" (TODO em `src/views/Privacidade.astro`).
