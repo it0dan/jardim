@@ -104,3 +104,18 @@ test('na home, o item do menu acende quando a seção dele está na tela', async
   await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
   await expect(menu.locator('[data-chave="contato"]')).toHaveAttribute('data-na-tela', '');
 });
+
+test('rodapé leva às políticas, e o seletor de idioma troca a página certa', async ({ page }) => {
+  await page.goto('/pt/');
+  const pt = page.getByRole('navigation', { name: 'Políticas do site' });
+  await expect(pt.getByRole('link')).toHaveText([/privacidade\.md/, /acessibilidade\.md/]);
+  await pt.getByRole('link', { name: /Privacidade/ }).click();
+  await expect(page).toHaveURL(/\/pt\/privacidade\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Privacidade');
+  await page.locator('a[hreflang^="es"]').first().click();
+  await expect(page).toHaveURL(/\/es\/privacidad\/$/);
+  const es = page.getByRole('navigation', { name: 'Políticas del sitio' });
+  await es.getByRole('link', { name: /Accesibilidad/ }).click();
+  await expect(page).toHaveURL(/\/es\/accesibilidad\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Accesibilidad');
+});

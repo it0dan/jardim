@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
  * Nada pode passar da largura da tela em celulares estreitos (ex.: Galaxy A24 ≈ 412px, A0x ≈ 360px).
  * Conteúdo cortado por overflow: clip também conta: por isso medimos cada elemento, não só a página.
  */
-const paginas = ['/pt/', '/es/', '/pt/sobre/', '/es/sobre-mi/', '/pt/textos/', '/es/textos/raiz/agentes/', '/pt/textos/man-mcp/', '/es/textos/toda-arquitectura-es-una-decision/', '/pt/palestras/', '/es/contacto/', '/404.html'];
+const paginas = ['/pt/', '/es/', '/pt/sobre/', '/es/sobre-mi/', '/pt/textos/', '/es/textos/raiz/agentes/', '/pt/textos/man-mcp/', '/es/textos/toda-arquitectura-es-una-decision/', '/pt/palestras/', '/es/contacto/', '/es/privacidad/', '/pt/acessibilidade/', '/404.html'];
 
 for (const largura of [360, 393, 412]) {
   test(`sem conteúdo fora da tela em ${largura}px`, async ({ page }, info) => {
