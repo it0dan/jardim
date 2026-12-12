@@ -2,8 +2,14 @@
 /** Links de contato (./linkedin, ./github…): usados na página de contato e na home. */
 import Icone from '@/components/icones/Icone.astro';
 import { redes } from '@/lib/redes';
+
+interface Props {
+  /** Na home, em tela larga, os quatro numa linha só. */
+  largo?: boolean;
+}
+const { largo = false } = Astro.props;
 ---
-<ul role="list" class="redes">
+<ul role="list" class:list={['redes', { 'redes--largo': largo }]}>
   {redes.map((r) => (
     <li>
       <a href={r.href} class="rede surge">
@@ -18,6 +24,7 @@ import { redes } from '@/lib/redes';
 <style>
   .redes { display: grid; gap: var(--espaco-xs); margin: 0; grid-template-columns: minmax(0, 1fr); }
   @container conteudo (width >= 36rem) { .redes { grid-template-columns: 1fr 1fr; } }
+  @container conteudo (width >= 64rem) { .redes--largo { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   .rede {
     display: flex; align-items: center; gap: var(--espaco-xs); min-block-size: 3.5rem; padding-inline: var(--espaco-s);
     border-radius: var(--radius-cartao); background: var(--surface); color: var(--ink); text-decoration: none;

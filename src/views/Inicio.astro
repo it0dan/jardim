@@ -9,16 +9,20 @@ import Galho from '@/components/icones/Galho.astro';
 import Broto from '@/components/icones/Broto.astro';
 import Icone from '@/components/icones/Icone.astro';
 import CabecaSecao from '@/components/CabecaSecao.astro';
+import LinhaPalestras from '@/components/LinhaPalestras.astro';
+import Redes from '@/components/Redes.astro';
 import { infoIdioma, type Idioma } from '@/i18n/config';
 import { alternativasDe, menu, rota, rotaTextos } from '@/i18n/rotas';
 import { galhos, nomesRotas, pilares, pilaresDo, useTraducoes } from '@/i18n/ui';
 import { regadosPorUltimo, textosEm } from '@/lib/textos';
+import { palestrasRecentes } from '@/lib/palestras';
 
 interface Props { idioma: Idioma }
 const { idioma } = Astro.props;
 const t = useTraducoes(idioma);
 const todos = await textosEm(idioma);
 const regados = await regadosPorUltimo(idioma, 3);
+const palestras = await palestrasRecentes(3);
 const compilado = new Date();
 // "Last login": dia e hora separados (no celular só a hora aparece). O script no fim troca pela hora de quem visita.
 const fmtLogin = (opcoes: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', { ...opcoes, timeZone: 'America/Sao_Paulo' }).format(compilado).replace(',', '');
@@ -62,8 +66,16 @@ const mapa = menu.map((chave) => ({
     </div>
   </section>
 
-  <section class="container--largo secao" aria-labelledby="galhos-titulo">
+  <section class="container--largo secao" data-secao="sobre" aria-labelledby="sobre-titulo">
     <Galho semente={11} />
+    <CabecaSecao id="sobre-titulo" comando="whoami">
+      {t('sobre.titulo')}
+      <BotaoLink slot="acao" href={rota('sobre', idioma)} variante="terminal">cat<span class="sr-only"> · {t('inicio.sobreMais')}</span></BotaoLink>
+    </CabecaSecao>
+    <p class="lead secao__lead">{t('sobre.lead')}</p>
+  </section>
+
+  <section class="container--largo secao" data-secao="textos" aria-labelledby="galhos-titulo">
     <CabecaSecao id="galhos-titulo" comando="tree -d -L 1 textos/">{t('inicio.galhos')}</CabecaSecao>
     <ul role="list" class="galhos">
       {galhos.map((g) => (
@@ -82,12 +94,29 @@ const mapa = menu.map((chave) => ({
     </ul>
   </section>
 
-  <section class="container--largo secao" aria-labelledby="recentes-titulo">
+  <section class="container--largo secao" data-secao="textos" aria-labelledby="recentes-titulo">
     <CabecaSecao id="recentes-titulo" comando="ls -lt textos/ | head -3">
       {t('inicio.recentes')}
       <BotaoLink slot="acao" href={rota('textos', idioma)} variante="terminal">ls<span class="sr-only"> · {t('inicio.todos')}</span></BotaoLink>
     </CabecaSecao>
     <ListaTextos idioma={idioma} textos={regados} />
+  </section>
+
+  <section class="container--largo secao" data-secao="palestras" aria-labelledby="palestras-titulo">
+    <CabecaSecao id="palestras-titulo" comando="git log --oneline -3">
+      {t('palestras.titulo')}
+      <BotaoLink slot="acao" href={rota('palestras', idioma)} variante="terminal">git log<span class="sr-only"> · {t('inicio.palestrasTodas')}</span></BotaoLink>
+    </CabecaSecao>
+    <LinhaPalestras idioma={idioma} palestras={palestras} nivel="h3" />
+  </section>
+
+  <section class="container--largo secao" data-secao="contato" aria-labelledby="contato-titulo">
+    <CabecaSecao id="contato-titulo" comando="ping dan">
+      {t('contato.titulo')}
+      <BotaoLink slot="acao" href={rota('contato', idioma)} variante="terminal">ping<span class="sr-only"> · {t('inicio.contatoMais')}</span></BotaoLink>
+    </CabecaSecao>
+    <p class="lead secao__lead">{t('contato.lead')}</p>
+    <Redes largo />
   </section>
 </Base>
 
@@ -134,6 +163,11 @@ const mapa = menu.map((chave) => ({
     .secao:last-child { padding-block-end: var(--espaco-2xl); }
   }
 
+
+  /* Seções na ordem do menu (sobre → textos → palestras → contato), com ritmo uniforme. */
+  .secao + .secao { margin-block-start: var(--espaco-xl); }
+  .secao:last-child { padding-block-end: var(--espaco-xl); }
+  .secao__lead { max-inline-size: var(--largura-texto); margin-block-end: var(--espaco-m); }
 
   .galhos { container: galhos / inline-size; display: grid; gap: var(--espaco-s); grid-template-columns: minmax(0, 1fr); margin: 0; }
   @container conteudo (width >= 48rem) { .galhos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

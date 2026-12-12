@@ -73,3 +73,20 @@ test('menu do topo mostra as pastas e diz para onde leva (pt e es)', async ({ pa
     }
   }
 });
+
+test('home desce na ordem do menu: sobre, textos, palestras, contato (pt e es)', async ({ page }) => {
+  const casos = [
+    { url: '/pt/', rotas: ['/pt/sobre/', '/pt/textos/', '/pt/palestras/', '/pt/contato/'] },
+    { url: '/es/', rotas: ['/es/sobre-mi/', '/es/textos/', '/es/charlas/', '/es/contacto/'] },
+  ];
+  for (const c of casos) {
+    await page.goto(c.url);
+    const secoes = await page.locator('main [data-secao]').evaluateAll((els) => els.map((e) => e.getAttribute('data-secao')));
+    expect([...new Set(secoes)]).toEqual(['sobre', 'textos', 'palestras', 'contato']);
+    // Cada seção leva à página completa (botão no cabeçalho da seção).
+    for (const [i, chave] of ['sobre', 'textos', 'palestras', 'contato'].entries()) {
+      const hrefs = await page.locator(`main [data-secao="${chave}"] .cabeca-secao a`).evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+      expect(hrefs, `seção ${chave} em ${c.url}`).toContain(c.rotas[i]);
+    }
+  }
+});
