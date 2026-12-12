@@ -176,8 +176,9 @@ O servidor de produção não guarda nenhum segredo para servir leitura. O únic
 
 ```
 src/                      site Astro (como hoje)
-├── lib/jardim/           regras do jardim; publico.ts projeta a Nota pública (passo 1)
-└── pages/jardim.v1.json.ts   gera o Índice público no build (passo 1)
+├── lib/jardim/           regras do jardim; esquema-indice.ts é o contrato do índice
+├── lib/indice-publico.ts monta o Índice público a partir de textosEm/citadoPor
+└── pages/jardim.v1.json.ts   gera o Índice público no build
 servidor/                 API + MCP em Hono (passos 3 e 4)
 cli/                      CLI arq, package.json próprio, sem dependências (passo 5)
 openapi/jardim.v1.yaml    contrato da API (passo 3)

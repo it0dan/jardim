@@ -5,7 +5,7 @@ Estado do projeto ao fim da sessão de 12/12/2026. Leia junto com `CLAUDE.md` e 
 ## Onde está
 
 - **Site** (`daniloamaral.me/`, branch `main`):
-  - Build e testes passam: `pnpm build && pnpm test`.
+  - Build e testes passam: `pnpm build && pnpm test` → 165 passed, 0 failed, 75 skipped (o normal: vários testes rodam só no projeto desktop).
   - Sem remote configurado, nada foi enviado. Para publicar: `git remote add origin <url> && git push -u origin main`.
 - **Marca** (`../arq/`, branch `main`): repositório git próprio, também sem remote. É a fonte dos tokens e dos logos; o site copia com `pnpm sync:marca`.
 
@@ -17,9 +17,10 @@ Spec: `spdd/prompt/servidor-jardim.md` (REASONS Canvas). Um passo de Operations 
 
 | Passo | Estado |
 |---|---|
-| 0 · Desenho (docs, ADRs, ameaças) | **feito em 12/12/2026**, aguardando revisão do Dan |
-| 1 · Índice público | próximo |
-| 2 a 9 | não começados |
+| 0 · Desenho (docs, ADRs, ameaças) | feito em 12/12/2026 |
+| 1 · Índice público | **feito em 12/12/2026** |
+| 2 · Arquivos para agentes e descoberta | próximo |
+| 3, 4, 5, 7, 8, 6, 9 | não começados |
 
 **Feito no passo 0** (sem código):
 - `docs/arquitetura.md`: contexto, contêineres, fluxo de leitura e de publicação, fronteiras de confiança (F1 a F7) e classificação dos dados, com diagramas em Mermaid.
@@ -32,10 +33,19 @@ Spec: `spdd/prompt/servidor-jardim.md` (REASONS Canvas). Um passo de Operations 
 - Licença: MIT no código, CC BY 4.0 no conteúdo, marca reservada (ADR 0011). `LICENSE` e `LICENSE-conteudo.md` no passo 9; a indicação no rodapé, no `llms.txt`, nos feeds e no JSON-LD entra no passo 2.
 - Regra nova no `AGENTS.md`: decisão que vale registro vira ADR em `docs/adr/`.
 
-**Para o passo 1, lembrar:**
-- Extrair `resolverConexoesMd` de `src/lib/jardim/conexoes.mjs` sem mudar o HTML atual (o teste de unidade de `[[slug]]` precisa continuar passando).
-- O `astro` vai para `devDependencies` só quando o servidor existir (passo 3), não antes.
-- Dependências novas entram no passo em que forem usadas, sempre perguntando antes (tabela no plano e na ADR 0008).
+**Feito no passo 1:**
+- `/jardim.v1.json`: endpoint `src/pages/jardim.v1.json.ts`, montagem em `src/lib/indice-publico.ts` (só `textosEm`/`citadoPor`), contrato zod estrito em `src/lib/jardim/esquema-indice.ts` (validado no build; campo fora do contrato derruba) e hash SHA-256 canônico do conteúdo público.
+- `conexoes.mjs`: regra única `destinoDaConexao` para HTML e Markdown; `resolverConexoesMd` para o Markdown público (ADR 0012).
+- **Vazamento corrigido:** comentários HTML (`<!-- -->`) de nota pública saíam no HTML do site. Nenhuma nota real tinha comentário. Agora o plugin os remove, e o teste de vazamento procura um comentário marcado (`pt/aberta.md`) em todas as saídas.
+- Testes novos: `tests/indice-esquema.spec.ts` (esquema e hash), `tests/indice-publico.spec.ts` (índice real contra o da paleta), unidade de `resolverConexoesMd` e do visitor de comentários, e um segundo teste em `tests/vazamento.spec.ts` que varre o índice gerado com as notas de teste.
+- Verificação do spec feita: nota temporária privada com título único não apareceu em `dist/` (texto, índice, Pagefind descomprimido); com o `visivel` quebrado e com a remoção de comentários quebrada, os testes de vazamento falharam; tudo restaurado e a nota apagada.
+
+**Para os próximos passos, lembrar:**
+- O esquema usa `astro/zod`. No passo 3 (servidor sem Astro), trocar por `zod` direto, a mesma v4, perguntando antes de instalar.
+- O `astro` vai para `devDependencies` só no passo 3.
+- O `whoami.links` do índice está vazio enquanto `src/lib/redes.ts` tiver `TODO`; o mesmo vale para `rel="me"` e o JSON-LD `Person` no passo 2.
+- No passo 2, `.md`, `llms-full.txt` e feeds devem partir do índice ou de `resolverConexoesMd`, nunca do corpo cru.
+- Dependências novas entram no passo em que forem usadas, sempre perguntando antes (tabela na ADR 0008).
 
 ## Sessão anterior (11/12/2026)
 

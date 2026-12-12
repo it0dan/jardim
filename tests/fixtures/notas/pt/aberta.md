@@ -11,3 +11,7 @@ etiquetas: [etiqueta-aberta]
 ---
 
 Cita [[secreta-zimbro]] e [[secreta-zimbro|apelido livre]].
+
+<!-- rascunho: lembrete-comentario-zimbro, não pode sair em nenhuma saída -->
+
+Depois do comentário, `[[codigo-literal]]` em código fica como está.

@@ -17,6 +17,7 @@ Formato: [MADR](https://adr.github.io/madr/) curto, em português.
 | [0009](0009-mcp-sem-autorizacao.md) | MCP público sem autorização; OAuth 2.1 só desenhado | aceita |
 | [0010](0010-robots-e-bots-de-ia.md) | Robots: busca e leitura a pedido liberadas, treino de IA recusado | aceita |
 | [0011](0011-licenca.md) | Licença: MIT no código, CC BY 4.0 no conteúdo, marca reservada | aceita |
+| [0012](0012-markdown-publico-conservador.md) | Markdown público tratado de forma conservadora, sem parser | aceita |
 
 ## Modelo
 

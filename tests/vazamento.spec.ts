@@ -4,6 +4,7 @@ import { readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { lerNota, publicada } from '../src/lib/jardim/notas.mjs';
+import { hashDoIndice, IndicePublico } from '../src/lib/jardim/esquema-indice';
 
 /**
  * Nota com `publicar: false` não pode vazar em nenhuma saída do build.
@@ -15,6 +16,11 @@ import { lerNota, publicada } from '../src/lib/jardim/notas.mjs';
  */
 const NOTAS = 'tests/fixtures/notas';
 const SAIDA = 'dist-vazamento';
+/** Texto de um comentário HTML numa nota pública de teste (pt/aberta.md): rascunho nunca sai. */
+const COMENTARIO = 'lembrete-comentario-zimbro';
+
+// O segundo teste lê o que o primeiro gerou.
+test.describe.configure({ mode: 'serial' });
 
 type Nota = { idioma: string; slug: string; titulo: string; descricao: string; etiquetas: string[]; corpo: string; publicar: boolean };
 
@@ -74,7 +80,48 @@ test('nenhuma nota com publicar: false vaza na saída do build (notas de teste, 
     }
   }
 
+  // Comentário HTML de nota pública (rascunho) não sai em nenhum arquivo.
+  expect.soft(tudo(COMENTARIO), 'comentário HTML da nota pública').toEqual([]);
+
   // [[slug]] para nota privada vira o aviso, nunca o título ou o slug.
   expect.soft(tudo('nota ainda não publicada'), '[[slug]] privado em pt').not.toEqual([]);
   expect.soft(tudo('nota todavía no publicada'), '[[slug]] privado em es').not.toEqual([]);
+});
+
+test('índice público (jardim.v1.json) das notas de teste: só notas públicas, conexões públicas e contagens do público', async ({}, info) => {
+  test.skip(info.project.name !== 'desktop', 'lê a saída do teste anterior');
+
+  const notas = notasDeTeste();
+  const publicas = notas.filter((n) => n.publicar);
+  const privadas = notas.filter((n) => !n.publicar);
+  const indice = IndicePublico.parse(JSON.parse(readFileSync(join(SAIDA, 'jardim.v1.json'), 'utf8')));
+
+  // Exatamente as públicas, nos dois idiomas.
+  const chave = (n: { idioma: string; slug: string }) => `${n.idioma}/${n.slug}`;
+  expect(indice.notas.map(chave).sort()).toEqual(publicas.map(chave).sort());
+
+  const segredos = privadas.flatMap((n) => [n.slug, n.titulo, n.descricao, n.corpo, ...n.etiquetas]);
+  const slugsPrivados = new Set(privadas.map((n) => n.slug));
+  for (const n of indice.notas) {
+    for (const s of [...n.conexoes, ...n.citadoPor]) expect(slugsPrivados.has(s), `${chave(n)} liga em ${s}`).toBe(false);
+    for (const segredo of segredos) expect.soft(JSON.stringify(n), `${chave(n)} contém "${segredo}"`).not.toContain(segredo);
+    expect.soft(n.conteudo, `${chave(n)}: comentário HTML`).not.toContain(COMENTARIO);
+    expect.soft(n.conteudo, `${chave(n)}: [[…]] cru`).not.toMatch(/\[\[(secreta-zimbro|oculta-enebro)/);
+  }
+
+  // [[slug]] privado vira o aviso no Markdown; [[slug]] público vira link absoluto; código com slug inexistente fica.
+  const aberta = indice.notas.find((n) => chave(n) === 'pt/aberta')!;
+  expect(aberta.conteudo).toContain('Cita nota ainda não publicada e apelido livre.');
+  expect(aberta.conteudo).toContain('`[[codigo-literal]]`');
+  expect(indice.notas.find((n) => chave(n) === 'pt/citante')!.conteudo).toBe('Cita [Título da Aberta: com dois-pontos](https://daniloamaral.me/pt/textos/aberta/).');
+  expect(indice.notas.find((n) => chave(n) === 'es/abierta')!.conteudo).toBe('Cita nota todavía no publicada y alias propio.');
+  // Backlink público aparece; o da nota privada que também cita, não.
+  expect(aberta.citadoPor).toEqual(['citante']);
+
+  // Contagens e hash só do público (ALL-I3): nada permite inferir quantas privadas existem.
+  for (const idioma of ['pt', 'es'] as const) {
+    const total = indice.pilares.reduce((soma, p) => soma + p.notas[idioma], 0);
+    expect(total, `contagem dos pilares em ${idioma}`).toBe(publicas.filter((n) => n.idioma === idioma).length);
+  }
+  expect(hashDoIndice(indice)).toBe(indice.hash);
 });

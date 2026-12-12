@@ -92,7 +92,8 @@ Proposta inicial (ajuste se houver caminho mais simples):
 ```
 .
 ├── src/                    # site Astro (como hoje)
-│   ├── lib/jardim/         # núcleo de domínio; publico.ts projeta a Nota pública
+│   ├── lib/jardim/         # núcleo de domínio; esquema-indice.ts = contrato do índice
+│   ├── lib/indice-publico.ts  # monta o Índice público (textosEm/citadoPor)
 │   └── pages/jardim.v1.json.ts  # gera o Índice público no build (endpoint estático)
 ├── servidor/               # API + MCP (Node, framework HTTP leve; Hono é candidato)
 ├── cli/                    # CLI `arq`

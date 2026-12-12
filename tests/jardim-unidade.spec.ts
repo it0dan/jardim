@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ordemDoJardim, porPlantado } from '../src/lib/jardim/notas.mjs';
-import { conexoes } from '../src/lib/jardim/conexoes.mjs';
+import { conexoes, resolverConexoesMd } from '../src/lib/jardim/conexoes.mjs';
 import { useTraducoes } from '../src/i18n/ui';
 
 /**
@@ -69,4 +69,68 @@ test('[[slug]] inexistente derruba o build com mensagem clara', () => {
 
 test('[[slug]] lê o frontmatter como YAML: comentário no publicar e # no título', () => {
   expect(resolve_('[[comentada]]')).toEqual([{ link: '/pt/textos/comentada/', texto: 'Comentada: com # no título' }]);
+});
+
+/** Roda o visitor de HTML do plugin sobre um nó, como se estivesse em tests/fixtures/notas/pt/citante.md. */
+function html_(valor: string) {
+  const plugin = conexoes({
+    urlDaNota: (idioma, slug) => `/${idioma}/textos/${slug}/`,
+    textoNaoPublicada: (idioma) => useTraducoes(idioma as 'pt' | 'es')('conexao.naoPublicada'),
+    pasta: 'tests/fixtures/notas',
+  })({ fileURL: pathToFileURL(resolve('tests/fixtures/notas/pt/citante.md')) });
+  let resultado: string | null | undefined;
+  plugin.html({ type: 'html', value: valor }, {
+    replaceNode: (_: unknown, novos: any[]) => (resultado = novos.map((n) => n.value).join('')),
+    removeNode: () => (resultado = null),
+  });
+  return resultado;
+}
+
+test('comentário HTML some do HTML da nota; o resto do HTML fica', () => {
+  expect(html_('<!-- rascunho zimbro -->')).toBeNull();
+  expect(html_('<!-- várias\nlinhas -->\n')).toBeNull();
+  expect(html_('<details><!-- zimbro --><summary>Ver</summary></details>')).toBe('<details><summary>Ver</summary></details>');
+  expect(html_('<!-- aberto sem fim zimbro')).toBeNull();
+  expect(html_('<br>')).toBeUndefined(); // sem comentário: não mexe
+});
+
+/** resolverConexoesMd sobre as notas de teste, com URLs absolutas como no índice. */
+const md_ = (corpo: string, idioma = 'pt', dev = false) => resolverConexoesMd(corpo, {
+  idioma, dev, pasta: 'tests/fixtures/notas',
+  urlDaNota: (i: string, slug: string) => `https://daniloamaral.me/${i}/textos/${slug}/`,
+  textoNaoPublicada: (i: string) => useTraducoes(i as 'pt' | 'es')('conexao.naoPublicada'),
+});
+
+test('Markdown público: [[slug]] de nota pública vira link absoluto com o título ou o texto próprio', () => {
+  expect(md_('Veja [[aberta]] e [[aberta|isto aqui]].')).toBe(
+    'Veja [Título da Aberta: com dois-pontos](https://daniloamaral.me/pt/textos/aberta/) e [isto aqui](https://daniloamaral.me/pt/textos/aberta/).',
+  );
+});
+
+test('Markdown público: [[slug]] de nota não publicada vira o aviso ou o texto próprio, sem slug nem título', () => {
+  const pt = md_('Veja [[secreta-zimbro]] e [[secreta-zimbro|apelido]].');
+  expect(pt).toBe('Veja nota ainda não publicada e apelido.');
+  const es = md_('Mira [[oculta-enebro]].', 'es');
+  expect(es).toBe('Mira nota todavía no publicada.');
+  // Slug privado de outro idioma (só possível dentro de código) também vira aviso.
+  expect(md_('`[[oculta-enebro]]`')).toBe('`nota ainda não publicada`');
+  expect(pt + es).not.toMatch(/Secreto|Oculto|zimbro|enebro/);
+});
+
+test('Markdown público: comentários HTML somem, inclusive abertos e dentro de código', () => {
+  expect(md_('antes <!-- rascunho zimbro --> depois')).toBe('antes  depois');
+  expect(md_('a\n<!--\nvárias linhas zimbro\n-->\nb')).toBe('a\n\nb');
+  expect(md_('```html\n<!-- zimbro -->\n```')).toBe('```html\n\n```');
+  expect(md_('fim <!-- aberto zimbro')).toBe('fim ');
+  // [[slug]] dentro de comentário some junto (não vira aviso nem link).
+  expect(md_('<!-- [[secreta-zimbro]] -->x')).toBe('x');
+});
+
+test('Markdown público: [[slug]] inexistente fica como está; colchetes do texto são escapados', () => {
+  expect(md_('Sintaxe: `[[slug]]`.')).toBe('Sintaxe: `[[slug]]`.');
+  expect(md_('[[aberta|com [colchete]]')).toBe('[com \\[colchete](https://daniloamaral.me/pt/textos/aberta/)');
+});
+
+test('Markdown público no pnpm dev: nota não publicada vira link, como no site', () => {
+  expect(md_('[[secreta-zimbro]]', 'pt', true)).toBe('[Título Secreto da Fixture](https://daniloamaral.me/pt/textos/secreta-zimbro/)');
 });

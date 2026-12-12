@@ -1,6 +1,6 @@
 # Modelo de ameaças
 
-> Estado: **desenho** (passo 0). A coluna "Teste" diz se a prova já existe ou em que passo ela nasce. Este documento é atualizado a cada passo; o mapa completo controle → ameaça → teste fica em `controles.md` (passo 9).
+> Estado: **desenho** (passo 0). A coluna "Teste" diz se a prova já existe ou em que passo ela nasce. Atualizado no passo 1. Este documento é atualizado a cada passo; o mapa completo controle → ameaça → teste fica em `controles.md` (passo 9).
 
 ## Como ler
 
@@ -46,9 +46,10 @@
 
 | ID | STRIDE | Ameaça | Controle | Referência | Teste |
 |---|---|---|---|---|---|
-| ALL-I1 | I | Nota `publicar: false` aparece em alguma saída (HTML, Pagefind, índice, API, MCP, CLI, `.md`, `llms-full.txt`, feeds, áudio, logs) | O filtro `visivel` roda só no build; tudo parte de `textosEm`/`citadoPor` ([0005](../adr/0005-indice-publico-como-unica-fonte.md)); o servidor só recebe o `dist/` | T10:A01, API03 | **existe:** `tests/vazamento.spec.ts` (HTML + Pagefind). Estendido no passo 1 (índice), no 2 (`.md`, feeds, `llms`), no 3 (API), no 4 (MCP), no 5 (CLI) e no 6 (áudio) |
-| ALL-I2 | I | `[[slug]]` de nota privada no Markdown público entrega o slug ou o título | `resolverConexoesMd` aplica a regra do plugin a toda saída em Markdown; comentários HTML removidos | T10:A01 | **existe** para o HTML: `tests/jardim-unidade.spec.ts`. Passo 1: unidade da função + varredura do índice |
-| ALL-I3 | I | Existência de nota privada inferida por contagem, tamanho de lista, hash ou buraco na paginação | Contagens, cursores e o hash do índice são calculados só sobre o público | T10:A01 | passo 1 (hash e contagens do índice comparados com e sem notas privadas nas fixtures) |
+| ALL-I1 | I | Nota `publicar: false` aparece em alguma saída (HTML, Pagefind, índice, API, MCP, CLI, `.md`, `llms-full.txt`, feeds, áudio, logs) | O filtro `visivel` roda só no build; tudo parte de `textosEm`/`citadoPor` ([0005](../adr/0005-indice-publico-como-unica-fonte.md)); o servidor só recebe o `dist/` | T10:A01, API03 | **existe:** `tests/vazamento.spec.ts` (HTML, Pagefind e, desde o passo 1, `jardim.v1.json`). Estendido no passo 2 (`.md`, feeds, `llms`), no 3 (API), no 4 (MCP), no 5 (CLI) e no 6 (áudio) |
+| ALL-I2 | I | `[[slug]]` de nota privada no Markdown público entrega o slug ou o título | Regra única `destinoDaConexao`, usada pelo plugin (HTML) e por `resolverConexoesMd` (Markdown público), de forma conservadora ([0012](../adr/0012-markdown-publico-conservador.md)) | T10:A01 | **existe:** `tests/jardim-unidade.spec.ts` (HTML e Markdown) + `tests/vazamento.spec.ts` (conteúdo do índice) |
+| ALL-I3 | I | Existência de nota privada inferida por contagem, tamanho de lista, hash ou buraco na paginação | Contagens, cursores e o hash do índice são calculados só sobre o público. Resíduo aceito: o aviso "nota ainda não publicada" revela que *alguma* nota não publicada é citada, nunca qual | T10:A01 | **existe:** `tests/vazamento.spec.ts` (contagens dos pilares = notas públicas; hash recalculado só com o público). Cursores no passo 3 |
+| ALL-I4 | I | Comentário HTML (rascunho) numa nota pública sai no HTML ou no Markdown. **Saía no HTML até o passo 1**; nenhuma nota real tinha comentário | Plugin remove nós de comentário; `resolverConexoesMd` remove todos ([0012](../adr/0012-markdown-publico-conservador.md)) | T10:A01 | **existe:** `tests/vazamento.spec.ts` (comentário marcado em `pt/aberta.md`, procurado em todas as saídas) + unidade |
 | BUILD-I1 | I | Dado privado chega à imagem de produção | O `Containerfile` copia só `dist/` e `servidor/`; `.dockerignore` exclui `src/content/` | T10:A02 | passo 7 (teste que lista os arquivos da imagem e procura as notas de teste) |
 
 ## Site (estático, Caddy)
