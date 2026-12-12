@@ -10,7 +10,8 @@ const { comando, id, caminho = '~' } = Astro.props;
 </header>
 
 <style>
-  .cabeca-secao { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0 var(--espaco-xs); margin-block-end: var(--espaco-m); }
-  .cabeca-secao__cmd { grid-column: 1 / -1; font-size: var(--passo--1); margin-block-end: var(--espaco-3xs); overflow-wrap: anywhere; }
-  h2 { margin: 0; }
+  /* flex-wrap: título e botão lado a lado quando cabem; senão o botão desce, em vez de espremer o título. */
+  .cabeca-secao { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--espaco-xs); margin-block-end: var(--espaco-m); }
+  .cabeca-secao__cmd { flex-basis: 100%; font-size: var(--passo--1); margin-block-end: calc(var(--espaco-3xs) - var(--espaco-xs)); overflow-wrap: anywhere; }
+  h2 { margin: 0; flex: 0 1 auto; }
 </style>

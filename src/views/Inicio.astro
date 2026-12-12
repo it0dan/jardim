@@ -28,6 +28,8 @@ const compilado = new Date();
 const fmtLogin = (opcoes: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', { ...opcoes, timeZone: 'America/Sao_Paulo' }).format(compilado).replace(',', '');
 const loginDia = fmtLogin({ weekday: 'short', month: 'short', day: '2-digit' });
 const loginHora = fmtLogin({ hour: '2-digit', minute: '2-digit', hour12: false });
+/** Rótulo do jardim de uma rota ("whoami --jardineiro"), o mesmo do menu. */
+const rotulo = (chave: 'sobre' | 'textos' | 'palestras' | 'contato') => `${nomesRotas[chave][idioma].cmd} ${nomesRotas[chave][idioma].arg}`;
 const mapa = menu.map((chave) => ({
   nome: nomesRotas[chave][idioma].jardim,
   nota: nomesRotas[chave][idioma].cmd,
@@ -53,7 +55,7 @@ const mapa = menu.map((chave) => ({
         <p class="lead">{t('inicio.lead')}</p>
         <div class="heroi__acoes">
           <BotaoLink href={rota('textos', idioma)} folha>{t('inicio.cta')}</BotaoLink>
-          <BotaoLink href={rota('sobre', idioma)} variante="terminal">whoami<span class="sr-only"> · {t('inicio.cta2')}</span></BotaoLink>
+          <BotaoLink href={rota('sobre', idioma)} variante="terminal">{rotulo('sobre')}<span class="sr-only"> · {t('inicio.cta2')}</span></BotaoLink>
         </div>
       </div>
       <div class="heroi__mapa">
@@ -70,7 +72,7 @@ const mapa = menu.map((chave) => ({
     <Galho semente={11} />
     <CabecaSecao id="sobre-titulo" comando="whoami">
       {t('sobre.titulo')}
-      <BotaoLink slot="acao" href={rota('sobre', idioma)} variante="terminal">cat<span class="sr-only"> · {t('inicio.sobreMais')}</span></BotaoLink>
+      <BotaoLink slot="acao" href={rota('sobre', idioma)} variante="terminal">{rotulo('sobre')}<span class="sr-only"> · {t('inicio.sobreMais')}</span></BotaoLink>
     </CabecaSecao>
     <p class="lead secao__lead">{t('sobre.lead')}</p>
   </section>
@@ -97,7 +99,7 @@ const mapa = menu.map((chave) => ({
   <section class="container--largo secao" data-secao="textos" aria-labelledby="recentes-titulo">
     <CabecaSecao id="recentes-titulo" comando="ls -lt textos/ | head -3">
       {t('inicio.recentes')}
-      <BotaoLink slot="acao" href={rota('textos', idioma)} variante="terminal">ls<span class="sr-only"> · {t('inicio.todos')}</span></BotaoLink>
+      <BotaoLink slot="acao" href={rota('textos', idioma)} variante="terminal">{rotulo('textos')}<span class="sr-only"> · {t('inicio.todos')}</span></BotaoLink>
     </CabecaSecao>
     <ListaTextos idioma={idioma} textos={regados} />
   </section>
@@ -105,7 +107,7 @@ const mapa = menu.map((chave) => ({
   <section class="container--largo secao" data-secao="palestras" aria-labelledby="palestras-titulo">
     <CabecaSecao id="palestras-titulo" comando="git log --oneline -3">
       {t('palestras.titulo')}
-      <BotaoLink slot="acao" href={rota('palestras', idioma)} variante="terminal">git log<span class="sr-only"> · {t('inicio.palestrasTodas')}</span></BotaoLink>
+      <BotaoLink slot="acao" href={rota('palestras', idioma)} variante="terminal">{rotulo('palestras')}<span class="sr-only"> · {t('inicio.palestrasTodas')}</span></BotaoLink>
     </CabecaSecao>
     <LinhaPalestras idioma={idioma} palestras={palestras} nivel="h3" />
   </section>
@@ -113,7 +115,7 @@ const mapa = menu.map((chave) => ({
   <section class="container--largo secao" data-secao="contato" aria-labelledby="contato-titulo">
     <CabecaSecao id="contato-titulo" comando="ping dan">
       {t('contato.titulo')}
-      <BotaoLink slot="acao" href={rota('contato', idioma)} variante="terminal">ping<span class="sr-only"> · {t('inicio.contatoMais')}</span></BotaoLink>
+      <BotaoLink slot="acao" href={rota('contato', idioma)} variante="terminal">{rotulo('contato')}<span class="sr-only"> · {t('inicio.contatoMais')}</span></BotaoLink>
     </CabecaSecao>
     <p class="lead secao__lead">{t('contato.lead')}</p>
     <Redes largo />
