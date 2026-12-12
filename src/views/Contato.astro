@@ -1,7 +1,7 @@
 ---
 import Base from '@/layouts/Base.astro';
 import Prompt from '@/components/Prompt.astro';
-import Icone from '@/components/icones/Icone.astro';
+import Redes from '@/components/Redes.astro';
 import type { Idioma } from '@/i18n/config';
 import { alternativasDe } from '@/i18n/rotas';
 import { nomesRotas, useTraducoes } from '@/i18n/ui';
@@ -10,44 +10,16 @@ interface Props { idioma: Idioma }
 const { idioma } = Astro.props;
 const t = useTraducoes(idioma);
 const pasta = nomesRotas.contato[idioma].pasta;
-
-// TODO: preencher com os links reais.
-const redes = [
-  { nome: 'linkedin', rotulo: 'LinkedIn', href: 'https://www.linkedin.com/in/TODO' },
-  { nome: 'github', rotulo: 'GitHub', href: 'https://github.com/TODO' },
-  { nome: 'instagram', rotulo: 'Instagram', href: 'https://instagram.com/TODO' },
-  { nome: 'email', rotulo: 'E-mail', href: 'mailto:TODO@daniloamaral.me' },
-];
 ---
 <Base idioma={idioma} titulo={t('contato.titulo')} descricao={t('contato.lead')} alternativas={alternativasDe('contato')} atual="contato" caminho={`~/arq/${pasta}`}>
   <section class="container pagina">
     <Prompt comando="ping dan" caminho={`~/${pasta}`} />
     <h1>{t('contato.titulo')}</h1>
     <p class="lead">{t('contato.lead')}</p>
-    <ul role="list" class="redes">
-      {redes.map((r) => (
-        <li>
-          <a href={r.href} class="rede surge">
-            <span class="mono acento">./{r.nome}</span>
-            <span class="rede__rotulo">{r.rotulo}</span>
-            <Icone nome={r.nome === 'email' ? 'contato' : 'externo'} tamanho={20} />
-          </a>
-        </li>
-      ))}
-    </ul>
+    <Redes />
   </section>
 </Base>
 
 <style>
   .lead { margin-block: var(--espaco-xs) var(--espaco-l); }
-  .redes { display: grid; gap: var(--espaco-xs); margin: 0; grid-template-columns: minmax(0, 1fr); }
-  @container conteudo (width >= 36rem) { .redes { grid-template-columns: 1fr 1fr; } }
-  .rede {
-    display: flex; align-items: center; gap: var(--espaco-xs); min-block-size: 3.5rem; padding-inline: var(--espaco-s);
-    border-radius: var(--radius-cartao); background: var(--surface); color: var(--ink); text-decoration: none;
-    border: 1px solid transparent; transition: border-color var(--duracao), translate var(--duracao) var(--ease-saida);
-  }
-  .rede__rotulo { margin-inline-end: auto; font-weight: 600; }
-  .rede :global(.icone) { color: var(--ink-muted); }
-  @media (hover: hover) { .rede:hover { border-color: var(--line); translate: 0 -2px; } }
 </style>

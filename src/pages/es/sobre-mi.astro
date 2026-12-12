@@ -1,9 +1,12 @@
 ---
 import Sobre from '@/views/Sobre.astro';
+import { useTraducoes } from '@/i18n/ui';
+
+const t = useTraducoes('es');
 ---
 <Sobre idioma="es">
   <!-- TODO: bio real. Español neutro latinoamericano (ustedes, sin vosotros). -->
-  <p class="lead">Soy Danilo, Dan. Trabajo con arquitectura de software e integraciones, y cada vez más cerca de los agentes de IA.</p>
+  <p class="lead">{t('sobre.lead')}</p>
   <p>Este sitio es mi árbol: en la <strong>raíz</strong>, los fundamentos (arquitectura, agentes, ingeniería, filosofía). En el <strong>tronco</strong>, la práctica (carrera, liderazgo, tendencias). En el <strong>brote</strong>, la vida (lectura, finanzas, música, poesía).</p>
   <p>También es un jardín digital. Las notas no quedan terminadas: se plantan, se riegan y cambian con el tiempo. La etapa de cada una (semilla, plántula o perenne) indica cuánto confiar en ella.</p>
 </Sobre>

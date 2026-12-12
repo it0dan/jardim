@@ -1,0 +1,29 @@
+---
+/** Links de contato (./linkedin, ./github…): usados na página de contato e na home. */
+import Icone from '@/components/icones/Icone.astro';
+import { redes } from '@/lib/redes';
+---
+<ul role="list" class="redes">
+  {redes.map((r) => (
+    <li>
+      <a href={r.href} class="rede surge">
+        <span class="mono acento">./{r.nome}</span>
+        <span class="rede__rotulo">{r.rotulo}</span>
+        <Icone nome={r.nome === 'email' ? 'contato' : 'externo'} tamanho={20} />
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .redes { display: grid; gap: var(--espaco-xs); margin: 0; grid-template-columns: minmax(0, 1fr); }
+  @container conteudo (width >= 36rem) { .redes { grid-template-columns: 1fr 1fr; } }
+  .rede {
+    display: flex; align-items: center; gap: var(--espaco-xs); min-block-size: 3.5rem; padding-inline: var(--espaco-s);
+    border-radius: var(--radius-cartao); background: var(--surface); color: var(--ink); text-decoration: none;
+    border: 1px solid transparent; transition: border-color var(--duracao), translate var(--duracao) var(--ease-saida);
+  }
+  .rede__rotulo { margin-inline-end: auto; font-weight: 600; }
+  .rede :global(.icone) { color: var(--ink-muted); }
+  @media (hover: hover) { .rede:hover { border-color: var(--line); translate: 0 -2px; } }
+</style>

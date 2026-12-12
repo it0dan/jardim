@@ -1,72 +1,27 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '@/layouts/Base.astro';
 import Prompt from '@/components/Prompt.astro';
-import Broto from '@/components/icones/Broto.astro';
-import Icone from '@/components/icones/Icone.astro';
+import LinhaPalestras from '@/components/LinhaPalestras.astro';
 import type { Idioma } from '@/i18n/config';
 import { alternativasDe } from '@/i18n/rotas';
-import { formatarData, nomesRotas, useTraducoes } from '@/i18n/ui';
+import { nomesRotas, useTraducoes } from '@/i18n/ui';
+import { palestrasRecentes } from '@/lib/palestras';
 
 interface Props { idioma: Idioma }
 const { idioma } = Astro.props;
 const t = useTraducoes(idioma);
 const pasta = nomesRotas.palestras[idioma].pasta;
-const palestras = (await getCollection('palestras')).sort((a, b) => b.data.data.valueOf() - a.data.data.valueOf());
+const palestras = await palestrasRecentes();
 ---
 <Base idioma={idioma} titulo={t('palestras.titulo')} descricao={t('palestras.lead')} alternativas={alternativasDe('palestras')} atual="palestras" caminho={`~/arq/${pasta}`}>
   <section class="container pagina">
     <Prompt comando="git log --oneline" caminho={`~/${pasta}`} />
     <h1>{t('palestras.titulo')}</h1>
     <p class="lead">{t('palestras.lead')}</p>
-    {palestras.length === 0
-      ? <div class="vazio"><Broto /><p class="mono mudo">{t('textos.vazio')}</p></div>
-      : (
-        <ol role="list" class="linha">
-          {palestras.map((p) => (
-            <li class="evento">
-              <span class="evento__no" aria-hidden="true"></span>
-              <p class="mono mudo evento__data">
-                <time datetime={p.data.data.toISOString()}>{formatarData(p.data.data, idioma, true)}</time> · {p.data.local} · {p.data.idioma}
-              </p>
-              <h2 class="evento__titulo">{p.data.titulo}</h2>
-              <p>{p.data.evento}</p>
-              {(p.data.slides || p.data.video) && (
-                <p class="evento__links mono">
-                  {p.data.slides && <a href={p.data.slides}>slides<Icone nome="externo" tamanho={14} /></a>}
-                  {p.data.video && <a href={p.data.video}>video<Icone nome="externo" tamanho={14} /></a>}
-                </p>
-              )}
-            </li>
-          ))}
-        </ol>
-      )}
+    <LinhaPalestras idioma={idioma} palestras={palestras} />
   </section>
 </Base>
 
 <style>
   .lead { margin-block: var(--espaco-xs) var(--espaco-l); }
-  /* Linha do tempo: o galho cresce com o scroll e cada folha brota quando o evento aparece */
-  .linha { position: relative; margin: 0; padding-inline-start: var(--espaco-l); }
-  .linha::before {
-    content: ''; position: absolute; inset-block: 0.5rem 0; inset-inline-start: 6px; inline-size: var(--stroke-galho);
-    background: var(--branch); border-radius: var(--radius-pilula); transform-origin: top;
-  }
-  .evento { position: relative; padding-block-end: var(--espaco-l); }
-  .evento__no {
-    position: absolute; inset-inline-start: calc(-1 * var(--espaco-l) - 1px); inset-block-start: 0.35rem;
-    inline-size: 16px; block-size: 16px; background: var(--leaf); border-radius: 0 100% 0 100%;
-  }
-  .evento__data { font-size: var(--passo--2); }
-  .evento__titulo { font-size: var(--passo-2); margin-block: var(--espaco-3xs); }
-  .evento__links { display: flex; gap: var(--espaco-s); font-size: var(--passo--1); margin-block-start: var(--espaco-2xs); }
-  .evento__links a { display: inline-flex; align-items: center; gap: 4px; min-block-size: var(--alvo); }
-  .vazio { display: grid; justify-items: start; gap: var(--espaco-xs); }
-  @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      .linha::before { animation: cresce-linha linear both; animation-timeline: view(); animation-range: entry 0% exit 30%; }
-      .evento__no { animation: brota linear both; animation-timeline: view(); animation-range: entry 30% entry 90%; transform-origin: 0 100%; }
-    }
-  }
-  @keyframes cresce-linha { from { scale: 1 0; } to { scale: 1 1; } }
 </style>
