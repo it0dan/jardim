@@ -56,17 +56,19 @@ test('tema escolhido persiste entre páginas', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-tema', 'raiz-claro');
 });
 
-test('menu do topo mostra as pastas e diz para onde leva (pt e es)', async ({ page }, info) => {
+test('menu do topo: comando + jardim no desktop, só o argumento no tablet (pt e es)', async ({ page }, info) => {
   test.skip(info.project.name === 'celular', 'menu do topo é do tablet em diante');
+  const completo = info.project.name === 'desktop'; // 1440px >= 75rem
   const casos = [
-    { url: '/pt/', rotulo: 'Navegação principal', pastas: ['sobre/', 'textos/', 'palestras/', 'contato/'], textos: '/pt/textos/' },
-    { url: '/es/', rotulo: 'Navegación principal', pastas: ['sobre-mi/', 'textos/', 'charlas/', 'contacto/'], textos: '/es/textos/' },
+    { url: '/pt/', rotulo: 'Navegação principal', cmd: ['whoami', 'ls', 'git log', 'ping'], arg: ['--jardineiro', 'canteiro/', '--colheita', 'polen'], textos: '/pt/textos/' },
+    { url: '/es/', rotulo: 'Navegación principal', cmd: ['whoami', 'ls', 'git log', 'ping'], arg: ['--jardinero', 'cantero/', '--cosecha', 'polen'], textos: '/es/textos/' },
   ];
   for (const c of casos) {
     await page.goto(c.url);
     const topo = page.locator('.navbar').getByRole('navigation', { name: c.rotulo });
-    await expect(topo.locator('li')).toHaveText(c.pastas.map((p) => new RegExp(`^${p}`)));
-    await expect(topo.getByRole('link', { name: /^textos\// })).toHaveAttribute('href', c.textos);
+    const visivel = await topo.locator('a > .mono').evaluateAll((els) => els.map((e) => (e as HTMLElement).innerText.trim()));
+    expect(visivel).toEqual(c.arg.map((a, i) => (completo ? `${c.cmd[i]} ${a}` : a)));
+    await expect(topo.getByRole('link', { name: new RegExp(c.arg[1]) })).toHaveAttribute('href', c.textos);
     // Uma linha só: nenhum rótulo quebra.
     for (const link of await topo.getByRole('link').all()) {
       expect((await link.boundingBox())!.height).toBeLessThanOrEqual(48);
