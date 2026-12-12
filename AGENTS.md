@@ -22,6 +22,10 @@ A fonte da marca é `../arq/00-marca`: `pnpm sync:marca` copia de lá os tokens 
 - Texto novo de interface existe em PT-BR e ES.
 - Voz direta e informal, sem emoji.
 
+## Decisões (ADR)
+
+Sempre que tomar uma decisão que valha registro, escreva uma ADR em `docs/adr/` (formato MADR curto, modelo e índice em `docs/adr/README.md`). Vale registro a decisão de arquitetura, segurança, dependência, licença, política pública ou outra difícil de reverter. Uma decisão por ADR. Ao mudar de ideia, não apague: escreva uma ADR nova e marque a antiga como "substituída por NNNN". Atualize o índice no mesmo commit.
+
 ## Limites
 
 - Pergunte antes de: instalar dependência, mudar rotas ou URLs, alterar tokens ou logo.

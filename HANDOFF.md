@@ -27,9 +27,10 @@ Spec: `spdd/prompt/servidor-jardim.md` (REASONS Canvas). Um passo de Operations 
 - `docs/seguranca/modelo-de-ameacas.md`: STRIDE por interface, 47 ameaças, cada uma com controle, referência OWASP e teste (existente ou passo em que nasce). Versões dos padrões conferidas em 12/12/2026; a OWASP MCP Top 10 ainda está em beta (v0.1).
 - O spec ganhou os ajustes do plano aprovado: o índice sai de um endpoint estático (`src/pages/jardim.v1.json.ts`) e não de `scripts/indice.mjs`, porque `textosEm` depende de `astro:content`; o `conteudo` passa por `resolverConexoesMd`, para `[[slug]]` privado não vazar no Markdown público.
 
-**Decisões pendentes do Dan:**
-- [ ] Política de robots para bots de IA (proposta no spec, seção "Decisões"). Precisa estar decidida antes do passo 2.
-- [ ] Licença de código e de conteúdo (sugestão: MIT + CC BY-SA 4.0). Antes do passo 9.
+**Decisões do Dan (12/12/2026):**
+- Robots: buscadores, busca de IA e leitura a pedido liberados; treino recusado (ADR 0010). Entra no passo 2.
+- Licença: MIT no código, CC BY 4.0 no conteúdo, marca reservada (ADR 0011). `LICENSE` e `LICENSE-conteudo.md` no passo 9; a indicação no rodapé, no `llms.txt`, nos feeds e no JSON-LD entra no passo 2.
+- Regra nova no `AGENTS.md`: decisão que vale registro vira ADR em `docs/adr/`.
 
 **Para o passo 1, lembrar:**
 - Extrair `resolverConexoesMd` de `src/lib/jardim/conexoes.mjs` sem mudar o HTML atual (o teste de unidade de `[[slug]]` precisa continuar passando).

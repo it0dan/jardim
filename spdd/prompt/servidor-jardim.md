@@ -233,7 +233,7 @@ Um passo por sessão. Build e testes no fim de cada um. Um commit por passo.
 
 Aprovadas: (1) pastas na raiz, sem workspace; `cli/` com `package.json` próprio, sem dependências. (2) Hono em processo separado; o site segue 100% estático. (4) `/pt/textos/<slug>.md` ao lado da URL atual; `/llms.txt` bilíngue com seções; `/pt/llms-full.txt` e `/es/llms-full.txt`. (5) `@daniloamaral/arq`, bin `arq`, npm, publicar depois da API no ar. (6) MP3 mono ~64 kbps em `audio.daniloamaral.me`. (8) ordem acima.
 
-Pendentes (decisão do Dan): (3) política de robots, proposta em duas camadas (busca e agentes a pedido liberados; treino bloqueado; `Content-Signal`); (7) licença, sugestão MIT + CC BY-SA 4.0. Precisam estar decididas antes do passo 2 (robots) e do passo 9 (licença).
+Decididas pelo Dan em 12/12/2026: (3) robots em duas camadas: buscadores, busca de IA e leitura a pedido liberados; robôs de treino recusados; `Content-Signal: search=yes, ai-input=yes, ai-train=no` (ADR 0010). (7) MIT no código, CC BY 4.0 no conteúdo (notas, palestras, áudio, `docs/`), marca arq com todos os direitos reservados (ADR 0011).
 
 ### Perguntas originais
 

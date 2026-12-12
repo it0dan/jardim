@@ -139,7 +139,7 @@
 - **Leitura anônima** ([0001](../adr/0001-leitura-anonima.md)): não sei quem lê, só quanto. O conteúdo é público de qualquer forma.
 - **Dependência da Cloudflare:** se a borda ou o túnel cair, o site cai. Uma VM com porta aberta seria um risco maior.
 - **Prompt injection indireta via minhas notas (MCP-I2):** controlada por quem escreve (só eu), não por filtro de conteúdo. Filtro de texto contra prompt injection dá falsa sensação de segurança.
-- **Robots e bots de IA:** `robots.txt` é um **pedido**, não um controle. Um bot que ignora o arquivo consegue raspar o conteúdo, que é público. A política entra no passo 2, mas não aparece aqui como mitigação de nada.
+- **Robots e bots de IA:** `robots.txt` é um **pedido**, não um controle. Um bot que ignora o arquivo consegue raspar o conteúdo, que é público. A política ([ADR 0010](../adr/0010-robots-e-bots-de-ia.md)) entra no passo 2, mas não aparece aqui como mitigação de nada.
 - **Atacante com zero-day no Node, no Caddy ou no kernel:** fora do escopo. O endurecimento do container reduz o estrago, mas não é prova contra isso.
 
 ## Fora do escopo (pelo spec)

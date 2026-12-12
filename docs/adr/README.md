@@ -15,6 +15,8 @@ Formato: [MADR](https://adr.github.io/madr/) curto, em português.
 | [0007](0007-deploy-pull-com-assinatura.md) | Deploy pull com imagem assinada (cosign keyless) | aceita |
 | [0008](0008-servidor-separado-em-hono.md) | Servidor separado do site, em Hono, sem workspace | aceita |
 | [0009](0009-mcp-sem-autorizacao.md) | MCP público sem autorização; OAuth 2.1 só desenhado | aceita |
+| [0010](0010-robots-e-bots-de-ia.md) | Robots: busca e leitura a pedido liberadas, treino de IA recusado | aceita |
+| [0011](0011-licenca.md) | Licença: MIT no código, CC BY 4.0 no conteúdo, marca reservada | aceita |
 
 ## Modelo
 
