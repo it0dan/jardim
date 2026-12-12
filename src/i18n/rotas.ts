@@ -11,6 +11,8 @@ export const rotas = {
   textos: { pt: '/pt/textos/', es: '/es/textos/' },
   palestras: { pt: '/pt/palestras/', es: '/es/charlas/' },
   contato: { pt: '/pt/contato/', es: '/es/contacto/' },
+  privacidade: { pt: '/pt/privacidade/', es: '/es/privacidad/' },
+  acessibilidade: { pt: '/pt/acessibilidade/', es: '/es/accesibilidad/' },
 } as const satisfies Record<string, Record<Idioma, string>>;
 
 export type ChaveRota = keyof typeof rotas;

@@ -1,0 +1,75 @@
+---
+/**
+ * Política de privacidade. O site não usa cookies nem terceiros: o texto descreve só o que existe
+ * (localStorage de tema e idioma, cache offline, logs do provedor). Atualize a data ao mudar algo.
+ * TODO: quando a hospedagem for escolhida, citar o provedor em "O servidor".
+ */
+import Base from '@/layouts/Base.astro';
+import Prompt from '@/components/Prompt.astro';
+import type { Idioma } from '@/i18n/config';
+import { alternativasDe, rota } from '@/i18n/rotas';
+import { formatarData, nomesRotas, useTraducoes } from '@/i18n/ui';
+
+interface Props { idioma: Idioma }
+const { idioma } = Astro.props;
+const t = useTraducoes(idioma);
+const pasta = nomesRotas.privacidade[idioma].pasta;
+const atualizado = new Date('2026-12-11');
+---
+<Base idioma={idioma} titulo={t('privacidade.titulo')} descricao={t('privacidade.lead')} alternativas={alternativasDe('privacidade')} caminho={`~/arq/${pasta}`}>
+  <article class="container pagina politica">
+    <Prompt comando="chmod 600 ~/arq" caminho={`~/${pasta}`} />
+    <h1>{t('privacidade.titulo')}</h1>
+    <p class="lead">{t('privacidade.lead')}</p>
+
+    <section aria-labelledby="resumo">
+      <h2 id="resumo">{t('privacidade.resumo.titulo')}</h2>
+      <ul>
+        <li>{t('privacidade.resumo.1')}</li>
+        <li>{t('privacidade.resumo.2')}</li>
+        <li>{t('privacidade.resumo.3')}</li>
+        <li>{t('privacidade.resumo.4')}</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="navegador">
+      <h2 id="navegador">{t('privacidade.navegador.titulo')}</h2>
+      <p>{t('privacidade.navegador.texto')}</p>
+      <ul>
+        <li><code>tema</code>: {t('privacidade.navegador.tema')}</li>
+        <li><code>idioma</code>: {t('privacidade.navegador.idioma')}</li>
+      </ul>
+      <p>{t('privacidade.navegador.offline')}</p>
+      <p>{t('privacidade.navegador.apagar')}</p>
+    </section>
+
+    <section aria-labelledby="servidor">
+      <h2 id="servidor">{t('privacidade.servidor.titulo')}</h2>
+      <p>{t('privacidade.servidor.texto')}</p>
+    </section>
+
+    <section aria-labelledby="links">
+      <h2 id="links">{t('privacidade.links.titulo')}</h2>
+      <p>{t('privacidade.links.texto')}</p>
+    </section>
+
+    <section aria-labelledby="direitos">
+      <h2 id="direitos">{t('privacidade.direitos.titulo')}</h2>
+      <p>{t('privacidade.direitos.texto')}</p>
+      <p><a href={rota('contato', idioma)}>{t('politica.contato')}</a></p>
+    </section>
+
+    <p class="politica__data mono mudo">{t('politica.atualizado')} <time datetime={atualizado.toISOString().slice(0, 10)}>{formatarData(atualizado, idioma)}</time></p>
+  </article>
+</Base>
+
+<style>
+  .politica > :global(* + *) { margin-block-start: var(--espaco-s); }
+  .politica section { margin-block-start: var(--espaco-l); }
+  .politica section > * + * { margin-block-start: var(--espaco-xs); }
+  .politica h2 { font-size: var(--passo-2); }
+  .politica ul { padding-inline-start: var(--espaco-m); }
+  .politica li + li { margin-block-start: var(--espaco-3xs); }
+  .politica li::marker { color: var(--root); }
+  .politica__data { margin-block-start: var(--espaco-l); font-size: var(--passo--1); }
+</style>

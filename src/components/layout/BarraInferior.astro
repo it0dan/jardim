@@ -14,7 +14,7 @@ const t = useTraducoes(idioma);
 
 /** Na ordem da barra: páginas viram links; grep e tree abrem a paleta e a gaveta. */
 type Item =
-  | { tipo: 'pagina'; chave: ChaveRota }
+  | { tipo: 'pagina'; chave: ChaveRota & NomeIcone }
   | { tipo: 'dialogo'; alvo: 'paleta' | 'gaveta'; icone: NomeIcone; cmd: string; nome: string };
 const itens: Item[] = [
   { tipo: 'pagina', chave: 'sobre' },
