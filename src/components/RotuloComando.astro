@@ -1,9 +1,13 @@
 ---
 /**
  * Rótulo de link ou botão no estilo da marca: o comando à vista (mono) e o nome humano
- * só para leitor de tela ("ls · Textos"). O comando é tempero; o nome dá o sentido.
+ * só para leitor de tela ("ls canteiro/ · Textos"). O comando é tempero; o nome dá o sentido.
+ * Com `arg`, o argumento do jardim vem depois do comando; quem precisa encurtar esconde
+ * `.rotulo__cmd` (o espaço vai junto) e fica só o argumento.
  */
-interface Props { cmd: string; nome: string; class?: string }
-const { cmd, nome, class: classe } = Astro.props;
+interface Props { cmd: string; nome: string; arg?: string; class?: string }
+const { cmd, nome, arg, class: classe } = Astro.props;
 ---
-<span class:list={['mono', classe]}>{cmd}</span><span class="sr-only"> · {nome}</span>
+{arg
+  ? <span class:list={['mono', classe]}><span class="rotulo__cmd">{`${cmd} `}</span><span class="rotulo__arg">{arg}</span></span>
+  : <span class:list={['mono', classe]}>{cmd}</span>}<span class="sr-only"> · {nome}</span>

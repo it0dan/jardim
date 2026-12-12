@@ -171,27 +171,31 @@ export function useTraducoes(idioma: Idioma) {
   return (chave: Chave) => dicionarios[idioma][chave];
 }
 
-/** Nome de cada página no menu (rótulo humano) e na árvore (nome de pasta). */
-export const nomesRotas: Record<ChaveRota, Record<Idioma, { menu: string; pasta: string; nota: string; cmd: string }>> = {
+/**
+ * Nome de cada página: `menu` (rótulo humano, leitor de tela e title), `pasta` (caminho e paleta),
+ * `nota` (comentário na árvore) e o rótulo do jardim na navegação: `cmd` + `arg`
+ * ("ls canteiro/"), com `jardim` como pasta da árvore e rótulo curto da barra inferior.
+ */
+export const nomesRotas: Record<ChaveRota, Record<Idioma, { menu: string; pasta: string; nota: string; cmd: string; arg: string; jardim: string }>> = {
   inicio: {
-    pt: { menu: 'Início', pasta: '~', nota: 'você está aqui', cmd: 'cd ~' },
-    es: { menu: 'Inicio', pasta: '~', nota: 'estás aquí', cmd: 'cd ~' },
+    pt: { menu: 'Início', pasta: '~', nota: 'você está aqui', cmd: 'cd ~', arg: '', jardim: '~' },
+    es: { menu: 'Inicio', pasta: '~', nota: 'estás aquí', cmd: 'cd ~', arg: '', jardim: '~' },
   },
   sobre: {
-    pt: { menu: 'Sobre', pasta: 'sobre', nota: 'whoami', cmd: 'whoami' },
-    es: { menu: 'Sobre mí', pasta: 'sobre-mi', nota: 'whoami', cmd: 'whoami' },
+    pt: { menu: 'Sobre', pasta: 'sobre', nota: 'whoami', cmd: 'whoami', arg: '--jardineiro', jardim: 'jardineiro' },
+    es: { menu: 'Sobre mí', pasta: 'sobre-mi', nota: 'whoami', cmd: 'whoami', arg: '--jardinero', jardim: 'jardinero' },
   },
   textos: {
-    pt: { menu: 'Textos', pasta: 'textos', nota: 'ensaios, manuais, pensamentos', cmd: 'ls' },
-    es: { menu: 'Textos', pasta: 'textos', nota: 'ensayos, manuales, pensamientos', cmd: 'ls' },
+    pt: { menu: 'Textos', pasta: 'textos', nota: 'ensaios, manuais, pensamentos', cmd: 'ls', arg: 'canteiro/', jardim: 'canteiro' },
+    es: { menu: 'Textos', pasta: 'textos', nota: 'ensayos, manuales, pensamientos', cmd: 'ls', arg: 'cantero/', jardim: 'cantero' },
   },
   palestras: {
-    pt: { menu: 'Palestras', pasta: 'palestras', nota: 'eventos e slides', cmd: 'git log' },
-    es: { menu: 'Charlas', pasta: 'charlas', nota: 'eventos y diapositivas', cmd: 'git log' },
+    pt: { menu: 'Palestras', pasta: 'palestras', nota: 'eventos e slides', cmd: 'git log', arg: '--colheita', jardim: 'colheita' },
+    es: { menu: 'Charlas', pasta: 'charlas', nota: 'eventos y diapositivas', cmd: 'git log', arg: '--cosecha', jardim: 'cosecha' },
   },
   contato: {
-    pt: { menu: 'Contato', pasta: 'contato', nota: 'ping', cmd: 'ping' },
-    es: { menu: 'Contacto', pasta: 'contacto', nota: 'ping', cmd: 'ping' },
+    pt: { menu: 'Contato', pasta: 'contato', nota: 'ping', cmd: 'ping', arg: 'polen', jardim: 'polen' },
+    es: { menu: 'Contacto', pasta: 'contacto', nota: 'ping', cmd: 'ping', arg: 'polen', jardim: 'polen' },
   },
 };
 
