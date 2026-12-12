@@ -11,6 +11,8 @@ export const TIPO = {
   texto: 'text/plain; charset=utf-8',
   markdown: 'text/markdown; charset=utf-8',
   atom: 'application/atom+xml; charset=utf-8',
+  /** RFC 9727: linkset com o perfil de catálogo de APIs. */
+  catalogo: 'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"',
 } as const;
 
 export function siteDe(ctx: Pick<APIContext, 'site'>): URL {

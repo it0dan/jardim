@@ -1,0 +1,781 @@
+openapi: 3.2.0
+$self: https://daniloamaral.me/api/v1/openapi.yaml
+info:
+  title: API do jardim · daniloamaral.me
+  version: 1.0.0
+  summary: Leitura pública das notas, pilares, palestras e quem sou do jardim digital de Danilo Amaral.
+  description: |
+    API **somente leitura** do jardim digital de Danilo Amaral. Entrega o mesmo conteúdo público
+    do site (https://daniloamaral.me), em português (`pt`) e espanhol (`es`). As convenções estão
+    em `docs/adr/0013-convencoes-da-api.md`.
+
+    ## Princípios
+    - **Sem autenticação** (ADR 0001): é o mesmo conteúdo do HTML. Nenhum cookie é lido ou enviado.
+    - **Sem escrita** (ADR 0002): só `GET`, `HEAD` e `OPTIONS`. Outro método recebe `405` com `Allow`.
+    - **Fonte única** (ADR 0005): tudo vem do índice público `/jardim.v1.json`, gerado no build.
+      Nota não publicada não existe para a API: nem em lista, nem em contagem, nem num `404` diferente.
+    - **Entrada estrita**: parâmetro desconhecido, repetido, vazio ou fora do domínio recebe `400`.
+
+    ## Representações
+    - JSON (`application/json; charset=utf-8`), campos em camelCase, datas `AAAA-MM-DD`, URLs absolutas.
+    - Coleções vêm num envelope `{ "dados": [...] }`; recursos únicos vêm sem envelope.
+    - Campo opcional ausente é omitido, nunca `null` (a exceção é `paginacao.proximo`).
+    - Campos novos podem aparecer em qualquer resposta da v1: ignore o que não conhecer.
+      Remover um campo ou mudar o sentido dele só numa `v2`, com aviso na v1 pelos cabeçalhos
+      `Deprecation` (RFC 9745) e `Sunset` (RFC 8594).
+
+    ## Paginação
+    Por cursor opaco. A resposta traz `paginacao.proximo` (URL absoluta da próxima página, ou `null`
+    na última) e o mesmo endereço no cabeçalho `Link` com `rel="next"` (RFC 8288). Siga o link;
+    não monte o cursor à mão. Um cursor vale para os mesmos filtros e o mesmo índice: se houver
+    publicação nova, o cursor antigo recebe `400` e a listagem recomeça.
+
+    ## Cache
+    Toda resposta `200` tem `ETag` forte e `Cache-Control`. Mande `If-None-Match` para receber `304`.
+    O conteúdo só muda quando há publicação.
+
+    ## Erros
+    `application/problem+json` (RFC 9457). Erro que é só a semântica do status HTTP usa
+    `type: about:blank` e o nome do status em `title`. Nenhum erro traz stack trace, caminho de
+    arquivo nem o valor recebido.
+
+    ## Limite de uso
+    Por IP, na borda e no app. Cada resposta informa a política e o saldo pelos cabeçalhos
+    `RateLimit-Policy` e `RateLimit` (draft-ietf-httpapi-ratelimit-headers, ainda rascunho).
+    Ao estourar, `429` com `Retry-After`.
+
+    ## CORS
+    Qualquer origem pode ler (`Access-Control-Allow-Origin: *`), sem credenciais.
+
+    ## Licença
+    O conteúdo é CC BY 4.0; toda resposta repete isso no cabeçalho `Link` (`rel="license"`).
+  contact:
+    name: Danilo Amaral
+    url: https://daniloamaral.me/pt/contato/
+    email: jardim@daniloamaral.me
+  license:
+    name: CC BY 4.0 (conteúdo)
+    identifier: CC-BY-4.0
+servers:
+  - url: https://daniloamaral.me
+    name: producao
+    description: Produção.
+security: []
+tags:
+  - name: notas
+    summary: Notas
+    description: As notas do jardim, em lista, uma a uma e por busca.
+    kind: nav
+  - name: jardim
+    summary: Jardim
+    description: Pilares, palestras e quem escreve.
+    kind: nav
+  - name: contrato
+    summary: Contrato
+    description: Este documento e a explicação dos erros.
+    kind: nav
+  - name: operacao
+    summary: Operação
+    description: Saúde do serviço.
+    kind: nav
+
+paths:
+  /api/v1/notas:
+    get:
+      tags: [notas]
+      operationId: listarNotas
+      summary: Lista as notas públicas.
+      description: |
+        Notas da regada (revisada) mais recente para a mais antiga; no empate, a plantada mais
+        recente primeiro, depois idioma e slug. Cada item é um resumo, sem o corpo: o texto
+        completo vem de `GET /api/v1/notas/{idioma}/{slug}`, endereço que está em `links.self`.
+      parameters:
+        - $ref: '#/components/parameters/Idioma'
+        - $ref: '#/components/parameters/Pilar'
+        - $ref: '#/components/parameters/Galho'
+        - $ref: '#/components/parameters/Estagio'
+        - $ref: '#/components/parameters/Etiqueta'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limite'
+        - $ref: '#/components/parameters/IfNoneMatch'
+      responses:
+        '200':
+          summary: Uma página de notas.
+          description: Uma página de notas. O cabeçalho `Link` traz também `rel="next"` quando há próxima página.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+            Cache-Control: { $ref: '#/components/headers/CacheControl' }
+            Link: { $ref: '#/components/headers/Link' }
+            RateLimit-Policy: { $ref: '#/components/headers/RateLimitPolicy' }
+            RateLimit: { $ref: '#/components/headers/RateLimit' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeNotas' }
+              examples:
+                primeiraPagina:
+                  summary: Primeira página, com mais uma depois.
+                  dataValue:
+                    dados:
+                      - idioma: pt
+                        slug: man-mcp
+                        chave: man-mcp
+                        titulo: man mcp
+                        descricao: O que é o Model Context Protocol, em uma página.
+                        estagio: muda
+                        plantado: '2026-10-02'
+                        regado: '2026-12-01'
+                        pilar: agentes
+                        galho: raiz
+                        comando: man
+                        etiquetas: [mcp, protocolos]
+                        url: https://daniloamaral.me/pt/textos/man-mcp/
+                        conexoes: []
+                        citadoPor: []
+                        links:
+                          self: https://daniloamaral.me/api/v1/notas/pt/man-mcp
+                          markdown: https://daniloamaral.me/pt/textos/man-mcp.md
+                    paginacao:
+                      limite: 1
+                      proximo: https://daniloamaral.me/api/v1/notas?limite=1&cursor=eyJ2IjoxfQ
+        '304': { $ref: '#/components/responses/NaoModificado' }
+        '400': { $ref: '#/components/responses/ParametroInvalido' }
+        '405': { $ref: '#/components/responses/MetodoNaoPermitido' }
+        '414': { $ref: '#/components/responses/UriLonga' }
+        '429': { $ref: '#/components/responses/MuitasRequisicoes' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+
+  /api/v1/notas/{idioma}/{slug}:
+    parameters:
+      - name: idioma
+        in: path
+        required: true
+        description: Idioma da nota.
+        schema: { $ref: '#/components/schemas/Idioma' }
+      - name: slug
+        in: path
+        required: true
+        description: Slug da nota, como na URL do site.
+        schema: { $ref: '#/components/schemas/Slug' }
+    get:
+      tags: [notas]
+      operationId: lerNota
+      summary: Lê uma nota pública completa.
+      description: |
+        A nota com o corpo em Markdown (`conteudo`), já com as conexões `[[slug]]` resolvidas e sem
+        comentários HTML (ADR 0012). A tradução, quando existe, está em `links.traducao`.
+      parameters:
+        - $ref: '#/components/parameters/IfNoneMatch'
+      responses:
+        '200':
+          summary: A nota.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+            Cache-Control: { $ref: '#/components/headers/CacheControl' }
+            Link: { $ref: '#/components/headers/Link' }
+            RateLimit-Policy: { $ref: '#/components/headers/RateLimitPolicy' }
+            RateLimit: { $ref: '#/components/headers/RateLimit' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Nota' }
+        '304': { $ref: '#/components/responses/NaoModificado' }
+        '400': { $ref: '#/components/responses/ParametroInvalido' }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        '405': { $ref: '#/components/responses/MetodoNaoPermitido' }
+        '414': { $ref: '#/components/responses/UriLonga' }
+        '429': { $ref: '#/components/responses/MuitasRequisicoes' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+
+  /api/v1/busca:
+    get:
+      tags: [notas]
+      operationId: buscarNotas
+      summary: Busca nas notas públicas.
+      description: |
+        Busca por texto simples, sem regex nem operadores, que ignora maiúsculas e acentos, em
+        título, descrição, etiquetas e corpo. Mais relevante primeiro (título, depois descrição,
+        etiquetas e corpo; no empate, a ordem da lista). Sem paginação: no máximo `limite` resultados.
+      parameters:
+        - name: q
+          in: query
+          required: true
+          description: O que procurar. De 2 a 100 caracteres, depois de tirar os espaços das pontas.
+          schema: { type: string, minLength: 2, maxLength: 100 }
+        - $ref: '#/components/parameters/Idioma'
+        - $ref: '#/components/parameters/Limite'
+        - $ref: '#/components/parameters/IfNoneMatch'
+      responses:
+        '200':
+          summary: Os resultados.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+            Cache-Control: { $ref: '#/components/headers/CacheControl' }
+            Link: { $ref: '#/components/headers/Link' }
+            RateLimit-Policy: { $ref: '#/components/headers/RateLimitPolicy' }
+            RateLimit: { $ref: '#/components/headers/RateLimit' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ResultadoDaBusca' }
+        '304': { $ref: '#/components/responses/NaoModificado' }
+        '400': { $ref: '#/components/responses/ParametroInvalido' }
+        '405': { $ref: '#/components/responses/MetodoNaoPermitido' }
+        '414': { $ref: '#/components/responses/UriLonga' }
+        '429': { $ref: '#/components/responses/MuitasRequisicoes' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+
+  /api/v1/pilares:
+    get:
+      tags: [jardim]
+      operationId: listarPilares
+      summary: Lista os pilares (temas).
+      description: Todos os pilares, na ordem do site, com o galho e quantas notas públicas há em cada idioma.
+      parameters:
+        - $ref: '#/components/parameters/IfNoneMatch'
+      responses:
+        '200':
+          summary: Todos os pilares.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+            Cache-Control: { $ref: '#/components/headers/CacheControl' }
+            Link: { $ref: '#/components/headers/Link' }
+            RateLimit-Policy: { $ref: '#/components/headers/RateLimitPolicy' }
+            RateLimit: { $ref: '#/components/headers/RateLimit' }
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [dados]
+                properties:
+                  dados:
+                    type: array
+                    items: { $ref: '#/components/schemas/Pilar' }
+        '304': { $ref: '#/components/responses/NaoModificado' }
+        '400': { $ref: '#/components/responses/ParametroInvalido' }
+        '405': { $ref: '#/components/responses/MetodoNaoPermitido' }
+        '429': { $ref: '#/components/responses/MuitasRequisicoes' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+
+  /api/v1/palestras:
+    get:
+      tags: [jardim]
+      operationId: listarPalestras
+      summary: Lista as palestras.
+      description: Todas as palestras, da mais recente para a mais antiga.
+      parameters:
+        - $ref: '#/components/parameters/IfNoneMatch'
+      responses:
+        '200':
+          summary: Todas as palestras.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+            Cache-Control: { $ref: '#/components/headers/CacheControl' }
+            Link: { $ref: '#/components/headers/Link' }
+            RateLimit-Policy: { $ref: '#/components/headers/RateLimitPolicy' }
+            RateLimit: { $ref: '#/components/headers/RateLimit' }
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [dados]
+                properties:
+                  dados:
+                    type: array
+                    items: { $ref: '#/components/schemas/Palestra' }
+        '304': { $ref: '#/components/responses/NaoModificado' }
+        '400': { $ref: '#/components/responses/ParametroInvalido' }
+        '405': { $ref: '#/components/responses/MetodoNaoPermitido' }
+        '429': { $ref: '#/components/responses/MuitasRequisicoes' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+
+  /api/v1/whoami:
+    get:
+      tags: [jardim]
+      operationId: quemSou
+      summary: Mostra quem escreve o jardim.
+      parameters:
+        - $ref: '#/components/parameters/IfNoneMatch'
+      responses:
+        '200':
+          summary: Nome, profissão, bio e links.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+            Cache-Control: { $ref: '#/components/headers/CacheControl' }
+            Link: { $ref: '#/components/headers/Link' }
+            RateLimit-Policy: { $ref: '#/components/headers/RateLimitPolicy' }
+            RateLimit: { $ref: '#/components/headers/RateLimit' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Whoami' }
+        '304': { $ref: '#/components/responses/NaoModificado' }
+        '400': { $ref: '#/components/responses/ParametroInvalido' }
+        '405': { $ref: '#/components/responses/MetodoNaoPermitido' }
+        '429': { $ref: '#/components/responses/MuitasRequisicoes' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+
+  /api/v1/openapi.yaml:
+    get:
+      tags: [contrato]
+      operationId: contrato
+      summary: Entrega este contrato.
+      description: |
+        Este documento, em YAML, servido como `application/yaml` (RFC 9512): o tipo
+        `application/openapi+yaml` ainda é rascunho na IETF. Também listado em
+        `/.well-known/api-catalog` (RFC 9727).
+      parameters:
+        - $ref: '#/components/parameters/IfNoneMatch'
+      responses:
+        '200':
+          summary: O contrato.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+            Cache-Control: { $ref: '#/components/headers/CacheControl' }
+            Link: { $ref: '#/components/headers/Link' }
+            RateLimit-Policy: { $ref: '#/components/headers/RateLimitPolicy' }
+            RateLimit: { $ref: '#/components/headers/RateLimit' }
+          content:
+            application/yaml:
+              schema: { type: string }
+        '304': { $ref: '#/components/responses/NaoModificado' }
+        '400': { $ref: '#/components/responses/ParametroInvalido' }
+        '405': { $ref: '#/components/responses/MetodoNaoPermitido' }
+        '429': { $ref: '#/components/responses/MuitasRequisicoes' }
+
+  /api/v1/problemas/parametro-invalido:
+    get:
+      tags: [contrato]
+      operationId: problemaParametroInvalido
+      summary: Explica o erro de parâmetro inválido.
+      description: O texto para onde aponta o `type` do erro `400`. A RFC 9457 recomenda que o `type` leve a uma explicação legível.
+      parameters:
+        - $ref: '#/components/parameters/IfNoneMatch'
+      responses:
+        '200':
+          summary: A explicação.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+            Cache-Control: { $ref: '#/components/headers/CacheControl' }
+            Link: { $ref: '#/components/headers/Link' }
+            RateLimit-Policy: { $ref: '#/components/headers/RateLimitPolicy' }
+            RateLimit: { $ref: '#/components/headers/RateLimit' }
+          content:
+            text/markdown:
+              schema: { type: string }
+        '304': { $ref: '#/components/responses/NaoModificado' }
+        '400': { $ref: '#/components/responses/ParametroInvalido' }
+        '405': { $ref: '#/components/responses/MetodoNaoPermitido' }
+        '429': { $ref: '#/components/responses/MuitasRequisicoes' }
+
+  /healthz:
+    get:
+      tags: [operacao]
+      operationId: saude
+      summary: Diz se o serviço está no ar.
+      description: |
+        Responde só `ok`, sem cache e sem limite de uso. Versão e hash do índice ficam em rotas
+        protegidas pelo Access (ADR 0004), fora deste contrato.
+      responses:
+        '200':
+          summary: No ar.
+          headers:
+            Cache-Control:
+              description: Nunca guardar.
+              required: true
+              schema: { type: string, const: no-store }
+          content:
+            text/plain:
+              schema: { type: string, const: ok }
+        '405': { $ref: '#/components/responses/MetodoNaoPermitido' }
+        '503':
+          summary: Fora do ar.
+          description: O índice não carregou ou não passou na validação. O detalhe fica só no log.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problema' }
+
+components:
+  parameters:
+    Idioma:
+      name: idioma
+      in: query
+      description: Só as notas deste idioma.
+      schema: { $ref: '#/components/schemas/Idioma' }
+    Pilar:
+      name: pilar
+      in: query
+      description: Só as notas deste pilar.
+      schema: { $ref: '#/components/schemas/ChavePilar' }
+    Galho:
+      name: galho
+      in: query
+      description: Só as notas deste galho.
+      schema: { $ref: '#/components/schemas/Galho' }
+    Estagio:
+      name: estagio
+      in: query
+      description: Só as notas neste estágio.
+      schema: { $ref: '#/components/schemas/Estagio' }
+    Etiqueta:
+      name: etiqueta
+      in: query
+      description: Só as notas com esta etiqueta, sem diferenciar maiúsculas.
+      schema: { type: string, minLength: 1, maxLength: 40 }
+    Cursor:
+      name: cursor
+      in: query
+      description: Vem pronto em `paginacao.proximo`. Opaco; não monte à mão.
+      schema: { type: string, minLength: 1, maxLength: 200, pattern: '^[A-Za-z0-9_-]+$' }
+    Limite:
+      name: limite
+      in: query
+      description: Quantos itens, no máximo.
+      schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+    IfNoneMatch:
+      name: If-None-Match
+      in: header
+      description: O `ETag` de uma resposta anterior. Se nada mudou, a resposta é `304`, sem corpo.
+      schema: { type: string, maxLength: 200 }
+
+  headers:
+    ETag:
+      description: Identifica esta representação (ETag forte). Mande de volta em `If-None-Match`.
+      required: true
+      schema: { type: string }
+    CacheControl:
+      description: '`public, max-age=300, stale-while-revalidate=86400`. O conteúdo só muda a cada publicação.'
+      required: true
+      schema: { type: string }
+    Link:
+      description: |
+        Links desta resposta (RFC 8288): sempre `rel="license"` (CC BY 4.0) e `rel="service-desc"`
+        (este contrato); nas listas com próxima página, também `rel="next"`.
+      required: true
+      schema: { type: string }
+    RateLimitPolicy:
+      description: 'Política de uso, por exemplo `"por-ip";q=60;w=60` (60 requisições por minuto).'
+      schema: { type: string }
+    RateLimit:
+      description: 'Saldo da política, por exemplo `"por-ip";r=42;t=18` (sobram 42, renova em 18 s).'
+      schema: { type: string }
+    RetryAfter:
+      description: Segundos até poder tentar de novo.
+      required: true
+      schema: { type: integer, minimum: 1 }
+    Allow:
+      description: Métodos aceitos.
+      required: true
+      schema: { type: string, const: 'GET, HEAD, OPTIONS' }
+
+  responses:
+    NaoModificado:
+      summary: Nada mudou.
+      description: Nada mudou desde o `ETag` enviado em `If-None-Match`. Sem corpo.
+      headers:
+        ETag: { $ref: '#/components/headers/ETag' }
+        Cache-Control: { $ref: '#/components/headers/CacheControl' }
+    ParametroInvalido:
+      summary: Parâmetro inválido.
+      description: Parâmetro desconhecido, repetido, vazio ou fora do domínio, ou cursor que não vale mais.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/ProblemaDeParametro' }
+          examples:
+            desconhecido:
+              summary: Um parâmetro que a API não conhece e um limite fora da faixa.
+              dataValue:
+                type: https://daniloamaral.me/api/v1/problemas/parametro-invalido
+                title: Parâmetro inválido
+                status: 400
+                parametros: [limite, (desconhecido)]
+    NaoEncontrado:
+      summary: Não encontrada.
+      description: Não existe nota pública com este idioma e slug.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    MetodoNaoPermitido:
+      summary: Método não permitido.
+      description: Esta API não escreve.
+      headers:
+        Allow: { $ref: '#/components/headers/Allow' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    UriLonga:
+      summary: Endereço longo demais.
+      description: A URL passou de 2 KiB.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    MuitasRequisicoes:
+      summary: Limite de uso estourado.
+      headers:
+        Retry-After: { $ref: '#/components/headers/RetryAfter' }
+        RateLimit-Policy: { $ref: '#/components/headers/RateLimitPolicy' }
+        RateLimit: { $ref: '#/components/headers/RateLimit' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+    ErroInterno:
+      summary: Erro inesperado.
+      description: O detalhe fica só no log do servidor.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
+
+  schemas:
+    Idioma:
+      type: string
+      enum: [pt, es]
+    Slug:
+      type: string
+      maxLength: 120
+      pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'
+    Data:
+      type: string
+      format: date
+      description: AAAA-MM-DD
+      pattern: '^\d{4}-\d{2}-\d{2}$'
+    Url:
+      type: string
+      format: uri
+      pattern: '^https://'
+    ChavePilar:
+      type: string
+      enum: [arquitetura, agentes, engenharia, filosofia, carreira, lideranca, tendencias, leitura, financas, musica, poesia]
+    Galho:
+      type: string
+      enum: [raiz, tronco, broto]
+    Estagio:
+      type: string
+      description: semente (ideia bruta), muda (em revisão), perene (madura).
+      enum: [semente, muda, perene]
+
+    Audio:
+      type: object
+      additionalProperties: false
+      required: [url, duracao, voz, sintetica]
+      properties:
+        url: { $ref: '#/components/schemas/Url' }
+        duracao:
+          type: number
+          exclusiveMinimum: 0
+          description: Segundos.
+        voz: { type: string }
+        sintetica:
+          type: boolean
+          const: true
+          description: Sempre verdadeiro. O áudio é voz sintética.
+
+    LinksDaNota:
+      type: object
+      additionalProperties: false
+      required: [self, markdown]
+      properties:
+        self:
+          $ref: '#/components/schemas/Url'
+          description: Esta nota na API.
+        markdown:
+          $ref: '#/components/schemas/Url'
+          description: Esta nota em Markdown, no site.
+        traducao:
+          $ref: '#/components/schemas/Url'
+          description: A mesma nota no outro idioma, na API. Ausente se não houver tradução pública.
+
+    NotaBase:
+      description: Campos comuns ao resumo e à nota completa. Não aparece sozinho.
+      type: object
+      required: [idioma, slug, chave, titulo, descricao, estagio, plantado, regado, pilar, galho, comando, etiquetas, url, conexoes, citadoPor, links]
+      properties:
+        idioma: { $ref: '#/components/schemas/Idioma' }
+        slug: { $ref: '#/components/schemas/Slug' }
+        chave:
+          type: string
+          minLength: 1
+          description: Liga as traduções. É a mesma em pt e es.
+        titulo: { type: string, minLength: 1 }
+        descricao: { type: string }
+        estagio: { $ref: '#/components/schemas/Estagio' }
+        plantado: { $ref: '#/components/schemas/Data' }
+        regado: { $ref: '#/components/schemas/Data' }
+        pilar: { $ref: '#/components/schemas/ChavePilar' }
+        galho: { $ref: '#/components/schemas/Galho' }
+        comando:
+          type: string
+          minLength: 1
+          description: Comando da série (cat, man, diff e outros).
+        etiquetas:
+          type: array
+          maxItems: 3
+          items: { type: string }
+        url:
+          $ref: '#/components/schemas/Url'
+          description: A nota no site.
+        conexoes:
+          type: array
+          description: Slugs, no mesmo idioma, das notas públicas que esta cita.
+          items: { $ref: '#/components/schemas/Slug' }
+        citadoPor:
+          type: array
+          description: Slugs, no mesmo idioma, das notas públicas que citam esta.
+          items: { $ref: '#/components/schemas/Slug' }
+        audio: { $ref: '#/components/schemas/Audio' }
+        links: { $ref: '#/components/schemas/LinksDaNota' }
+
+    NotaResumo:
+      description: A nota sem o corpo, como aparece nas listas.
+      allOf:
+        - $ref: '#/components/schemas/NotaBase'
+      unevaluatedProperties: false
+
+    Nota:
+      description: A nota completa. O resumo mais o corpo.
+      allOf:
+        - $ref: '#/components/schemas/NotaBase'
+        - type: object
+          required: [conteudo]
+          properties:
+            conteudo:
+              type: string
+              description: Markdown, com `[[slug]]` resolvido e sem comentários HTML.
+      unevaluatedProperties: false
+
+    PaginaDeNotas:
+      type: object
+      additionalProperties: false
+      required: [dados, paginacao]
+      properties:
+        dados:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/NotaResumo' }
+        paginacao:
+          type: object
+          additionalProperties: false
+          required: [limite, proximo]
+          properties:
+            limite: { type: integer, minimum: 1, maximum: 50 }
+            proximo:
+              description: URL absoluta da próxima página, ou `null` na última.
+              oneOf:
+                - $ref: '#/components/schemas/Url'
+                - type: 'null'
+
+    ResultadoDaBusca:
+      type: object
+      additionalProperties: false
+      required: [dados]
+      properties:
+        dados:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/NotaResumo' }
+
+    Pilar:
+      type: object
+      additionalProperties: false
+      required: [chave, galho, nome, notas]
+      properties:
+        chave: { $ref: '#/components/schemas/ChavePilar' }
+        galho: { $ref: '#/components/schemas/Galho' }
+        nome:
+          type: object
+          additionalProperties: false
+          required: [pt, es]
+          properties:
+            pt: { type: string }
+            es: { type: string }
+        notas:
+          type: object
+          description: Quantas notas públicas há no pilar, por idioma.
+          additionalProperties: false
+          required: [pt, es]
+          properties:
+            pt: { type: integer, minimum: 0 }
+            es: { type: integer, minimum: 0 }
+
+    Palestra:
+      type: object
+      additionalProperties: false
+      required: [titulo, evento, local, data, idioma]
+      properties:
+        titulo: { type: string }
+        evento: { type: string }
+        local: { type: string }
+        data: { $ref: '#/components/schemas/Data' }
+        idioma:
+          type: string
+          enum: [pt, es, en]
+          description: Idioma em que a palestra foi dada.
+        slides: { $ref: '#/components/schemas/Url' }
+        video: { $ref: '#/components/schemas/Url' }
+
+    Whoami:
+      type: object
+      additionalProperties: false
+      required: [nome, apelido, site, textos, links]
+      properties:
+        nome: { type: string }
+        apelido: { type: string }
+        site: { $ref: '#/components/schemas/Url' }
+        textos:
+          type: object
+          additionalProperties: false
+          required: [pt, es]
+          properties:
+            pt: { $ref: '#/components/schemas/TextosDoWhoami' }
+            es: { $ref: '#/components/schemas/TextosDoWhoami' }
+        links:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [nome, rotulo, href]
+            properties:
+              nome: { type: string }
+              rotulo: { type: string }
+              href: { type: string }
+
+    TextosDoWhoami:
+      type: object
+      additionalProperties: false
+      required: [profissao, bio, url]
+      properties:
+        profissao: { type: string }
+        bio: { type: string }
+        url: { $ref: '#/components/schemas/Url' }
+
+    Problema:
+      description: |
+        Erro no formato da RFC 9457. `type` é `about:blank` quando o erro é só a semântica do
+        status HTTP. Sem `instance` e sem `detail` com dado recebido: nada que veio de fora é ecoado.
+      type: object
+      additionalProperties: false
+      required: [type, title, status]
+      properties:
+        type: { type: string, format: uri-reference }
+        title: { type: string }
+        status: { type: integer, minimum: 400, maximum: 599 }
+        detail: { type: string }
+
+    ProblemaDeParametro:
+      description: O erro `400`, com os nomes dos parâmetros recusados.
+      type: object
+      additionalProperties: false
+      required: [type, title, status, parametros]
+      properties:
+        type: { type: string, const: 'https://daniloamaral.me/api/v1/problemas/parametro-invalido' }
+        title: { type: string, const: Parâmetro inválido }
+        status: { type: integer, const: 400 }
+        detail: { type: string }
+        parametros:
+          description: |
+            Nomes dos parâmetros recusados, nunca os valores. Parâmetro que a API não conhece
+            aparece como `(desconhecido)`, para nada que veio de fora ser ecoado.
+          type: array
+          minItems: 1
+          maxItems: 12
+          uniqueItems: true
+          items:
+            type: string
+            enum: [idioma, pilar, galho, estagio, etiqueta, cursor, limite, q, slug, (desconhecido)]

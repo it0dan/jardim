@@ -7,9 +7,10 @@
  * e o servidor poderem importá-lo.
  */
 import { createHash } from 'node:crypto';
-import { z } from 'astro/zod';
-import { idiomas } from '@/i18n/config';
-import { estagios, galhos, pilares } from '@/i18n/ui';
+// zod direto e caminhos relativos com extensão: o servidor (Node, sem Astro) importa este módulo.
+import { z } from 'zod';
+import { idiomas } from '../../i18n/config.ts';
+import { estagios, galhos, pilares } from '../../i18n/ui.ts';
 
 export const VERSAO_INDICE = 1;
 

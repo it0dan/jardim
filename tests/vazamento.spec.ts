@@ -5,6 +5,9 @@ import { join, relative } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { lerNota, publicada } from '../src/lib/jardim/notas.mjs';
 import { hashDoIndice, IndicePublico } from '../src/lib/jardim/esquema-indice';
+import { criaApi, type Evento } from '../servidor/api';
+import { carregaIndice } from '../servidor/indice';
+import { criaLimitador } from '../servidor/limites';
 
 /**
  * Nota com `publicar: false` não pode vazar em nenhuma saída do build.
@@ -130,4 +133,74 @@ test('índice público (jardim.v1.json) das notas de teste: só notas públicas,
     expect(total, `contagem dos pilares em ${idioma}`).toBe(publicas.filter((n) => n.idioma === idioma).length);
   }
   expect(hashDoIndice(indice)).toBe(indice.hash);
+});
+
+test('API sobre o índice das notas de teste: nenhuma rota, busca, erro ou log revela nota privada', async ({}, info) => {
+  test.skip(info.project.name !== 'desktop', 'lê a saída do primeiro teste');
+
+  const notas = notasDeTeste();
+  const publicas = notas.filter((n) => n.publicar);
+  const privadas = notas.filter((n) => !n.publicar);
+  const eventos: Evento[] = [];
+  const app = criaApi({
+    indice: carregaIndice(join(SAIDA, 'jardim.v1.json')), contrato: readFileSync('openapi/jardim.v1.yaml', 'utf8'),
+    limitador: criaLimitador({ capacidade: 1e9 }), registra: (e) => eventos.push(e),
+  });
+  const respostas: { caminho: string; status: number; saida: string }[] = [];
+  const pede = async (caminho: string) => {
+    const r = await app.request(`http://localhost${caminho}`);
+    const corpo = await r.text();
+    // O que sai para o cliente: cabeçalhos e corpo (o caminho pedido fica de fora: foi o teste que mandou).
+    respostas.push({ caminho, status: r.status, saida: `${JSON.stringify([...r.headers])}\n${corpo}` });
+    return { status: r.status, corpo };
+  };
+
+  // Percorre a lista inteira, por idioma e sem filtro, página a página.
+  const listadas: string[] = [];
+  for (const q of ['', 'idioma=pt&', 'idioma=es&']) {
+    let url: string | null = `/api/v1/notas?${q}limite=1`;
+    while (url) {
+      const { corpo } = await pede(url);
+      const pagina = JSON.parse(corpo);
+      if (q === '') listadas.push(...pagina.dados.map((n: { idioma: string; slug: string }) => `${n.idioma}/${n.slug}`));
+      url = pagina.paginacao.proximo?.replace('https://daniloamaral.me', '') ?? null;
+    }
+  }
+  const chave = (n: { idioma: string; slug: string }) => `${n.idioma}/${n.slug}`;
+  expect(listadas.sort()).toEqual(publicas.map(chave).sort());
+
+  for (const n of publicas) expect((await pede(`/api/v1/notas/${n.idioma}/${n.slug}`)).status).toBe(200);
+  for (const rota of ['/api/v1/pilares', '/api/v1/palestras', '/api/v1/whoami']) await pede(rota);
+
+  // Nota privada: o mesmo 404, byte a byte, de um slug que nunca existiu (sem oráculo de existência).
+  const nunca = await pede('/api/v1/notas/pt/nunca-existiu-sonda');
+  for (const n of privadas) {
+    const r = await pede(`/api/v1/notas/${n.idioma}/${n.slug}`);
+    expect(r.status, chave(n)).toBe(404);
+    expect(r.corpo, chave(n)).toBe(nunca.corpo);
+  }
+
+  // Busca por cada pedaço de cada privada: nada volta, e o termo buscado não é ecoado.
+  for (const n of privadas) {
+    for (const termo of [n.titulo, n.descricao, n.slug, n.corpo.slice(0, 60), ...n.etiquetas].filter((t) => [...t.trim()].length >= 2)) {
+      const { status, corpo } = await pede(`/api/v1/busca?${new URLSearchParams({ q: termo.slice(0, 100) })}`);
+      expect(status, termo).toBe(200);
+      expect(JSON.parse(corpo).dados, `busca por "${termo}"`).toEqual([]);
+    }
+    // Etiqueta da privada como filtro: lista vazia, igual a uma etiqueta inventada.
+    for (const e of n.etiquetas) expect(JSON.parse((await pede(`/api/v1/notas?${new URLSearchParams({ etiqueta: e })}`)).corpo).dados).toEqual([]);
+  }
+
+  // Nada de privado em nenhuma resposta (cabeçalhos e corpo), nem quando foi o próprio termo pedido, nem no log.
+  expect(respostas.length).toBeGreaterThan(publicas.length + privadas.length);
+  const log = JSON.stringify(eventos);
+  for (const n of privadas) {
+    const agulhas = { título: n.titulo, descrição: n.descricao, corpo: n.corpo, slug: n.slug, ...Object.fromEntries(n.etiquetas.map((e, i) => [`etiqueta ${i + 1}`, e])) };
+    for (const [o_que, agulha] of Object.entries(agulhas)) {
+      const onde = respostas.filter((r) => r.saida.includes(agulha)).map((r) => `${r.status} ${r.caminho.slice(0, 70)}`);
+      expect.soft(onde, `${o_que} de ${chave(n)} ("${agulha}") em resposta da API`).toEqual([]);
+      expect.soft(log, `${o_que} de ${chave(n)} no log`).not.toContain(agulha);
+    }
+  }
+  expect.soft(respostas.filter((r) => r.saida.includes(COMENTARIO)).map((r) => r.caminho), 'comentário HTML').toEqual([]);
 });

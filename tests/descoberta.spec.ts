@@ -119,7 +119,7 @@ test('rel="me" só em link real de rede (nenhum TODO se declara meu)', async ({ 
   }
 });
 
-test('security.txt só existe com contato real (hoje é TODO, então não existe)', async ({ request }, info) => {
+test('security.txt só existe com contato real', async ({ request }, info) => {
   umaVez(info.project.name);
   const { contatoSeguranca, ehReal } = await import('../src/lib/redes');
   const r = await request.get('/.well-known/security.txt');
@@ -151,4 +151,17 @@ test('man jardim: página nos dois idiomas, ligada no rodapé e no help da palet
   await expect(page.getByRole('option').first()).toContainText('man jardín');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/es\/jardin\/$/);
+});
+
+test('api-catalog (RFC 9727): linkset que aponta o contrato da API, a saúde e a licença', async ({}, info) => {
+  umaVez(info.project.name);
+  // Lido do build: o `astro preview` trata caminho sem extensão como página (trailingSlash) e
+  // não o serve no endereço exato. Em produção o Caddy serve o arquivo, como
+  // application/linkset+json (passo 7).
+  const { readFileSync } = await import('node:fs');
+  const { linkset } = JSON.parse(readFileSync('dist/.well-known/api-catalog', 'utf8'));
+  expect(linkset).toHaveLength(1);
+  expect(linkset[0].anchor).toBe('https://daniloamaral.me/api/v1');
+  expect(linkset[0]['service-desc']).toEqual([{ href: 'https://daniloamaral.me/api/v1/openapi.yaml', type: 'application/yaml' }]);
+  expect(linkset[0].status[0].href).toBe('https://daniloamaral.me/healthz');
 });

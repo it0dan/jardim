@@ -31,7 +31,7 @@ Também entram: arquivos para agentes (`llms.txt` e afins), áudio das notas ger
 - [ ] API, MCP e CLI respondem com o mesmo conteúdo público do site, nos dois idiomas.
 - [ ] Nenhuma interface escreve nada. Publicar continua sendo `git push` (ver Approach).
 - [ ] Nota com `publicar: false` não aparece em nenhuma saída: HTML, Pagefind, API, MCP, CLI, `llms-full.txt`, `.md`, feeds, áudio e logs.
-- [ ] Contrato OpenAPI 3.1 publicado e testado contra a implementação.
+- [ ] Contrato OpenAPI 3.2 publicado e testado contra a implementação.
 - [ ] Servidor MCP conforme a especificação **2026-07-28** (núcleo sem estado), só com ferramentas de leitura.
 - [ ] Cabeçalhos de segurança, CSP estrita e container endurecido, verificados por teste.
 - [ ] Pipeline de CI com portões de segurança, SBOM e imagem assinada.
@@ -69,7 +69,7 @@ Também entram: arquivos para agentes (`llms.txt` e afins), áudio das notas ger
 
 4. **Um núcleo, quatro interfaces.** A lógica de domínio (ler o Índice, buscar, filtrar, montar conexões) fica num módulo único e testado. API, MCP e CLI são adaptadores finos. A CLI consome a API pública por HTTPS; ela não lê o repositório.
 
-5. **Contrato primeiro.** OpenAPI 3.1 escrito antes do código da API; validação de entrada e saída a partir do mesmo esquema (zod ou equivalente já usado no projeto). Ferramentas MCP com esquema de entrada e saída explícitos.
+5. **Contrato primeiro.** OpenAPI 3.2 (versão vigente, conferida em 12/12/2026) escrito antes do código da API, seguindo as convenções da ADR 0013; validação de entrada e saída a partir do mesmo esquema (zod ou equivalente já usado no projeto). Ferramentas MCP com esquema de entrada e saída explícitos.
 
 6. **Áudio no build local, não no servidor.** O Kokoro roda no meu PC por script; o servidor só entrega arquivos prontos. O áudio é marcado como voz sintética no player e nos metadados.
 
@@ -156,6 +156,8 @@ Um passo por sessão. Build e testes no fim de cada um. Um commit por passo.
 - CORS liberado para `GET` sem credenciais.
 - Rate limit por IP no app (token bucket em memória basta: uma instância), além do da borda.
 - Testes de contrato (implementação contra o OpenAPI), testes de propriedade/fuzz nas entradas e teste de vazamento na API.
+- Convenções (ADR 0013): coleções em `{ dados }`, paginação com `paginacao.proximo` e `Link: rel="next"`, ETag forte e `304`, `RateLimit-Policy`/`RateLimit` e `Retry-After`, `about:blank` nos erros que são só semântica HTTP, `414` acima de 2 KiB de URL.
+- O contrato é servido em `GET /api/v1/openapi.yaml` e listado em `/.well-known/api-catalog` (RFC 9727, gerado pelo site). O `type` do erro `400` aponta para `GET /api/v1/problemas/parametro-invalido`.
 
 **4. Servidor MCP.**
 - Transporte HTTP da especificação 2026-07-28, sem estado, em `/mcp`, com o SDK oficial em TypeScript na versão que suporta essa revisão.

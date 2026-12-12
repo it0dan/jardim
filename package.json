@@ -9,20 +9,26 @@
     "preview": "astro preview",
     "sync:marca": "node scripts/sync-marca.mjs",
     "test": "playwright test",
-    "test:update": "playwright test --update-snapshots"
+    "test:update": "playwright test --update-snapshots",
+    "servidor": "node servidor/principal.ts"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.7",
-    "astro": "^7.4.14"
+    "@hono/node-server": "2.1.11",
+    "hono": "4.13.23",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@astrojs/markdown-satteri": "0.4.10",
+    "@astrojs/sitemap": "^3.7.7",
     "@axe-core/playwright": "^4.14.1",
     "@fontsource/bricolage-grotesque": "^5.3.1",
     "@fontsource/inter": "^5.3.1",
     "@fontsource/jetbrains-mono": "^5.3.1",
     "@playwright/test": "^1.65.2",
+    "ajv": "8.20.0",
+    "astro": "^7.4.14",
+    "fast-check": "4.11.0",
     "pagefind": "^1.6.0",
     "satori": "^0.64.3",
     "sharp": "^0.35.6",

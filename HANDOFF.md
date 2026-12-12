@@ -5,7 +5,7 @@ Estado do projeto ao fim da sessão de 12/12/2026. Leia junto com `CLAUDE.md` e 
 ## Onde está
 
 - **Site** (`daniloamaral.me/`, branch `main`):
-  - Build e testes passam: `pnpm build && pnpm test` → 195 passed, 0 failed, 105 skipped (o normal: vários testes rodam só no projeto desktop).
+  - Build e testes passam: `pnpm build && pnpm test` → 221 passed, 0 failed, 157 skipped (o normal: vários testes rodam só no projeto desktop).
   - Sem remote configurado, nada foi enviado. Para publicar: `git remote add origin <url> && git push -u origin main`.
 - **Marca** (`../arq/`, branch `main`): repositório git próprio, também sem remote. É a fonte dos tokens e dos logos; o site copia com `pnpm sync:marca`.
 
@@ -20,8 +20,9 @@ Spec: `spdd/prompt/servidor-jardim.md` (REASONS Canvas). Um passo de Operations 
 | 0 · Desenho (docs, ADRs, ameaças) | feito em 12/12/2026 |
 | 1 · Índice público | feito em 12/12/2026 |
 | 2 · Arquivos para agentes e descoberta | feito em 12/12/2026; texto do `man jardim` aprovado pelo Dan |
-| 3 · API v1 | próximo (começa pelo `openapi/jardim.v1.yaml`, que o Dan revisa antes do código) |
-| 4, 5, 7, 8, 6, 9 | não começados |
+| 3 · API v1 | **feito em 12/12/2026**; contrato OpenAPI 3.2 e dependências aprovados pelo Dan |
+| 4 · Servidor MCP | próximo (conferir a spec MCP 2026-07-28 e o SDK na fonte antes de escrever; perguntar antes de instalar o SDK) |
+| 5, 7, 8, 6, 9 | não começados |
 
 **Feito no passo 0** (sem código):
 - `docs/arquitetura.md`: contexto, contêineres, fluxo de leitura e de publicação, fronteiras de confiança (F1 a F7) e classificação dos dados, com diagramas em Mermaid.
@@ -49,11 +50,22 @@ Spec: `spdd/prompt/servidor-jardim.md` (REASONS Canvas). Um passo de Operations 
 - Testes novos: `tests/saidas-unidade.spec.ts`, `tests/descoberta.spec.ts`; manual incluído no axe, no responsivo e no alvo de toque; vazamento exige que as saídas novas existam antes de varrer.
 - Verificação do spec feita de novo: nota privada temporária não apareceu em nenhuma saída; com o `visivel` quebrado, o teste pegou o vazamento em `llms.txt`, `feed.xml`, `.md` e `llms-full.txt`.
 
+**Feito no passo 3:**
+- Contrato `openapi/jardim.v1.yaml` em **OpenAPI 3.2.0** (pedido do Dan: versão vigente e melhores práticas). Convenções na ADR 0013: envelope `{ dados }`, cursor opaco com `paginacao.proximo` e `Link: rel="next"`, ETag forte e `304`, `RateLimit-Policy`/`RateLimit` e `Retry-After`, `about:blank` nos erros que são só HTTP, `414` acima de 2 KiB, `Deprecation`/`Sunset` para o futuro. O spec foi atualizado de 3.1 para 3.2 antes do código.
+- Servidor em `servidor/` (Node 26 roda o TypeScript direto, sem build): `nucleo.ts` (listar, ler, buscar, projeção campo a campo; será reaproveitado pelo MCP), `entrada.ts` (entrada estrita e cursor), `limites.ts` (balde de fichas por IP, memória limitada), `api.ts` (Hono), `indice.ts` (carrega e confere esquema e hash) e `principal.ts`. Rodar: `pnpm servidor` (padrão `127.0.0.1:8787`, lê `dist/jardim.v1.json`; variáveis no topo de `principal.ts`).
+- Rotas além das do spec, aprovadas: `/api/v1/openapi.yaml`, `/api/v1/problemas/parametro-invalido` e, no site, `/.well-known/api-catalog` (RFC 9727).
+- Dependências (aprovadas, versão exata, todas com 7+ dias de publicação, `pnpm audit --prod` limpo): `hono` 4.13.23 (a 5.0 saiu em 8/12/2026; esperar amadurecer), `@hono/node-server` 2.1.11, `zod` 4.6.7; dev: `ajv` 8.20.0, `fast-check` 4.11.0. `astro` e `@astrojs/sitemap` foram para `devDependencies`. `esquema-indice.ts` usa `zod` direto e caminhos relativos com `.ts`, para o servidor importar.
+- Sem pacote `yaml` direto: os testes leem o contrato com `parseFrontmatter` do Astro (conferido igual ao PyYAML). O esquema oficial da OpenAPI 3.2 (2025-11-23) está em `tests/fixtures/openapi-3.2.schema.json`; o teste troca o único `$dynamicRef` pelo `$ref` equivalente, porque o ajv não resolve `$dynamicRef` direito.
+- Log: só eventos de segurança, em JSON, sem IP e sem valor recebido. O IP vive só na memória do limitador.
+- Testes novos: `tests/api.spec.ts` (contrato com ajv sobre o índice real e o de teste, métodos, CORS, cache, paginação, cursor, entrada, busca, limite, 500, índice adulterado, rotas = contrato, tempo da busca), `tests/api-fuzz.spec.ts` (fast-check) e um terceiro teste em `tests/vazamento.spec.ts` (API sobre as notas de teste: lista, cada nota, busca e etiqueta de cada privada, 404 idêntico ao de slug inventado, log).
+- Verificação do spec: nota privada temporária com título único não apareceu em `dist/`, em nenhuma resposta da API real (`pnpm servidor`) nem no log; com o `visivel` quebrado e com o 404 ecoando o slug, os testes de vazamento falharam; tudo restaurado e a nota apagada.
+
 **Para os próximos passos, lembrar:**
+- Passo 7 (Caddy): proxy de `/api/*` e `/healthz` para o servidor; servir `/.well-known/api-catalog` (sem extensão) como `application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"`. O `astro preview` não serve esse arquivo no endereço exato (trata como página), então o teste lê o arquivo do build.
+- Passo 7: ligar `JARDIM_CABECALHO_IP=cf-connecting-ip` só se o Caddy sobrescrever esse cabeçalho; a API já manda `nosniff`, CSP `default-src 'none'` e CORS, o Caddy soma HSTS e o resto.
+- Passo 9: o runbook precisa dizer que o `security.txt` vence 180 dias depois do último build.
 - Passo 7 (Caddy): servir `.md` como `text/markdown; charset=utf-8`, `.txt` como `text/plain; charset=utf-8` e `feed.xml` como `application/atom+xml`. O `astro preview` serve `.md` com outro tipo; o teste aceita os dois por enquanto.
 - Shell desta máquina: `grep` é o `ugrep`; padrão que começa com `-` precisa de `--`. Não encadeie `pnpm build | grep`: se o grep falhar, o build morre no meio.
-- O esquema usa `astro/zod`. No passo 3 (servidor sem Astro), trocar por `zod` direto, a mesma v4, perguntando antes de instalar.
-- O `astro` vai para `devDependencies` só no passo 3.
 - O `whoami.links` do índice está vazio enquanto `src/lib/redes.ts` tiver `TODO`; o mesmo vale para `rel="me"` e o JSON-LD `Person` no passo 2.
 - No passo 2, `.md`, `llms-full.txt` e feeds devem partir do índice ou de `resolverConexoesMd`, nunca do corpo cru.
 - Dependências novas entram no passo em que forem usadas, sempre perguntando antes (tabela na ADR 0008).

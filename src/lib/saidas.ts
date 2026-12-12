@@ -183,3 +183,19 @@ export function securityTxt(site: string, contato: string, hoje = new Date()): s
     '',
   ].join('\n');
 }
+
+/**
+ * /.well-known/api-catalog (RFC 9727): linkset (RFC 9264) que aponta a API, o contrato e a
+ * saúde do serviço, para clientes e agentes acharem a API sem documentação à parte.
+ */
+export function apiCatalog(site: string): string {
+  const url = (caminho: string) => new URL(caminho, site).href;
+  return `${JSON.stringify({
+    linkset: [{
+      anchor: url('/api/v1'),
+      'service-desc': [{ href: url('/api/v1/openapi.yaml'), type: 'application/yaml' }],
+      status: [{ href: url('/healthz'), type: 'text/plain' }],
+      license: [{ href: 'https://creativecommons.org/licenses/by/4.0/' }],
+    }],
+  }, null, 2)}\n`;
+}
