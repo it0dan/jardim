@@ -10,6 +10,8 @@ interface Props { idioma: Idioma; caminho: string }
 const { idioma, caminho } = Astro.props;
 const t = useTraducoes(idioma);
 const ano = new Date().getFullYear();
+/** Páginas de política: fora do menu, como arquivos na linha de baixo do rodapé. */
+const politicas = ['privacidade', 'acessibilidade'] as const;
 ---
 <footer class="rodape">
   <div class="container--largo rodape__grade">
@@ -26,7 +28,16 @@ const ano = new Date().getFullYear();
     </nav>
     <div class="rodape__fim">
       <p class="mono mudo">© {ano} Danilo Amaral · {t('rodape.feito')}</p>
+      <div class="rodape__acoes">
+      <nav aria-label={t('rodape.politicas')} class="rodape__politicas">
+        <ul role="list">
+          {politicas.map((chave) => (
+            <li><a href={rota(chave, idioma)} title={nomesRotas[chave][idioma].menu}><RotuloComando cmd={`${nomesRotas[chave][idioma].pasta}.md`} nome={nomesRotas[chave][idioma].menu} /></a></li>
+          ))}
+        </ul>
+      </nav>
       <a href="#conteudo" class="rodape__topo mono"><Icone nome="seta-cima" tamanho={16} />head<span class="sr-only"> · {t('rodape.topo')}</span></a>
+      </div>
     </div>
   </div>
 </footer>
@@ -47,6 +58,11 @@ const ano = new Date().getFullYear();
     grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--espaco-xs);
     padding-block-start: var(--espaco-s); border-block-start: 1px dashed var(--line); font-size: var(--passo--1);
   }
+  /* Políticas e "head" andam juntos: quando a linha quebra, os dois descem lado a lado. */
+  .rodape__acoes { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--espaco-m); flex: 1 1 auto; @media (width >= 48rem) { flex-grow: 0; } }
+  .rodape__politicas ul { display: flex; flex-wrap: wrap; gap: 0 var(--espaco-s); margin: 0; }
+  .rodape__politicas a { display: inline-flex; align-items: center; min-block-size: var(--alvo); color: var(--ink-muted); text-decoration: none; }
+  .rodape__politicas a:hover { color: var(--ink); }
   .rodape__topo { display: inline-flex; align-items: center; gap: 6px; min-block-size: var(--alvo); color: var(--ink-muted); text-decoration: none; }
   .rodape__topo:hover { color: var(--ink); }
 </style>
