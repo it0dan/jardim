@@ -19,7 +19,7 @@ const { idioma, alternativas, atual, caminhoAtual } = Astro.props;
 const t = useTraducoes(idioma);
 
 const mapa: NoDaArvore[] = menu.map((chave) => ({
-  nome: nomesRotas[chave][idioma].pasta,
+  nome: nomesRotas[chave][idioma].jardim,
   href: rota(chave, idioma),
   atual: chave === atual && caminhoAtual === rota(chave, idioma),
   filhos: chave === 'textos' ? arvoreDosTextos(idioma, caminhoAtual) : undefined,
@@ -37,7 +37,7 @@ const mapa: NoDaArvore[] = menu.map((chave) => ({
     {(['inicio', 'palestras'] as const).map((chave) => (
       <a href={rota(chave, idioma)} aria-current={chave === atual ? 'page' : undefined}>
         <Icone nome={chave} tamanho={20} />
-        <RotuloComando cmd={nomesRotas[chave][idioma].cmd} nome={nomesRotas[chave][idioma].menu} />
+        <RotuloComando cmd={nomesRotas[chave][idioma].cmd} arg={nomesRotas[chave][idioma].arg} nome={nomesRotas[chave][idioma].menu} />
       </a>
     ))}
   </nav>
@@ -84,8 +84,10 @@ const mapa: NoDaArvore[] = menu.map((chave) => ({
   .gaveta__topo h2 { font-family: var(--font-mono); font-size: var(--passo-0); font-weight: 400; color: var(--ink); margin-inline-end: auto; letter-spacing: 0; }
   .gaveta__fechar { display: grid; place-items: center; inline-size: var(--alvo); block-size: var(--alvo); border-radius: var(--radius-pilula); color: var(--ink-muted); }
   .gaveta__fechar:hover { background: var(--surface); color: var(--ink); }
-  .gaveta__atalhos { display: grid; grid-template-columns: 1fr 1fr; gap: var(--espaco-2xs); }
+  /* flex-wrap: lado a lado quando cabem; "git log --colheita" desce para a própria linha em vez de quebrar no meio */
+  .gaveta__atalhos { display: flex; flex-wrap: wrap; gap: var(--espaco-2xs); }
   .gaveta__atalhos a {
+    flex: 1 1 auto; white-space: nowrap; padding-inline: var(--espaco-s);
     display: flex; align-items: center; justify-content: center; gap: var(--espaco-2xs); min-block-size: var(--alvo);
     border: 1px solid var(--line); border-radius: var(--radius-pilula); color: var(--ink); text-decoration: none; font-size: var(--passo--1);
   }

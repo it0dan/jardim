@@ -32,7 +32,7 @@ const itens: Item[] = [
           <a href={rota(item.chave, idioma)} aria-current={item.chave === atual ? 'page' : undefined} data-chave={item.chave}>
             <Folha tamanho={8} animacao="brota" class="barra__folha" />
             <Icone nome={item.chave} tamanho={24} />
-            <RotuloComando cmd={nomesRotas[item.chave][idioma].cmd} nome={nomesRotas[item.chave][idioma].menu} />
+            <RotuloComando cmd={nomesRotas[item.chave][idioma].jardim} nome={nomesRotas[item.chave][idioma].menu} />
           </a>
         ) : item.alvo === 'paleta' ? (
           <button type="button" commandfor="paleta" command="show-modal" data-abre-paleta>
@@ -76,4 +76,6 @@ const itens: Item[] = [
   :global(.barra__folha) { position: absolute; inset-block-start: 6px; inset-inline-start: calc(50% + 10px); visibility: hidden; }
   a[aria-current='page'] :global(.barra__folha), a[data-na-tela] :global(.barra__folha) { visibility: visible; }
   a:active, button:active { scale: 0.94; }
+  /* Celular estreito: "jardineiro" (10 caracteres em mono) não encosta no vizinho; o tamanho continua 13px. */
+  @media (width < 25rem) { :global(.barra .mono) { letter-spacing: -0.06em; } }
 </style>

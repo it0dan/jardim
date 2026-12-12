@@ -29,8 +29,8 @@ const fmtLogin = (opcoes: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat
 const loginDia = fmtLogin({ weekday: 'short', month: 'short', day: '2-digit' });
 const loginHora = fmtLogin({ hour: '2-digit', minute: '2-digit', hour12: false });
 const mapa = menu.map((chave) => ({
-  nome: nomesRotas[chave][idioma].pasta,
-  nota: nomesRotas[chave][idioma].nota,
+  nome: nomesRotas[chave][idioma].jardim,
+  nota: nomesRotas[chave][idioma].cmd,
   href: rota(chave, idioma),
   filhos: [],
 }));
