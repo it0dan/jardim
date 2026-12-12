@@ -37,7 +37,7 @@ const mapa: NoDaArvore[] = menu.map((chave) => ({
     {(['inicio', 'palestras'] as const).map((chave) => (
       <a href={rota(chave, idioma)} aria-current={chave === atual ? 'page' : undefined}>
         <Icone nome={chave} tamanho={20} />
-        <RotuloComando cmd={nomesRotas[chave][idioma].cmd} arg={nomesRotas[chave][idioma].arg} nome={nomesRotas[chave][idioma].menu} />
+        <RotuloComando cmd={nomesRotas[chave][idioma].cmd} nome={nomesRotas[chave][idioma].menu} />
       </a>
     ))}
   </nav>

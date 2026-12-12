@@ -56,23 +56,19 @@ test('tema escolhido persiste entre páginas', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-tema', 'raiz-claro');
 });
 
-test('menu do topo: comando + jardim no desktop, só o argumento no tablet (pt e es)', async ({ page }, info) => {
+test('menu do topo: só o comando, com o rótulo do jardim na dica (pt e es)', async ({ page }, info) => {
   test.skip(info.project.name === 'celular', 'menu do topo é do tablet em diante');
-  const completo = info.project.name === 'desktop'; // 1440px >= 75rem
   const casos = [
-    { url: '/pt/', rotulo: 'Navegação principal', cmd: ['whoami', 'ls', 'git log', 'ping'], arg: ['--jardineiro', 'canteiro/', '--colheita', 'polen'], textos: '/pt/textos/' },
-    { url: '/es/', rotulo: 'Navegación principal', cmd: ['whoami', 'ls', 'git log', 'ping'], arg: ['--jardinero', 'cantero/', '--cosecha', 'polen'], textos: '/es/textos/' },
+    { url: '/pt/', rotulo: 'Navegação principal', dicas: ['whoami --jardineiro', 'ls canteiro/', 'git log --colheita', 'ping polen'], textos: '/pt/textos/' },
+    { url: '/es/', rotulo: 'Navegación principal', dicas: ['whoami --jardinero', 'ls cantero/', 'git log --cosecha', 'ping polen'], textos: '/es/textos/' },
   ];
   for (const c of casos) {
     await page.goto(c.url);
     const topo = page.locator('.navbar').getByRole('navigation', { name: c.rotulo });
     const visivel = await topo.locator('a > .mono').evaluateAll((els) => els.map((e) => (e as HTMLElement).innerText.trim()));
-    expect(visivel).toEqual(c.arg.map((a, i) => (completo ? `${c.cmd[i]} ${a}` : a)));
-    await expect(topo.getByRole('link', { name: new RegExp(c.arg[1]) })).toHaveAttribute('href', c.textos);
-    // Uma linha só: nenhum rótulo quebra.
-    for (const link of await topo.getByRole('link').all()) {
-      expect((await link.boundingBox())!.height).toBeLessThanOrEqual(48);
-    }
+    expect(visivel).toEqual(['whoami', 'ls', 'git log', 'ping']);
+    expect(await topo.getByRole('link').evaluateAll((as) => as.map((a) => a.getAttribute('title')))).toEqual(c.dicas.map((d) => `$ ${d}`));
+    await expect(topo.getByRole('link', { name: /^ls/ })).toHaveAttribute('href', c.textos);
   }
 });
 

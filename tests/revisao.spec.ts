@@ -56,11 +56,11 @@ test('og:image e twitter:image absolutos, PNG 1200×630 gerado', async ({ page }
   }
 });
 
-test('barra inferior: jardineiro, canteiro, grep, polen, tree; destaque só no item atual', async ({ page }, info) => {
+test('barra inferior: whoami, ls, grep, ping, tree; destaque só no item atual', async ({ page }, info) => {
   test.skip(info.project.name !== 'celular');
   await page.goto('/pt/textos/');
   const barra = page.getByRole('navigation', { name: 'Navegação rápida' });
-  await expect(barra.locator('li')).toHaveText([/jardineiro/, /canteiro/, /grep/, /polen/, /tree/]);
+  await expect(barra.locator('li')).toHaveText([/whoami/, /ls/, /grep/, /ping/, /tree/]);
   const cores = await barra.locator('a, button').evaluateAll((els) => els.map((e) => getComputedStyle(e).color));
   const atual = await barra.locator('[aria-current="page"]').evaluate((e) => getComputedStyle(e).color);
   expect(cores.filter((c) => c === atual)).toHaveLength(1);

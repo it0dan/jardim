@@ -20,7 +20,7 @@ const ano = new Date().getFullYear();
     <nav aria-label={t('nav.rotulo')} class="rodape__nav">
       <ul role="list">
         {menu.map((chave) => (
-          <li><a href={rota(chave, idioma)} title={nomesRotas[chave][idioma].menu}><RotuloComando cmd={nomesRotas[chave][idioma].cmd} arg={nomesRotas[chave][idioma].arg} nome={nomesRotas[chave][idioma].menu} /></a></li>
+          <li><a href={rota(chave, idioma)} title={nomesRotas[chave][idioma].menu}><RotuloComando cmd={nomesRotas[chave][idioma].cmd} nome={nomesRotas[chave][idioma].menu} /></a></li>
         ))}
       </ul>
     </nav>
