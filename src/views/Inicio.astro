@@ -187,6 +187,8 @@ const mapa = menu.map((chave) => ({
 </style>
 
 <script>
+  import '@/scripts/secao-atual';
+
   // "Last login" com a hora de agora, no fuso de quem visita.
   const agora = new Date();
   const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', o).format(agora).replace(',', '');

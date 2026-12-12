@@ -90,3 +90,19 @@ test('home desce na ordem do menu: sobre, textos, palestras, contato (pt e es)',
     }
   }
 });
+
+test('na home, o item do menu acende quando a seção dele está na tela', async ({ page }, info) => {
+  await page.goto('/pt/');
+  // Celular: barra inferior (sobre, textos, contato). Tablet em diante: menu do topo.
+  const menu = page.locator(info.project.name === 'celular' ? '.barra' : '.navbar__nav');
+  const secao = info.project.name === 'celular' ? 'contato' : 'palestras';
+  await expect(menu.locator('[data-na-tela]')).toHaveCount(0); // no topo, nada aceso
+  // Topo da seção a 30% da altura da tela (acima da linha de 45% que decide).
+  await page.locator(`main [data-secao="${secao}"]`).first().evaluate((s) => scrollTo(0, s.getBoundingClientRect().top + scrollY - innerHeight * 0.3));
+  await expect(menu.locator('[data-na-tela]')).toHaveCount(1);
+  await expect(menu.locator(`[data-chave="${secao}"]`)).toHaveAttribute('data-na-tela', '');
+  await expect(menu.locator('[aria-current="page"]')).toHaveCount(0); // a página atual continua sendo a home
+  // No fim da página acende a última seção (Contato), mesmo em tela alta.
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  await expect(menu.locator('[data-chave="contato"]')).toHaveAttribute('data-na-tela', '');
+});

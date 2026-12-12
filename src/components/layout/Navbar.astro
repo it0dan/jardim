@@ -29,8 +29,8 @@ const t = useTraducoes(idioma);
       <ul role="list">
         {menu.map((chave) => (
           <li>
-            <a href={rota(chave, idioma)} aria-current={chave === atual ? 'page' : undefined} title={`$ ${nomesRotas[chave][idioma].cmd}`}>
-              {chave === atual && <Folha tamanho={10} animacao="brota" class="navbar__folha" />}
+            <a href={rota(chave, idioma)} aria-current={chave === atual ? 'page' : undefined} title={`$ ${nomesRotas[chave][idioma].cmd}`} data-chave={chave}>
+              <Folha tamanho={10} animacao="brota" class="navbar__folha" />
               <RotuloComando cmd={`${nomesRotas[chave][idioma].pasta}/`} nome={nomesRotas[chave][idioma].menu} />
             </a>
           </li>
@@ -106,8 +106,12 @@ const t = useTraducoes(idioma);
     color: var(--ink-muted); text-decoration: none; font-size: var(--passo--1); white-space: nowrap;
     transition: color var(--duracao-rapida), background-color var(--duracao-rapida);
     @media (hover: hover) { &:hover { color: var(--ink); background: var(--surface); } }
-    &[aria-current='page'] { color: var(--accent); }
+    &[aria-current='page'], &[data-na-tela] { color: var(--accent); }
   }
+  /* A folha marca a página atual ou, na home, a seção que está na tela (scripts/secao-atual.ts). */
+  .navbar__nav a:not([aria-current='page'], [data-na-tela]) :global(.navbar__folha) { display: none; }
+  /* Fora do fluxo, no respiro à esquerda do rótulo: acender não empurra os outros itens. */
+  .navbar__nav a :global(.navbar__folha) { position: absolute; inset-inline-start: 2px; inset-block-start: calc(50% - 5px); }
   /* Tablet: os rótulos de pasta (sobre-mi/, contacto/…) ocupam mais espaço; a busca fica só no ícone, como no celular. */
   @media (48rem <= width < 64rem) {
     .navbar__busca :global(.a-partir-tablet) { display: none; }

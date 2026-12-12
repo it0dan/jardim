@@ -29,7 +29,7 @@ const itens: Item[] = [
     {itens.map((item) => (
       <li>
         {item.tipo === 'pagina' ? (
-          <a href={rota(item.chave, idioma)} aria-current={item.chave === atual ? 'page' : undefined}>
+          <a href={rota(item.chave, idioma)} aria-current={item.chave === atual ? 'page' : undefined} data-chave={item.chave}>
             <Folha tamanho={8} animacao="brota" class="barra__folha" />
             <Icone nome={item.chave} tamanho={24} />
             <RotuloComando cmd={nomesRotas[item.chave][idioma].cmd} nome={nomesRotas[item.chave][idioma].menu} />
@@ -71,9 +71,9 @@ const itens: Item[] = [
     color: var(--ink-muted); text-decoration: none; font-size: 0.8125rem; letter-spacing: 0;
     transition: color var(--duracao-rapida);
   }
-  a[aria-current='page'] { color: var(--accent); }
-  a[aria-current='page'] :global(.icone) { color: var(--primary); }
+  a[aria-current='page'], a[data-na-tela] { color: var(--accent); }
+  a[aria-current='page'] :global(.icone), a[data-na-tela] :global(.icone) { color: var(--primary); }
   :global(.barra__folha) { position: absolute; inset-block-start: 6px; inset-inline-start: calc(50% + 10px); visibility: hidden; }
-  a[aria-current='page'] :global(.barra__folha) { visibility: visible; }
+  a[aria-current='page'] :global(.barra__folha), a[data-na-tela] :global(.barra__folha) { visibility: visible; }
   a:active, button:active { scale: 0.94; }
 </style>
