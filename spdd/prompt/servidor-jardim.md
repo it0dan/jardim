@@ -31,8 +31,8 @@ Também entram: arquivos para agentes (`llms.txt` e afins), áudio das notas ger
 - [ ] API, MCP e CLI respondem com o mesmo conteúdo público do site, nos dois idiomas.
 - [ ] Nenhuma interface escreve nada. Publicar continua sendo `git push` (ver Approach).
 - [ ] Nota com `publicar: false` não aparece em nenhuma saída: HTML, Pagefind, API, MCP, CLI, `llms-full.txt`, `.md`, feeds, áudio e logs.
-- [ ] Contrato OpenAPI 3.2 publicado e testado contra a implementação.
-- [ ] Servidor MCP conforme a especificação **2026-07-28** (núcleo sem estado), só com ferramentas de leitura.
+- [x] Contrato OpenAPI 3.2 publicado e testado contra a implementação.
+- [x] Servidor MCP conforme a especificação **2026-07-28** (núcleo sem estado), só com ferramentas de leitura.
 - [ ] Cabeçalhos de segurança, CSP estrita e container endurecido, verificados por teste.
 - [ ] Pipeline de CI com portões de segurança, SBOM e imagem assinada.
 - [ ] `docs/` com arquitetura, ADRs, modelo de ameaças e runbook.
@@ -167,6 +167,7 @@ Um passo por sessão. Build e testes no fim de cada um. Um commit por passo.
 - Descoberta pelo mecanismo da especificação vigente; se houver padrão de *server card* ou registry oficial, siga-o.
 - Autorização: a especificação permite servidor sem autorização. Este servidor é público e só de leitura, e isso fica registrado em ADR. Deixe o desenho pronto (documentado, não implementado) para OAuth 2.1 com metadados de recurso protegido (RFC 9728) caso um dia exista ferramenta não pública.
 - Testes: conformidade com a especificação (inspector ou suíte oficial, se houver), teste de vazamento no MCP, limites de entrada.
+- Decisões aprovadas na implementação (ADRs 0009, 0015 e 0016): `@modelcontextprotocol/server@2.4.0` (SDK v2 modular, Apache-2.0, sem `@modelcontextprotocol/hono`); modo `2026-07-28` estrito (`legacy: 'reject'`, sem fallback `2025-11-25` e sem `subscriptions/listen`); `Host`/`Origin` validados com `403`, corpo ≤ 16 KiB (`413`), saída ≤ 64 KiB, descrições em `pt` com equivalentes `es`, anotações `readOnlyHint`/`idempotentHint` e `openWorldHint: false`; descoberta em tempo de execução por `server/discover` e fora de banda pela SEP-2127 (`/.well-known/ai-catalog.json` no site → `GET /mcp/server-card` no servidor, sem listar primitivas).
 
 **5. CLI `arq`.**
 - Comandos espelhando a marca: `arq whoami`, `arq tree`, `arq ls [pilar]`, `arq cat <slug>`, `arq grep <termo>`, `arq man jardim`, `arq --lang es`.

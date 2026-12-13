@@ -20,7 +20,8 @@ Formato: [MADR](https://adr.github.io/madr/) curto, em português.
 | [0012](0012-markdown-publico-conservador.md) | Markdown público tratado de forma conservadora, sem parser | aceita |
 | [0013](0013-convencoes-da-api.md) | Convenções da API REST: OpenAPI 3.2 e padrões HTTP da IETF | aceita |
 | [0014](0014-dependencias-versao-exata-e-quarentena.md) | Dependências de produção com versão exata e 7 dias de quarentena | aceita |
-| [0015](0015-sdk-mcp-v2-e-descoberta.md) | Servidor MCP estrito na revisão 2026-07-28, SDK v2 modular e Server Card (SEP-2127) | aceita |
+| [0015](0015-sdk-mcp-v2-e-descoberta.md) | Servidor MCP estrito na revisão 2026-07-28 com o SDK v2 modular | aceita |
+| [0016](0016-descoberta-mcp-server-card.md) | Descoberta fora de banda do MCP com Server Card (SEP-2127) | aceita |
 
 ## Modelo
 

@@ -1,6 +1,6 @@
 # Arquitetura do jardim servido
 
-> Estado: **desenho** (passo 0 de `spdd/prompt/servidor-jardim.md`). Nada daqui está no ar ainda; cada seção diz em que passo vira código.
+> Estado: **em implementação** (passos 0 a 4 de `spdd/prompt/servidor-jardim.md` concluídos no repositório; passos 5 a 9 pendentes, ainda sem deploy em produção). Cada seção indica em que passo nasce.
 
 O daniloamaral.me começou como um site estático. Ele vai virar um **jardim servido**: o mesmo conteúdo público, lido por quatro portas diferentes, e nenhuma delas escreve nada.
 
@@ -93,7 +93,7 @@ flowchart TB
   internet --> audio
 ```
 
-- **Caddy** entrega o `dist/` (site, `.md`, feeds, `llms.txt`, `jardim.v1.json`) e põe os cabeçalhos de segurança (HSTS, CSP, `frame-ancestors`…). Faz proxy só de `/api/*` e `/mcp` para o servidor. Passo 7.
+- **Caddy** entrega o `dist/` (site, `.md`, feeds, `llms.txt`, `jardim.v1.json`, `/.well-known/*`) e põe os cabeçalhos de segurança (HSTS, CSP, `frame-ancestors`…). Faz proxy só de `/api/*`, `/mcp` (e `/mcp/server-card`) e `/healthz` para o servidor. Passo 7.
 - **servidor/** é um processo Node com Hono ([ADR 0008](adr/0008-servidor-separado-em-hono.md)). Lê o `jardim.v1.json` uma vez ao subir e responde da memória. Não tem banco, não escreve em disco, não chama nenhuma URL externa. Passos 3 e 4.
 - **CLI `arq`** não aparece no diagrama porque roda na máquina de quem usa: é um cliente da API pública por HTTPS. Passo 5.
 - **Áudio** fica fora da VM, num bucket compatível com S3 atrás da Cloudflare, em subdomínio próprio ([ADR 0006](adr/0006-audio-gerado-localmente.md)). Passo 6.
