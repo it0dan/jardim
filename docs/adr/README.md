@@ -25,6 +25,7 @@ Formato: [MADR](https://adr.github.io/madr/) curto, em português.
 | [0017](0017-csp-do-site.md) | CSP do site: hashes no `<meta>` pelo Astro, complemento em cabeçalho no Caddy | aceita |
 | [0018](0018-empacotamento-e-runtime.md) | Empacotamento: duas imagens mínimas, sem root, sem porta no host | aceita |
 | [0019](0019-jwt-do-access-com-hono.md) | Validação do JWT do Access com os utilitários do Hono, sem dependência nova | aceita |
+| [0020](0020-ci-cd-com-portoes.md) | CI/CD: portões no GitHub Actions, imagens no GHCR assinadas pelo próprio workflow | aceita |
 
 ## Modelo
 

@@ -1,0 +1,143 @@
+# Publicação das imagens do jardim (passo 8, ADRs 0007 e 0020). Só roda em push para main.
+#
+# 1. Roda todos os portões (portoes.yml). Qualquer falha para tudo.
+# 2. Num job separado, o ÚNICO com permissão de escrita no registro e de pedir token OIDC, e que não instala
+#    nenhuma dependência no runner: constrói as duas imagens (o build roda isolado no BuildKit), confere o
+#    conteúdo (BUILD-I1), gera SBOM, envia por digest, assina com cosign keyless, atesta SBOM e proveniência
+#    SLSA v1 e confere tudo exatamente como a VM confere (deploy/vm/atualizar.sh).
+# 3. Só então move a tag <ramo> (main), que é o que a VM baixa. A tag main nunca aponta para imagem sem assinatura.
+#
+# A identidade do certificado é https://github.com/<dono>/<repo>/.github/workflows/publicar.yml@refs/heads/main:
+# renomear este arquivo, ou assinar num workflow reutilizável, quebra o deploy (a VM recusa).
+name: publicar
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: publicar-main
+  cancel-in-progress: false
+
+jobs:
+  portoes:
+    # Sintaxe self-repository (GitHub, jul/2026): não depende do que estiver no disco do runner.
+    uses: $/.github/workflows/portoes.yml
+    permissions:
+      contents: read # ler o código
+      actions: read # CodeQL lê os metadados da execução
+      security-events: write # CodeQL envia o resultado para a aba Security
+
+  imagens:
+    name: construir, assinar e publicar as imagens
+    needs: portoes
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read # ler o código
+      packages: write # enviar as imagens e as assinaturas para o GHCR
+      id-token: write # token OIDC de curta duração para o cosign keyless (sem chave guardada)
+    env:
+      RAMO: main
+      EMISSOR: https://token.actions.githubusercontent.com
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v3.1.6
+
+      - name: construir as duas imagens
+        run: |
+          for alvo in servidor site; do
+            docker build -f deploy/Containerfile --target "$alvo" --pull=false \
+              --provenance=false --sbom=false -t "jardim-$alvo:ci" .
+          done
+
+      - name: conferir o conteúdo das imagens (BUILD-I1)
+        run: deploy/ci/conferir-imagens.sh jardim-servidor:ci jardim-site:ci
+
+      - name: exportar as imagens para o SBOM
+        run: |
+          mkdir -p sbom
+          for alvo in servidor site; do docker save -o "sbom/$alvo.tar" "jardim-$alvo:ci"; done
+      - name: SBOM do servidor (CycloneDX)
+        uses: docker://anchore/syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a
+        with:
+          args: scan docker-archive:sbom/servidor.tar --output cyclonedx-json=sbom/servidor.cdx.json
+      - name: SBOM do site (CycloneDX)
+        uses: docker://anchore/syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a
+        with:
+          args: scan docker-archive:sbom/site.tar --output cyclonedx-json=sbom/site.cdx.json
+
+      - name: entrar no registro (GHCR, token do próprio workflow)
+        env:
+          TOKEN: ${{ github.token }}
+        run: printf '%s' "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+
+      - name: enviar por digest, assinar, atestar e conferir
+        run: |
+          set -euo pipefail
+          REGISTRO="ghcr.io/${GITHUB_REPOSITORY,,}"
+          IDENTIDADE="${GITHUB_SERVER_URL}/${GITHUB_WORKFLOW_REF}"
+          ESPERADA="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/.github/workflows/publicar.yml@refs/heads/${RAMO}"
+          # A identidade que vai no certificado tem que ser a que a VM exige.
+          [ "$IDENTIDADE" = "$ESPERADA" ] || { echo "identidade inesperada: $IDENTIDADE"; exit 1; }
+
+          # Proveniência SLSA v1, no formato de build do GitHub Actions: de qual repositório, commit,
+          # workflow e execução a imagem saiu.
+          jq -n \
+            --arg repo "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
+            --arg ref "$GITHUB_REF" --arg sha "$GITHUB_SHA" \
+            --arg workflow "$IDENTIDADE" --arg evento "$GITHUB_EVENT_NAME" \
+            --arg repo_id "$GITHUB_REPOSITORY_ID" --arg dono_id "$GITHUB_REPOSITORY_OWNER_ID" \
+            --arg runner "$RUNNER_ENVIRONMENT" \
+            --arg execucao "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/attempts/${GITHUB_RUN_ATTEMPT}" \
+            '{
+              buildDefinition: {
+                buildType: "https://actions.github.io/buildtypes/workflow/v1",
+                externalParameters: { workflow: { ref: $ref, repository: $repo, path: ".github/workflows/publicar.yml" } },
+                internalParameters: { github: { event_name: $evento, repository_id: $repo_id, repository_owner_id: $dono_id, runner_environment: $runner } },
+                resolvedDependencies: [ { uri: ("git+" + $repo + "@" + $ref), digest: { gitCommit: $sha } } ]
+              },
+              runDetails: {
+                builder: { id: $workflow },
+                metadata: { invocationId: $execucao }
+              }
+            }' > proveniencia.json
+
+          for alvo in servidor site; do
+            docker tag "jardim-$alvo:ci" "$REGISTRO/$alvo:sha-$GITHUB_SHA"
+            docker push --quiet "$REGISTRO/$alvo:sha-$GITHUB_SHA"
+            digests="$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$REGISTRO/$alvo:sha-$GITHUB_SHA")"
+            imagem="$(grep -m1 -E "^${REGISTRO}/${alvo}@sha256:[0-9a-f]{64}$" <<< "$digests")"
+            echo "$alvo: $imagem"
+
+            cosign sign --yes "$imagem"
+            cosign attest --yes --type slsaprovenance1 --predicate proveniencia.json "$imagem"
+            cosign attest --yes --type cyclonedx --predicate "sbom/$alvo.cdx.json" "$imagem"
+
+            # A mesma conferência da VM; se não passar aqui, não passaria lá.
+            cosign verify --certificate-identity "$ESPERADA" --certificate-oidc-issuer "$EMISSOR" "$imagem" > /dev/null
+            cosign verify-attestation --type slsaprovenance1 \
+              --certificate-identity "$ESPERADA" --certificate-oidc-issuer "$EMISSOR" "$imagem" > /dev/null
+            cosign verify-attestation --type cyclonedx \
+              --certificate-identity "$ESPERADA" --certificate-oidc-issuer "$EMISSOR" "$imagem" > /dev/null
+
+            echo "$alvo $imagem" >> conferidas.txt
+          done
+
+          # Só com as duas conferidas, a tag do ramo (a que a VM baixa) passa a apontar para elas.
+          while read -r alvo imagem; do
+            docker tag "jardim-$alvo:ci" "$REGISTRO/$alvo:$RAMO"
+            docker push --quiet "$REGISTRO/$alvo:$RAMO"
+            echo "- \`$REGISTRO/$alvo:$RAMO\` → \`$imagem\`" >> "$GITHUB_STEP_SUMMARY"
+          done < conferidas.txt
+
+      - name: sair do registro
+        if: always()
+        run: docker logout ghcr.io

@@ -1,0 +1,21 @@
+# Exceções do osv-scanner (portão "dependencias" em .github/workflows/portoes.yml).
+# Toda exceção tem motivo e data de validade: vencida, o portão volta a falhar e a decisão é refeita.
+# Aprovado pelo Dan em 13/12/2026 (ADR 0020).
+
+# css-what 7.0.0 (astro -> svgo -> css-what), dependência só de build (dev). Fica fora das duas
+# imagens finais; o svgo só processa os SVGs do próprio repositório. A correção (8.1.0) é major
+# e o svgo 4.1.0, o mais recente, ainda exige ^7. Quando o svgo ou o astro atualizarem, o Renovate abre o PR.
+[[IgnoredVulns]]
+id = "GHSA-2xp8-p559-r942"
+ignoreUntil = 2027-01-27
+reason = "css-what so no build (astro > svgo), entrada so dos SVGs do repositorio; sem correcao compativel com o svgo 4.1.0"
+
+[[IgnoredVulns]]
+id = "GHSA-4x64-245j-54h4"
+ignoreUntil = 2027-01-27
+reason = "css-what so no build (astro > svgo), entrada so dos SVGs do repositorio; sem correcao compativel com o svgo 4.1.0"
+
+[[IgnoredVulns]]
+id = "GHSA-9j36-46c5-8qff"
+ignoreUntil = 2027-01-27
+reason = "css-what so no build (astro > svgo), entrada so dos SVGs do repositorio; sem correcao compativel com o svgo 4.1.0"

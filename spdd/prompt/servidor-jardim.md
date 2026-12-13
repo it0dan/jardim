@@ -208,6 +208,10 @@ Um passo por sessão. Build e testes no fim de cada um. Um commit por passo.
 - SBOM (CycloneDX ou SPDX), imagem assinada com cosign keyless e atestado de proveniência.
 - Dependabot ou Renovate para dependências e actions.
 - Nada de segredo em log.
+- Decisões aprovadas na implementação (13/12/2026; ADR 0020): CodeQL, Renovate, GHCR, osv-scanner e gitleaks (escolha do Dan); shellcheck e zizmor (a meu critério, "sem exagero, mas com segurança robusta"); harden-runner fora.
+  - `portoes.yml` (PR, segunda de manhã e chamado pelo `publicar.yml`) e `publicar.yml` (só push para `main`; o nome do arquivo é a identidade que a VM exige). Ferramentas como imagem `docker://` por digest; só quatro actions, por SHA.
+  - O job que publica não instala nada no runner. Ele constrói, confere por dentro (`deploy/ci/conferir-imagens.sh`), gera SBOM (syft), envia por digest, assina e atesta (SLSA v1 montado com `jq` + `cosign attest --type slsaprovenance1`, e `cyclonedx`), confere como a VM e só então move a tag `main`.
+  - Renovate com 7 dias e data obrigatória, major com aprovação, sem *automerge*. Exceções do osv-scanner em `osv-scanner.toml` com validade ≤ 90 dias (a primeira: `css-what`, até 27/01/2027, aprovada pelo Dan).
 
 **9. Governança e documentação final.**
 - `SECURITY.md` (como reportar, escopo, prazos).

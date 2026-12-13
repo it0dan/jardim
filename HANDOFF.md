@@ -1,27 +1,21 @@
 # HANDOFF
 
-Estado do projeto ao fim da sessão de 13/12/2026. Leia junto com `CLAUDE.md` e `AGENTS.md`.
+Estado do projeto ao fim da sessão de 13/12/2026 (passos 7 e 8). Leia junto com `CLAUDE.md` e `AGENTS.md`.
 
-## Como retomar (próxima sessão: passo 8, CI/CD com portões de segurança)
+## Como retomar (próxima sessão: passo 6, áudio com Kokoro)
 
-1. Leia este arquivo, `CLAUDE.md`, `AGENTS.md` e, no spec `spdd/prompt/servidor-jardim.md`, o passo **8** de Operations, as Norms e os **Safeguards**. **Só escreva arquivos** (`.github/workflows/`, configuração do Dependabot ou Renovate): não crie repositório, não configure nada no GitHub nem no registro, não faça push.
-2. Confira o ambiente: `source ~/.nvm/nvm.sh && nvm use && pnpm build && pnpm test` (esperado: 261 passed, 0 failed, 240 skipped; o teste ao vivo de `tests/deploy.spec.ts` é pulado sem `JARDIM_TESTE_ORIGEM`). Último commit: o do passo 7. Nada foi enviado para remote.
-3. O que o passo 8 entrega (spec), já amarrado ao que o 7 deixou:
-   - Actions fixadas por SHA, permissões mínimas por job, OIDC; `pnpm install --frozen-lockfile`.
-   - Portões: `pnpm build`, `pnpm test` (inclui o vazamento), auditoria de dependências (osv-scanner ou equivalente), varredura de segredos (gitleaks ou equivalente), análise estática (CodeQL ou Semgrep).
-   - Construir as duas imagens de `deploy/Containerfile` (`--target servidor` e `--target site`), subir a pilha do compose com a sobreposição de teste (veja `deploy/README.md`) e rodar `tests/deploy.spec.ts` com `JARDIM_TESTE_ORIGEM`; listar os arquivos da imagem do servidor e falhar se aparecer `src/content` ou nota de teste (BUILD-I1).
-   - SBOM, assinatura cosign keyless e atestado de proveniência SLSA das duas imagens, publicadas como `<REGISTRO>/servidor:<ramo>` e `<REGISTRO>/site:<ramo>`. A identidade do workflow tem que bater com o que `deploy/vm/atualizar.sh` exige: `https://github.com/<REPO_GITHUB>/<WORKFLOW>@refs/heads/<RAMO>` (sugestão: `.github/workflows/publicar.yml`) e `cosign verify-attestation --type slsaprovenance1`.
-   - Dependabot ou Renovate para npm, actions e as bases do Containerfile (fixadas por digest), respeitando os 7 dias da ADR 0014.
-4. Antes de escrever: conferir na fonte as versões e os SHAs atuais das actions e das ferramentas, e **perguntar ao Dan** quais ferramentas adotar (osv-scanner, gitleaks, CodeQL ou Semgrep, Dependabot ou Renovate) e qual registro usar (GHCR sugerido).
-5. Fechar o passo como nos anteriores: modelo de ameaças (linhas `SUP-*`), este HANDOFF, `CLAUDE.md` se algo mudar, ADR se houver decisão nova, um commit, sem push.
-6. Depois do 8, a ordem segue: 6 (áudio), 9 (docs finais, privacidade, licenças). Um passo por sessão.
+1. Leia este arquivo, `CLAUDE.md`, `AGENTS.md` e, no spec `spdd/prompt/servidor-jardim.md`, o passo **6** de Operations, as Norms e os **Safeguards**. O Kokoro roda num ambiente isolado (venv ou container local), fora das dependências do site. O envio para o bucket S3 só acontece com credenciais do Dan, por variável de ambiente: não crie bucket nem configure nada externo.
+2. Confira o ambiente: `source ~/.nvm/nvm.sh && nvm use && pnpm build && pnpm test` (esperado: 271 passed, 0 failed, 260 skipped). Último commit: o do passo 8. Nada foi enviado para remote.
+3. Antes de escrever: perguntar ao Dan as vozes (ele escolhe ouvindo amostras) e confirmar o formato (MP3 mono ~64 kbps em `audio.daniloamaral.me`, decidido em 12/12). Dependência nova do lado do site, se houver, só com aprovação.
+4. Fechar o passo como nos anteriores: modelo de ameaças, este HANDOFF, `CLAUDE.md` se algo mudar, ADR se houver decisão nova, um commit, sem push.
+5. Depois do 6, falta o 9 (docs finais, privacidade, licenças). Um passo por sessão.
 
-**Serviços desta sessão (13/12/2026):** o `astro dev` (porta 4323, daemon, pare com `pnpm exec astro dev stop`) e o `python3 -m http.server 4322` (servindo `dist/`, já com a CSP do passo 7) ficaram no ar para o Dan testar pelo celular e pelo navegador. O `astro preview` na porta 4321 não é desta sessão: os testes do Playwright o reaproveitam, não pare. Nenhum container do jardim ficou rodando.
+**Serviços:** nenhum container, imagem do jardim ou serviço desta sessão ficou rodando. O `astro preview` na porta 4321, se estiver no ar, é reaproveitado pelos testes.
 
 ## Onde está
 
 - **Site** (`daniloamaral.me/`, branch `main`):
-  - Build e testes passam: `pnpm build && pnpm test` → 261 passed, 0 failed, 240 skipped (o normal: vários testes rodam só no projeto desktop).
+  - Build e testes passam: `pnpm build && pnpm test` → 271 passed, 0 failed, 260 skipped (o normal: vários testes rodam só no projeto desktop).
   - Sem remote configurado, nada foi enviado. Para publicar: `git remote add origin <url> && git push -u origin main`.
 - **Marca** (`../arq/`, branch `main`): repositório git próprio, também sem remote. É a fonte dos tokens e dos logos; o site copia com `pnpm sync:marca`.
 
@@ -40,8 +34,9 @@ Spec: `spdd/prompt/servidor-jardim.md` (REASONS Canvas). Um passo de Operations 
 | 4 · Servidor MCP | feito em 12/12/2026; revisão `2026-07-28` estrita, `@modelcontextprotocol/server@2.4.0` e SEP-2127 aprovados pelo Dan |
 | 5 · CLI `arq` | feito em 12/12/2026; comandos com as pastas do jardim, a pedido do Dan |
 | 7 · Empacotamento e endurecimento | **feito em 13/12/2026**; imagens, CSP por `style-src-attr` e JWT com Hono aprovados pelo Dan |
-| 8 · CI/CD | próximo (só arquivos; nada é configurado no GitHub) |
-| 6, 9 | não começados |
+| 8 · CI/CD com portões | **feito em 13/12/2026**; CodeQL, Renovate, GHCR, osv-scanner e gitleaks escolhidos pelo Dan |
+| 6 · Áudio | próximo |
+| 9 · Governança e docs finais | não começado |
 
 **Feito no passo 0** (sem código):
 - `docs/arquitetura.md`: contexto, contêineres, fluxo de leitura e de publicação, fronteiras de confiança (F1 a F7) e classificação dos dados, com diagramas em Mermaid.
@@ -106,11 +101,27 @@ Spec: `spdd/prompt/servidor-jardim.md` (REASONS Canvas). Um passo de Operations 
 - Verificado de verdade no Docker local: as duas imagens construídas, a pilha subiu saudável, cabeçalhos e tipos conferidos com curl e pelo teste ao vivo, escrita negada nos dois containers (uid 65532), arquivos de licença das dependências presentes na imagem e nenhum `src/content`. Tudo removido depois (containers, redes e imagens); o cache do BuildKit, compartilhado, ficou.
 - Achados no caminho: o `hide .*` do Caddy escondia `/.well-known/`; o Docker não publica porta de container que só está em rede `internal` (por isso a sobreposição de teste); `flush ruleset` no nftables apagaria as regras do Docker; o log padrão do Caddy gravaria o JWT do Access.
 
+**Feito no passo 8** (13/12/2026; ADR 0020):
+- `.github/workflows/portoes.yml`: em PR para `main`, toda segunda às 9h17 UTC e chamado pelo `publicar.yml`. Jobs: `testes` (lockfile congelado, `pnpm build`, `pnpm test`, as duas imagens pelo compose, `deploy/ci/conferir-imagens.sh` e a pilha no ar com `tests/deploy.spec.ts` ao vivo), `dependencias` (osv-scanner), `segredos` (gitleaks no histórico, `--redact`), `estatica` (CodeQL em JS/TS e Actions, falha com qualquer achado) e `workflows-e-scripts` (zizmor e shellcheck).
+- `.github/workflows/publicar.yml`: só em push para `main`. Roda os portões e depois, num job que não instala nada no runner (`packages: write` e `id-token: write` só ali), faz o seguinte: constrói, confere por dentro, gera o SBOM CycloneDX (syft), envia com a tag `sha-<commit>`, assina (cosign v3.1.6 keyless), atesta a proveniência SLSA v1 (montada com `jq`) e o SBOM, e confere tudo com os comandos da VM. Só no fim move a tag `main`.
+- Ferramentas como imagem `docker://` por digest: osv-scanner 2.7.1, gitleaks 8.30.1, zizmor 1.33.1, shellcheck 0.12.0 e syft 1.57.2. Só quatro actions, por SHA: checkout 7.0.1, setup-node 7.2.0, codeql-action 4.39.5 (a 4.39.6 tinha 4 dias) e cosign-installer 4.1.4. Todas conferidas na fonte em 13/12/2026, com 7 dias ou mais.
+- `.github/renovate.json`: 7 dias com data obrigatória, PR só depois da quarentena, major com aprovação no painel, sem *automerge* e sem manutenção de lockfile. Grupos: node (`.nvmrc` + imagem de build + distroless), actions e ferramentas. Regex para `pnpm@X` e para a versão do cosign. Validado contra o esquema oficial.
+- `osv-scanner.toml`: as 3 falhas médias do `css-what` 7.0.0 (astro → svgo, só no build) ficam ignoradas até 27/01/2027, a pedido do Dan.
+- `deploy/ci/conferir-imagens.sh` (BUILD-I1): não pode haver `src/content`, `.env` ou `.git` em lugar nenhum das imagens, nem testes fora de `node_modules`. Do `dist/`, o servidor só leva o índice. Nenhuma nota de teste pode aparecer no índice nem nas páginas.
+- **Bug corrigido no `deploy/vm/atualizar.sh`** (achado pelo shellcheck, SC2337): o `grep -m1` no fim de um pipe com `pipefail` podia derrubar o `docker inspect` com SIGPIPE, e aí a VM ficava sem atualizar de vez em quando.
+- `deploy/README.md`: cosign **v3** na VM (a v2 não lê as assinaturas da v3), formato do `identidade.env` (`REGISTRO` minúsculo, `REPO_GITHUB` com as maiúsculas do GitHub) e token de leitura se o pacote do GHCR for privado.
+- Testes novos: `tests/ci.spec.ts` (10 testes: SHA/digest, permissões, gatilhos, `persist-credentials`, nenhum `${{ }}` em `run:`, os portões, a ordem do publicar e a identidade da VM, pnpm igual ao Containerfile, Renovate, exceções do osv com no máximo 90 dias, todo `.sh` no shellcheck).
+- Verificado aqui, pelas mesmas imagens fixadas: gitleaks limpo (63 commits), osv limpo com a exceção, shellcheck limpo, zizmor limpo até no modo pedante, imagens construídas e conferidas, pilha saudável com o teste ao vivo passando, syft gerando o SBOM do servidor (~380 KB). Quebras de propósito conferidas: imagem com `src/content`, com arquivo a mais no `dist/`, com nota de teste no índice e com nota de teste nas páginas fizeram o script falhar. Action por tag e `id-token` nos portões fizeram o `ci.spec` falhar. Tudo foi removido depois.
+- **Não rodou de verdade** (só arquivos, nada no GitHub): o primeiro push para `main` é o primeiro teste real. Pontos a olhar nessa hora: o GHCR aceitando assinatura e atestado da cosign v3 (o próprio workflow confere e falha se não der); o tamanho do atestado do SBOM no Rekor (se recusar, o plano B é anexar o SBOM sem atestar e registrar numa ADR); o CodeQL só é gratuito com o repositório **público**; e o Chrome do runner, que o Playwright usa (`channel: 'chrome'`).
+
+**Para o Dan configurar no GitHub (passo 9 documenta; nada foi feito):** criar o repositório; instalar o app do Renovate; ativar o code scanning; proteger o `main` (PR obrigatório com os checks de `portoes`, commits assinados, sem push forçado); em Actions, permitir só actions fixadas por SHA; e, depois do primeiro `publicar`, decidir se os pacotes `servidor` e `site` do GHCR ficam públicos.
+
 **Para os próximos passos, lembrar:**
 - Links clicáveis `[...](https://daniloamaral.me/...)` dentro do `/llms.txt` são verificados por `tests/descoberta.spec.ts` contra o `astro preview` (que só enxerga `dist/`, sem o processo `servidor/`): enquanto os testes rodarem contra o `astro preview`, links Markdown em `llms.txt` devem apontar só para arquivos estáticos de `dist/` (como `/.well-known/ai-catalog.json`), citando rotas do servidor (`/api/v1/*`, `/mcp*`) em código inline.
 - Passo 8 e 9 (licenças de dependências; os `LICENSE` já estão na imagem do servidor, conferido no passo 7): `@modelcontextprotocol/server` e `@modelcontextprotocol/core` usam licença **Apache-2.0** (as demais dependências diretas de produção são MIT). Preservar os arquivos `LICENSE`/`NOTICE` de `node_modules` intactos no `Containerfile` e no SBOM.
 - Acompanhar SEP-2127 (*MCP Server Cards*, ADR 0016): a extensão ainda está em estágio Beta e a URL oficial do campo `$schema` (`https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json`) ainda respondia `404` em 12/12/2026; revalidar quando a extensão passar para Stable.
-- Passo 8: os scripts de `deploy/vm/` só passaram por `bash -n`. O shellcheck não rodou (não há ferramenta aprovada nesta máquina, e rodar os scripts da VM aqui, mesmo em simulação, não é permitido). Incluir shellcheck no CI, como ferramenta a aprovar junto com as outras.
+- O actionlint (1.7.12, o mais recente) ainda não entende a sintaxe `uses: $/…` (julho de 2026) e por isso ficou fora do CI. Quando sair versão que entenda, vale incluir.
+- `osv-scanner.toml`: a exceção do `css-what` vence em 27/01/2027. A partir daí o portão volta a falhar, de propósito.
 - Passo 9: o runbook precisa dizer que o `security.txt` vence 180 dias depois do último build.
 - Passo 9: HSTS está sem `preload` (entrar na lista de preload é difícil de desfazer); decidir com o Dan. O runbook detalha `deploy/README.md` (VM, túnel, Access, rotação da credencial do túnel, volta de versão) e a página de privacidade precisa citar o log de acesso do Caddy (IP mascarado /24 e /48, sem cookie nem token).
 - Passo 9 (pedido do Dan, 12/12/2026): hoje a API, o MCP e a CLI não aparecem em nenhuma página do site. Só o `llms.txt` (em código inline) e os `/.well-known/*` os citam. Quando o servidor estiver no ar (passo 7) e a CLI publicada, acrescentar à seção "Outras formas de ler" do `man jardim` (`src/views/Jardim.astro`, chaves `jardim.outras.*` em `src/i18n/ui.ts`), em pt e es: `api/v1` (link para `/api/v1/openapi.yaml`), `mcp` (endereço `https://daniloamaral.me/mcp` para configurar em cliente de IA) e `arq` (`npx @daniloamaral/arq man jardim`, só depois de publicar). Nesse momento, trocar no `llms.txt` o código inline por links e ajustar `tests/descoberta.spec.ts`. **Mostrar o texto ao Dan antes**, como no `man jardim`.

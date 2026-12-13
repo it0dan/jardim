@@ -1,0 +1,162 @@
+# Portões de segurança do jardim (passo 8, ADR 0020). Nada aqui publica nada nem tem permissão de escrita
+# no repositório: roda em todo pull request para main, toda segunda de manhã (vulnerabilidades novas em
+# dependências antigas) e como primeira etapa do publicar.yml.
+#
+# Regras deste arquivo (conferidas por tests/ci.spec.ts e pelo zizmor):
+# - toda action fixada por SHA de commit, e toda imagem por digest (Renovate atualiza os dois);
+# - permissões mínimas por job, nunca no topo;
+# - checkout sem guardar credencial; nenhum ${{ }} de dado externo dentro de `run:`;
+# - nada de cache entre execuções (evita envenenamento de cache chegar à publicação).
+name: portoes
+
+on:
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "17 9 * * 1"
+  workflow_call:
+
+permissions: {}
+
+concurrency:
+  group: portoes-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  testes:
+    name: build, testes e imagens
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read # ler o código
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      # Versão exata, a mesma do Containerfile (Renovate atualiza as duas juntas).
+      - name: pnpm na versão do projeto
+        run: npm install --global --no-fund --no-audit pnpm@10.17.1 # zizmor: ignore[adhoc-packages]
+      - name: dependências (lockfile congelado)
+        run: pnpm install --frozen-lockfile
+      - name: build (astro check, site, OG e Pagefind)
+        run: pnpm build
+      # O Playwright usa o Google Chrome que já vem na imagem do runner (channel: 'chrome').
+      - name: testes (inclui vazamento, API, MCP, CLI e arquivos de deploy)
+        run: pnpm test
+      - name: construir as duas imagens
+        run: docker compose -f deploy/compose.yaml build
+      - name: conferir o conteúdo das imagens (BUILD-I1)
+        run: deploy/ci/conferir-imagens.sh jardim-servidor:local jardim-site:local
+      - name: subir a pilha com a sobreposição de teste
+        run: |
+          # Sobreposição fora do repositório: põe só o site numa rede comum e publica em 127.0.0.1.
+          cat > "$RUNNER_TEMP/compose.teste.yaml" <<'EOF'
+          services:
+            site:
+              ports: ["127.0.0.1:8090:8080"]
+              networks: [interno, tunel, teste]
+          networks:
+            teste: {}
+          EOF
+          docker compose -f deploy/compose.yaml -f "$RUNNER_TEMP/compose.teste.yaml" up -d --no-build --wait --wait-timeout 120
+      - name: cabeçalhos, tipos e rotas servidos de verdade
+        env:
+          JARDIM_TESTE_ORIGEM: http://127.0.0.1:8090
+        run: pnpm exec playwright test tests/deploy.spec.ts --project=desktop
+      - name: derrubar a pilha
+        if: always()
+        run: docker compose -f deploy/compose.yaml -f "$RUNNER_TEMP/compose.teste.yaml" down --volumes || true
+
+  dependencias:
+    name: auditoria de dependências (osv-scanner)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read # ler o código
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Exceções, com motivo e validade, em osv-scanner.toml.
+      - uses: docker://ghcr.io/google/osv-scanner:v2.7.1@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde
+        with:
+          args: scan source --lockfile pnpm-lock.yaml
+
+  segredos:
+    name: varredura de segredos (gitleaks)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read # ler o código
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      # Histórico inteiro; --redact para nunca imprimir o segredo achado no log.
+      - uses: docker://ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+        with:
+          args: git --redact --no-banner --exit-code 1 .
+
+  estatica:
+    name: análise estática (CodeQL)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read # ler o código
+      actions: read # CodeQL lê os metadados da execução
+      security-events: write # CodeQL envia o resultado para a aba Security
+    strategy:
+      fail-fast: false
+      matrix:
+        linguagem: [javascript-typescript, actions]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: ${{ matrix.linguagem }}
+          build-mode: none
+      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          category: /linguagem:${{ matrix.linguagem }}
+          output: ${{ runner.temp }}/codeql
+      # Portão de verdade: qualquer achado derruba o job (e, no publicar.yml, a publicação).
+      # Falso positivo se resolve com query-filters num codeql-config.yml, com motivo, nunca desligando o job.
+      - name: falhar se houver achado
+        env:
+          SAIDA: ${{ runner.temp }}/codeql
+        run: |
+          total="$(jq -s '[.[].runs[] | (.results // [])[]] | length' "$SAIDA"/*.sarif)"
+          if [ "$total" -gt 0 ]; then
+            jq -r '.runs[] | (.results // [])[] |"- \(.ruleId): \(.locations[0].physicalLocation.artifactLocation.uri):\(.locations[0].physicalLocation.region.startLine)"' "$SAIDA"/*.sarif
+            echo "CodeQL: $total achado(s)."
+            exit 1
+          fi
+          echo "CodeQL: nenhum achado."
+
+  workflows-e-scripts:
+    name: workflows (zizmor) e scripts (shellcheck)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read # ler o código
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Auditorias online (commit impostor, action vulnerável) usam o token só para ler a API pública.
+      - uses: docker://ghcr.io/zizmorcore/zizmor:1.33.1@sha256:ecd3ffe6158de1322e05a044ed43749bee12b1dccb7e1a7859bc6ac4b2a1c516
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          args: --persona=regular --format=plain .github/workflows
+      # Só análise: os scripts da VM nunca rodam no CI. Script novo entra na lista (tests/ci.spec.ts confere).
+      - uses: docker://koalaman/shellcheck:v0.12.0@sha256:58f379f5dc85dd049c9795f66706745f7cf9c8638f5149f4a5b87c0d42de4149
+        with:
+          args: --severity=style deploy/vm/atualizar.sh deploy/vm/endurecer.sh deploy/ci/conferir-imagens.sh

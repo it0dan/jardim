@@ -43,7 +43,9 @@ for componente in servidor site; do
   ref="${REGISTRO}/${componente}:${RAMO}"
   # Baixar não executa nada; a imagem só roda depois de conferida e pelo digest conferido.
   docker pull --quiet "$ref" > /dev/null
-  digest="$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$ref" | grep -m1 -E "^${REGISTRO}/${componente}@sha256:[0-9a-f]{64}$" || true)"
+  # Sem pipe: com pipefail, o grep -m1 saindo cedo podia derrubar o docker com SIGPIPE (shellcheck SC2337).
+  digests="$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$ref")"
+  digest="$(grep -m1 -E "^${REGISTRO}/${componente}@sha256:[0-9a-f]{64}$" <<< "$digests" || true)"
   [[ -n "$digest" ]] || { log "sem digest para $ref; nada muda"; exit 1; }
   if ! confere "$digest"; then
     log "ASSINATURA OU PROVENIÊNCIA NÃO CONFERE: $digest (esperado $IDENTIDADE). Nada muda."
