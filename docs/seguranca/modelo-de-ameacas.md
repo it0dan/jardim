@@ -1,6 +1,6 @@
 # Modelo de ameaças
 
-> Estado: **desenho** (passo 0). A coluna "Teste" diz se a prova já existe ou em que passo ela nasce. Atualizado no passo 4. Este documento é atualizado a cada passo; o mapa completo controle → ameaça → teste fica em `controles.md` (passo 9).
+> Estado: **desenho** (passo 0). A coluna "Teste" diz se a prova já existe ou em que passo ela nasce. Atualizado no passo 5. Este documento é atualizado a cada passo; o mapa completo controle → ameaça → teste fica em `controles.md` (passo 9).
 
 ## Como ler
 
@@ -46,7 +46,7 @@
 
 | ID | STRIDE | Ameaça | Controle | Referência | Teste |
 |---|---|---|---|---|---|
-| ALL-I1 | I | Nota `publicar: false` aparece em alguma saída (HTML, Pagefind, índice, API, MCP, CLI, `.md`, `llms-full.txt`, feeds, áudio, logs) | O filtro `visivel` roda só no build; tudo parte de `textosEm`/`citadoPor` ([0005](../adr/0005-indice-publico-como-unica-fonte.md)); o servidor só recebe o `dist/` | T10:A01, API03 | **existe:** `tests/vazamento.spec.ts` (HTML, Pagefind, `jardim.v1.json`; desde o passo 2, `.md`, feeds, `llms.txt`, `llms-full.txt` e `.well-known/ai-catalog.json`; desde o passo 3, a API; e, desde o passo 4, o MCP: lista, busca, leitura, conexões, erros byte a byte idênticos e log). Estendido no 5 (CLI) e no 6 (áudio) |
+| ALL-I1 | I | Nota `publicar: false` aparece em alguma saída (HTML, Pagefind, índice, API, MCP, CLI, `.md`, `llms-full.txt`, feeds, áudio, logs) | O filtro `visivel` roda só no build; tudo parte de `textosEm`/`citadoPor` ([0005](../adr/0005-indice-publico-como-unica-fonte.md)); o servidor só recebe o `dist/` | T10:A01, API03 | **existe:** `tests/vazamento.spec.ts` (HTML, Pagefind, `jardim.v1.json`; desde o passo 2, `.md`, feeds, `llms.txt`, `llms-full.txt` e `.well-known/ai-catalog.json`; desde o passo 3, a API; e, desde o passo 4, o MCP: lista, busca, leitura, conexões, erros byte a byte idênticos e log). Desde o passo 5, também a CLI (binário real contra o servidor das notas de teste). Estendido no 6 (áudio) |
 | ALL-I2 | I | `[[slug]]` de nota privada no Markdown público entrega o slug ou o título | Regra única `destinoDaConexao`, usada pelo plugin (HTML) e por `resolverConexoesMd` (Markdown público), de forma conservadora ([0012](../adr/0012-markdown-publico-conservador.md)) | T10:A01 | **existe:** `tests/jardim-unidade.spec.ts` (HTML e Markdown) + `tests/vazamento.spec.ts` (conteúdo do índice) |
 | ALL-I3 | I | Existência de nota privada inferida por contagem, tamanho de lista, hash ou buraco na paginação | Contagens, cursores e o hash do índice são calculados só sobre o público. Resíduo aceito: o aviso "nota ainda não publicada" revela que *alguma* nota não publicada é citada, nunca qual | T10:A01 | **existe:** `tests/vazamento.spec.ts` (contagens dos pilares = notas públicas; hash recalculado só com o público) + API: paginação percorre exatamente as públicas, cursor só guarda posição na lista pública |
 | ALL-I4 | I | Comentário HTML (rascunho) numa nota pública sai no HTML ou no Markdown. **Saía no HTML até o passo 1**; nenhuma nota real tinha comentário | Plugin remove nós de comentário; `resolverConexoesMd` remove todos ([0012](../adr/0012-markdown-publico-conservador.md)) | T10:A01 | **existe:** `tests/vazamento.spec.ts` (comentário marcado em `pt/aberta.md`, procurado em todas as saídas) + unidade |
@@ -95,11 +95,11 @@
 
 | ID | STRIDE | Ameaça | Controle | Referência | Teste |
 |---|---|---|---|---|---|
-| CLI-S1 | S | A CLI conversa com um servidor falso (*man-in-the-middle*) | Só HTTPS para o domínio fixo; sem opção de desligar a verificação de TLS | T10:A04 | passo 5 |
-| CLI-T1 | T | Resposta maliciosa injeta sequências de escape ANSI no terminal de quem usa | Caracteres de controle removidos antes de imprimir; `--json` sai sem interpretação | T10:A05, API10 | passo 5 (resposta com escapes falsos) |
-| CLI-T2 | T | Pacote npm da CLI adulterado ou nome parecido (*typosquatting*) | Pacote com escopo (`@daniloamaral/arq`), zero dependências, publicação com proveniência do npm | T10:A03 | passo 5 (zero dependências verificado) + passo 8 |
-| CLI-I1 | I | A CLI mostra nota privada | A CLI só consome a API pública | ALL-I1 | passo 5 (vazamento na CLI contra o servidor de teste) |
-| CLI-D1 | D | Servidor lento trava o terminal | Timeout em toda requisição e mensagem de erro no tom da marca | T10:A10 | passo 5 |
+| CLI-S1 | S | A CLI conversa com um servidor falso (*man-in-the-middle*) | Só HTTPS para o domínio fixo, sem seguir redirecionamento; recusa rodar com `NODE_TLS_REJECT_UNAUTHORIZED=0`. Exceção só para teste: `ARQ_TESTE_LOCAL_URL` aceita apenas `http://127.0.0.1` ou `localhost` com porta (resíduo aceito: quem controla o ambiente da CLI já controla a máquina) | T10:A04 | **existe:** `tests/cli.spec.ts` (CLI-S1) |
+| CLI-T1 | T | Resposta maliciosa injeta sequências de escape ANSI no terminal de quem usa | Caracteres de controle removidos antes de imprimir; `--json` sai sem interpretação | T10:A05, API10 | **existe:** `tests/cli.spec.ts` (ANSI, OSC, DCS, CR, C0/C1 e BiDi removidos) |
+| CLI-T2 | T | Pacote npm da CLI adulterado ou nome parecido (*typosquatting*) | Pacote com escopo (`@daniloamaral/arq`), zero dependências, publicação com proveniência do npm | T10:A03 | **existe:** `tests/cli.spec.ts` (sem dependências, sem escrita nem subprocesso no código); proveniência no passo 8 |
+| CLI-I1 | I | A CLI mostra nota privada | A CLI só consome a API pública | ALL-I1 | **existe:** `tests/vazamento.spec.ts` (binário real contra o servidor das notas de teste: `cat` da privada igual ao de slug inventado, `grep` por cada pedaço vazio) |
+| CLI-D1 | D | Servidor lento trava o terminal | Timeout em toda requisição, resposta limitada a 2 MiB, paginação limitada, mensagem de erro no tom da marca sem ecoar valores | T10:A10 | **existe:** `tests/cli.spec.ts` (CLI-D1) |
 
 ## Rotas de operação (`/ops/*`)
 

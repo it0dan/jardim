@@ -1,0 +1,20 @@
+{
+  "name": "@daniloamaral/arq",
+  "version": "0.1.0",
+  "description": "Jardim digital de Danilo Amaral (daniloamaral.me) no terminal — somente leitura, em português e espanhol.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Danilo Amaral <jardim@daniloamaral.me> (https://daniloamaral.me/)",
+  "homepage": "https://daniloamaral.me/",
+  "bin": {
+    "arq": "./bin/arq.mjs"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

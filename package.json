@@ -10,7 +10,8 @@
     "sync:marca": "node scripts/sync-marca.mjs",
     "test": "playwright test",
     "test:update": "playwright test --update-snapshots",
-    "servidor": "node servidor/principal.ts"
+    "servidor": "node servidor/principal.ts",
+    "arq": "node cli/bin/arq.mjs"
   },
   "dependencies": {
     "@hono/node-server": "2.1.11",

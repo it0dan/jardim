@@ -2,31 +2,26 @@
 
 Estado do projeto ao fim da sessão de 12/12/2026. Leia junto com `CLAUDE.md` e `AGENTS.md`.
 
-## Como retomar (próxima sessão: passo 5, CLI `arq`)
+## Como retomar (próxima sessão: passo 7, empacotamento e endurecimento)
 
-1. Leia este arquivo, `CLAUDE.md`, `AGENTS.md` e, no spec `spdd/prompt/servidor-jardim.md`, o passo **5** de Operations, as Norms e os Safeguards (mais `../arq/00-marca/guia-arq.md` para o tom da microcópia de terminal).
-2. Confira o ambiente: `source ~/.nvm/nvm.sh && nvm use && pnpm build && pnpm test` (esperado: 239 passed, 0 failed, 193 skipped). Nada foi enviado para remote.
-3. **Desenho já decidido para o passo 5** (spec, ADR 0008 e modelo de ameaças `CLI-*`):
-   - Pasta `cli/` na raiz com `package.json` próprio (`@daniloamaral/arq`, bin `arq`), **zero dependências** (`CLI-T2`) e **sem publicar no npm agora** (só publicar quando a API estiver no ar).
-   - Comandos espelhando a marca: `arq whoami`, `arq tree`, `arq ls [pilar]`, `arq cat <slug>`, `arq grep <termo>`, `arq man jardim`, `arq --lang es` (padrão `pt`), mais `--json` para automação.
-   - Consome **somente** a API pública (`/api/v1/*`) por HTTPS para o domínio fixo (com variável/opção interna apenas nos testes locais contra o servidor de teste, sem opção de desligar validação de TLS em produção, `CLI-S1`), sem credencial, com timeout em toda requisição (`CLI-D1`) e mensagens de erro no tom da marca.
-   - Higienizar caracteres de controle / sequências de escape ANSI vindas da rede antes de imprimir no terminal humano; `--json` sai puro sem interpretação (`CLI-T1`).
-4. Testes que o passo 5 precisa:
-   - Todos os comandos em `pt` e `--lang es`, modo humano e `--json`.
-   - `CLI-S1` (recusa HTTP fora do modo de teste local / domínio não confiável), `CLI-T1` (escapes ANSI maliciosos removidos), `CLI-T2` (`cli/package.json` sem `dependencies`), `CLI-D1` (timeout com erro no tom da marca).
-   - Um quinto teste em `tests/vazamento.spec.ts`: a CLI apontada para o servidor sobre o índice das notas de teste, mais o ritual do spec (nota privada temporária e filtro quebrado de propósito).
-5. Fechar o passo como nos anteriores:
-   - Atualizar o modelo de ameaças (linhas `CLI-*`), este `HANDOFF.md` e o `CLAUDE.md` se algo mudar.
-   - Fazer ADR se houver decisão nova.
-   - Um commit, sem push.
-6. Depois do 5, a ordem segue: 7 (container, Caddy, túnel), 8 (CI), 6 (áudio), 9 (docs finais, privacidade, licenças). Um passo por sessão.
+1. Leia este arquivo, `CLAUDE.md`, `AGENTS.md` e, no spec `spdd/prompt/servidor-jardim.md`, o passo **7** de Operations, as Norms e os **Safeguards**. O 7 é o primeiro passo de infraestrutura: **só escreva arquivos e documentação; não provisione nada** (Magalu Cloud, Cloudflare, GitHub), nem rode nada que mude coisa fora deste repositório.
+2. Confira o ambiente: `source ~/.nvm/nvm.sh && nvm use && pnpm build && pnpm test` (esperado: 248 passed, 0 failed, 211 skipped). Último commit de código: o do passo 5. Nada foi enviado para remote.
+3. O que o passo 7 entrega (spec):
+   - `deploy/Containerfile` multi-stage, imagem final mínima (distroless ou equivalente), sem root, base fixada por digest. O servidor roda `node servidor/principal.ts` com `pnpm install --prod`; precisa de `servidor/`, `src/i18n/`, `src/lib/jardim/esquema-indice.ts`, `openapi/` e `dist/`. Preservar `LICENSE`/`NOTICE` das dependências (o SDK MCP é Apache-2.0).
+   - `deploy/compose.yaml` com `read_only`, `tmpfs` só onde precisar, `cap_drop: [ALL]`, `no-new-privileges`, limites de recursos e healthcheck em `/healthz`.
+   - `deploy/Caddyfile`: estático de `dist/` e proxy de `/api/*`, `/mcp*` e `/healthz`; tipos de `.md`, `.txt`, `feed.xml`, `/.well-known/api-catalog` e `/.well-known/ai-catalog.json` (lista em "Para os próximos passos, lembrar"); cabeçalhos HSTS, CSP estrita (o Astro 7.4 tem `security.csp` com hash dos scripts inline; o Pagefind precisa de `'wasm-unsafe-eval'`), `Permissions-Policy`, COOP, CORP, `frame-ancestors 'none'`.
+   - Validação do JWT do Cloudflare Access nas rotas de operação (ADR 0004), modelo de configuração do `cloudflared` sem credenciais e `deploy/vm/` (script de endurecimento e timer que verifica a assinatura da imagem antes de trocar, ADR 0007).
+   - Testes que conferem cabeçalhos e CSP no build servido.
+4. Antes de escrever: conferir na fonte as versões atuais (imagem distroless do Node 26, Caddy, cloudflared) e a sintaxe de CSP do Astro na versão instalada. Imagem base e ferramentas novas seguem a regra de versão exata e 7 dias (ADR 0014); **pergunte ao Dan antes de adotar qualquer dependência ou imagem nova**.
+5. Fechar o passo como nos anteriores: modelo de ameaças (linhas `SITE-*`, `OPS-*`, `VM-*`), este HANDOFF, `CLAUDE.md` se algo mudar, ADR se houver decisão nova, um commit, sem push.
+6. Depois do 7, a ordem segue: 8 (CI), 6 (áudio), 9 (docs finais, privacidade, licenças). Um passo por sessão.
 
 **Serviços desta sessão:** o `astro dev` (porta 4323, daemon, pare com `pnpm exec astro dev stop`) e o `python3 -m http.server 4322` (servindo `dist/`) foram subidos para o Dan testar e podem ainda estar no ar. O `astro preview` na porta 4321 não é desta sessão: os testes do Playwright o reaproveitam, não pare.
 
 ## Onde está
 
 - **Site** (`daniloamaral.me/`, branch `main`):
-  - Build e testes passam: `pnpm build && pnpm test` → 239 passed, 0 failed, 193 skipped (o normal: vários testes rodam só no projeto desktop).
+  - Build e testes passam: `pnpm build && pnpm test` → 248 passed, 0 failed, 211 skipped (o normal: vários testes rodam só no projeto desktop).
   - Sem remote configurado, nada foi enviado. Para publicar: `git remote add origin <url> && git push -u origin main`.
 - **Marca** (`../arq/`, branch `main`): repositório git próprio, também sem remote. É a fonte dos tokens e dos logos; o site copia com `pnpm sync:marca`.
 
@@ -42,9 +37,10 @@ Spec: `spdd/prompt/servidor-jardim.md` (REASONS Canvas). Um passo de Operations 
 | 1 · Índice público | feito em 12/12/2026 |
 | 2 · Arquivos para agentes e descoberta | feito em 12/12/2026; texto do `man jardim` aprovado pelo Dan |
 | 3 · API v1 | feito em 12/12/2026; contrato OpenAPI 3.2 e dependências aprovados pelo Dan |
-| 4 · Servidor MCP | **feito em 12/12/2026**; revisão `2026-07-28` estrita, `@modelcontextprotocol/server@2.4.0` e SEP-2127 aprovados pelo Dan |
-| 5 · CLI `arq` | próximo (`cli/` com `package.json` próprio, zero dependências, consumindo a API v1) |
-| 7, 8, 6, 9 | não começados |
+| 4 · Servidor MCP | feito em 12/12/2026; revisão `2026-07-28` estrita, `@modelcontextprotocol/server@2.4.0` e SEP-2127 aprovados pelo Dan |
+| 5 · CLI `arq` | **feito em 12/12/2026**; comandos com as pastas do jardim, a pedido do Dan |
+| 7 · Empacotamento e endurecimento | próximo (só arquivos; nada é provisionado) |
+| 8, 6, 9 | não começados |
 
 **Feito no passo 0** (sem código):
 - `docs/arquitetura.md`: contexto, contêineres, fluxo de leitura e de publicação, fronteiras de confiança (F1 a F7) e classificação dos dados, com diagramas em Mermaid.
@@ -89,6 +85,14 @@ Spec: `spdd/prompt/servidor-jardim.md` (REASONS Canvas). Um passo de Operations 
 - Seis ferramentas somente leitura e idempotentes (`readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: false`) sobre `servidor/nucleo.ts` (estendido com `conexoes` e filtros completos em `buscar`): `buscar_notas`, `ler_nota`, `conexoes_da_nota`, `listar_pilares`, `listar_palestras` e `quem_sou`. Todas com `inputSchema` e `outputSchema` estritos (sem ecoar chaves ou valores desconhecidos), saída limitada a 64 KiB (truncamento seguro em UTF-8) e falha fechada.
 - Descoberta SEP-2127: `GET /mcp/server-card` (`application/mcp-server-card+json`, com ETag/`304`, CORS e sem listar primitivas) e `/.well-known/ai-catalog.json` estático no site (referenciado também no `/llms.txt`).
 - Testes novos: `tests/mcp.spec.ts` (conformidade `2026-07-28`, validação de toda ferramenta contra o `outputSchema` no ajv sobre o índice real e o de teste, snapshot literal das descrições `MCP-T2`, auditoria estática de imports `MCP-E1`, `SITE-I2` do `sw.js`, rate limit compartilhado, teto de 64 KiB e Server Card), `tests/mcp-fuzz.spec.ts` (fast-check) e um quarto teste em `tests/vazamento.spec.ts` (MCP sobre as notas de teste), além da verificação manual com nota privada temporária e quebra intencional do filtro.
+
+**Feito no passo 5** (começado numa sessão com o Gemini, terminado com o Claude):
+- CLI em `cli/` (`@daniloamaral/arq`, bin `arq`, `.mjs` puro, zero dependências, **não publicada**): `bin/arq.mjs`, `lib/cliente.mjs` (só `https://daniloamaral.me`, sem redirecionamento, recusa `NODE_TLS_REJECT_UNAUTHORIZED=0`, timeout de 8 s, resposta até 2 MiB, até 50 páginas), `lib/texto.mjs` (`limpaTerminal` contra ANSI/OSC/DCS/CR/C0/C1/BiDi e textos pt/es), `lib/manual.mjs` (`man jardim` sem rede, espelhando `/pt/jardim/`) e `lib/cli.mjs` (comandos). Rodar local: `pnpm arq <comando>`; contra um servidor local, `ARQ_TESTE_LOCAL_URL=http://127.0.0.1:8787 pnpm arq ls`.
+- **Pedido do Dan:** os comandos refletem as pastas do jardim como o site mostra: `arq whoami --jardineiro`, `arq ls canteiro/[galho|pilar]` (cabeçalho com o caminho inteiro, por exemplo `canteiro/raiz/agentes/`), `arq git log --colheita`, `arq ping polen` (novo: página de contato e links públicos do `whoami`) e `arq man jardim`; em espanhol, `--jardinero`, `cantero/`, `--cosecha` e `man jardín`. `cat` e `grep` aceitam o caminho do canteiro. As formas curtas (`whoami`, `ls agentes`, `log`) continuam como atalho. A ajuda (`arq --help`) é organizada pelas pastas. Spec atualizado.
+- `ARQ_TESTE_LOCAL_URL` (só `http://127.0.0.1` ou `localhost` com porta) existe para os testes e vai junto no pacote; registrado como resíduo aceito em CLI-S1.
+- **Armadilha corrigida:** o quinto teste de vazamento chamava a CLI com `execFileSync` enquanto o servidor de teste rodava no mesmo processo; o exec síncrono travava o servidor e a CLI saía por timeout já no primeiro comando, então o teste nunca chegava a procurar vazamento. Agora é assíncrono, como no `cli.spec.ts`.
+- Testes: `tests/cli.spec.ts` (todos os comandos em pt e es, humano e `--json`, formas do jardim, paginação, CLI-S1, CLI-T1, CLI-T2, CLI-D1 e o binário real contra o servidor HTTP real) e o quinto teste em `tests/vazamento.spec.ts`.
+- Verificação do spec: nota privada temporária com título único não apareceu em `dist/`, em nenhuma saída da CLI real contra o servidor real nem no log; com a CLI ecoando o argumento no erro, o teste de vazamento falhou em `pt/secreta-zimbro`; tudo restaurado e a nota apagada.
 
 **Para os próximos passos, lembrar:**
 - Passo 7 (Caddy): proxy de `/api/*`, `/mcp` e `/mcp/server-card` (ou `/mcp*`) e `/healthz` para o servidor; servir `/.well-known/api-catalog` (sem extensão) como `application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"` e `/.well-known/ai-catalog.json` como `application/json; charset=utf-8`. O `astro preview` não serve `api-catalog` sem extensão no endereço exato (trata como página), então o teste lê o arquivo do build.

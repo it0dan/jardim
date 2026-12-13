@@ -171,6 +171,7 @@ Um passo por sessão. Build e testes no fim de cada um. Um commit por passo.
 
 **5. CLI `arq`.**
 - Comandos espelhando a marca: `arq whoami`, `arq tree`, `arq ls [pilar]`, `arq cat <slug>`, `arq grep <termo>`, `arq man jardim`, `arq --lang es`.
+- Pedido do Dan (12/12/2026): os comandos refletem as pastas do jardim, exatamente como o site as mostra: `arq whoami --jardineiro`, `arq ls canteiro/[galho|pilar]`, `arq git log --colheita` e `arq ping polen` (contato), com `--jardinero`, `cantero/` e `--cosecha` em espanhol. As formas curtas acima continuam valendo como atalho.
 - Consome só a API pública por HTTPS, sem credencial, com timeout e mensagens de erro no tom da marca (microcópia do guia).
 - Saída legível no terminal e `--json` para automação.
 - Distribuição e nome do pacote: ver Decisões a validar. Não publique nada.

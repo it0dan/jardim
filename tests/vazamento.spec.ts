@@ -1,8 +1,11 @@
 import { test, expect } from '@playwright/test';
-import { execSync } from 'node:child_process';
+import { execFile, execSync } from 'node:child_process';
+import { promisify } from 'node:util';
 import { readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
+import type { AddressInfo } from 'node:net';
 import { join, relative } from 'node:path';
 import { gunzipSync } from 'node:zlib';
+import { serve } from '@hono/node-server';
 import { lerNota, publicada } from '../src/lib/jardim/notas.mjs';
 import { hashDoIndice, IndicePublico } from '../src/lib/jardim/esquema-indice';
 import { criaApi, type Evento } from '../servidor/api';
@@ -314,4 +317,105 @@ test('MCP sobre o índice das notas de teste: nenhuma ferramenta, busca, conexã
     }
   }
   expect.soft(respostas.filter((r) => r.saida.includes(COMENTARIO)).map((r) => r.rotulo), 'comentário HTML no MCP').toEqual([]);
+});
+
+test('CLI arq (cli/bin/arq.mjs) contra o servidor das notas de teste: nenhum comando, busca ou erro revela nota privada', async ({}, info) => {
+  test.skip(info.project.name !== 'desktop', 'lê a saída do primeiro teste');
+
+  const notas = notasDeTeste();
+  const publicas = notas.filter((n) => n.publicar);
+  const privadas = notas.filter((n) => !n.publicar);
+  const eventos: Evento[] = [];
+  const app = criaServidor({
+    indice: carregaIndice(join(SAIDA, 'jardim.v1.json')),
+    contrato: readFileSync('openapi/jardim.v1.yaml', 'utf8'),
+    limitador: criaLimitador({ capacidade: 1e9 }),
+    registra: (e) => eventos.push(e),
+  });
+  const srv = serve({ fetch: app.fetch, port: 0, hostname: '127.0.0.1' });
+  await new Promise<void>((resolve) => {
+    if (srv.listening) resolve();
+    else srv.once('listening', () => resolve());
+  });
+
+  try {
+    const { port } = srv.address() as AddressInfo;
+    const env = { ...process.env, ARQ_TESTE_LOCAL_URL: `http://127.0.0.1:${port}` };
+    const saidas: { cmd: string; codigo: number; texto: string }[] = [];
+
+    // Assíncrono de propósito: o servidor roda neste mesmo processo, e um exec síncrono travaria
+    // o event loop (o servidor não responderia e a CLI sairia por timeout).
+    const arq = async (...args: string[]) => {
+      try {
+        const { stdout, stderr } = await promisify(execFile)(process.execPath, ['cli/bin/arq.mjs', ...args], { env, encoding: 'utf8' });
+        saidas.push({ cmd: args.join(' '), codigo: 0, texto: `${stdout}\n${stderr}` });
+        return { codigo: 0, stdout, stderr };
+      } catch (e: any) {
+        const stdout = String(e.stdout ?? '');
+        const stderr = String(e.stderr ?? '');
+        const codigo = Number(e.status ?? 1);
+        saidas.push({ cmd: args.join(' '), codigo, texto: `${stdout}\n${stderr}` });
+        return { codigo, stdout, stderr };
+      }
+    };
+
+    const chave = (n: { idioma: string; slug: string }) => `${n.idioma}/${n.slug}`;
+
+    for (const lang of ['pt', 'es'] as const) {
+      expect((await arq('whoami', '--lang', lang)).codigo).toBe(0);
+      expect((await arq('tree', '--lang', lang)).codigo).toBe(0);
+      expect((await arq('log', '--lang', lang)).codigo).toBe(0);
+      expect((await arq('man', 'jardim', '--lang', lang)).codigo).toBe(0);
+      expect((await arq('ls', '--lang', lang)).codigo).toBe(0);
+
+      const lsJson = await arq('ls', '--lang', lang, '--json');
+      expect(lsJson.codigo).toBe(0);
+      const listadas = JSON.parse(lsJson.stdout).dados.map(chave).sort();
+      expect(listadas).toEqual(publicas.filter((n) => n.idioma === lang).map(chave).sort());
+    }
+
+    for (const n of publicas) {
+      expect((await arq('cat', n.slug, '--lang', n.idioma)).codigo, `cat pública ${chave(n)}`).toBe(0);
+    }
+
+    // Nota privada em `arq cat`: mesmo código de saída e mesma mensagem byte a byte de um slug inventado.
+    for (const lang of ['pt', 'es'] as const) {
+      const nunca = await arq('cat', 'nunca-existiu-sonda', '--lang', lang);
+      expect(nunca.codigo).toBe(1);
+      for (const n of privadas.filter((p) => p.idioma === lang)) {
+        const r = await arq('cat', n.slug, '--lang', lang);
+        expect(r.codigo, `cat privada ${chave(n)}`).toBe(1);
+        expect(r.stdout, `stdout ${chave(n)}`).toBe(nunca.stdout);
+        expect(r.stderr, `stderr ${chave(n)}`).toBe(nunca.stderr);
+      }
+    }
+
+    // `arq grep` por cada fragmento e etiqueta das privadas: vazio e sem ecoar o termo buscado.
+    for (const n of privadas) {
+      for (const termo of [n.titulo, n.descricao, n.slug, n.corpo.slice(0, 60), ...n.etiquetas].filter((t) => [...t.trim()].length >= 2)) {
+        const humano = await arq('grep', termo.slice(0, 100), '--lang', n.idioma);
+        expect(humano.codigo).toBe(0);
+        const emJson = await arq('grep', termo.slice(0, 100), '--lang', n.idioma, '--json');
+        expect(JSON.parse(emJson.stdout).dados, `grep "${termo}"`).toEqual([]);
+      }
+    }
+
+    // Nenhuma saída da CLI (stdout + stderr) nem o log do servidor contém qualquer dado privado ou comentário HTML.
+    expect(saidas.length).toBeGreaterThan(publicas.length + privadas.length * 3);
+    const log = JSON.stringify(eventos);
+    for (const n of privadas) {
+      const agulhas = {
+        título: n.titulo, descrição: n.descricao, corpo: n.corpo, slug: n.slug,
+        ...Object.fromEntries(n.etiquetas.map((e, i) => [`etiqueta ${i + 1}`, e])),
+      };
+      for (const [o_que, agulha] of Object.entries(agulhas)) {
+        const onde = saidas.filter((s) => s.texto.includes(agulha)).map((s) => `${s.codigo} ${s.cmd.slice(0, 50)}`);
+        expect.soft(onde, `${o_que} de ${chave(n)} ("${agulha}") na CLI`).toEqual([]);
+        expect.soft(log, `${o_que} de ${chave(n)} no log`).not.toContain(agulha);
+      }
+    }
+    expect.soft(saidas.filter((s) => s.texto.includes(COMENTARIO)).map((s) => s.cmd), 'comentário HTML na CLI').toEqual([]);
+  } finally {
+    await new Promise<void>((resolve) => srv.close(() => resolve()));
+  }
 });
