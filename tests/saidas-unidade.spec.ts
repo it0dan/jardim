@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { parseFrontmatter } from 'astro/markdown';
 import { fechaIndice, type ConteudoDoIndice, type NotaPublica } from '../src/lib/jardim/esquema-indice';
-import { feedAtom, llmsFullTxt, llmsTxt, notaMd, robotsTxt, ROBOS_DE_TREINO, securityTxt, urlMd } from '../src/lib/saidas';
+import { aiCatalog, feedAtom, llmsFullTxt, llmsTxt, notaMd, robotsTxt, ROBOS_DE_TREINO, securityTxt, urlMd } from '../src/lib/saidas';
 
 /** Saídas em texto (llms, .md, Atom, robots, security.txt) sobre um índice de teste. Sem build. */
 test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop', 'sem navegador: basta uma vez'));
@@ -54,6 +54,21 @@ test('llms.txt segue o llmstxt.org: H1, resumo em citação, seção por idioma,
   expect(txt).toContain('- [Aspas "duplas" & <tags> \\[colchetes\\]](https://daniloamaral.me/pt/textos/uma-nota.md): Descrição com & e <b>.');
   expect(txt).toContain('(https://daniloamaral.me/es/textos/una-nota.md)');
   expect(txt).toContain('(https://daniloamaral.me/jardim.v1.json)');
+  expect(txt).toContain('(https://daniloamaral.me/.well-known/ai-catalog.json)');
+  expect(txt).toContain('`/mcp`');
+  expect(txt).toContain('`/api/v1/openapi.yaml`');
+});
+
+test('aiCatalog (SEP-2127): aponta o domínio para o cartão do servidor MCP', () => {
+  const catalogo = JSON.parse(aiCatalog('https://daniloamaral.me/'));
+  expect(catalogo).toEqual({
+    specVersion: '1.0',
+    entries: [{
+      identifier: 'urn:air:daniloamaral.me:mcp:jardim',
+      type: 'application/mcp-server-card+json',
+      url: 'https://daniloamaral.me/mcp/server-card',
+    }],
+  });
 });
 
 test('llms-full.txt: só as notas do idioma, completas', () => {

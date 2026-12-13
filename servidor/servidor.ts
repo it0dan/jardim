@@ -1,0 +1,36 @@
+/**
+ * Processo HTTP unificado do jardim servido (docs/adr/0008-servidor-separado-em-hono.md):
+ * junta o servidor MCP (`/mcp` e `/mcp/server-card`) e a API REST v1 (`/api/v1/*` e `/healthz`)
+ * sobre a mesma instância do núcleo em memória e o mesmo limitador por IP.
+ */
+import { Hono } from 'hono';
+import { criaApi, type Opcoes } from './api.ts';
+import { criaLimitador } from './limites.ts';
+import { criaMcp } from './mcp.ts';
+import { criaNucleo } from './nucleo.ts';
+
+export type OpcoesServidor = Opcoes & {
+  hostsPermitidos?: readonly string[];
+  origensPermitidas?: readonly string[];
+};
+
+export function criaServidor(opcoes: OpcoesServidor) {
+  const nucleo = opcoes.nucleo ?? criaNucleo(opcoes.indice);
+  const limitador = opcoes.limitador ?? criaLimitador();
+  const mcp = criaMcp({
+    indice: opcoes.indice,
+    nucleo,
+    limitador,
+    ipDe: opcoes.ipDe,
+    registra: opcoes.registra,
+    hostsPermitidos: opcoes.hostsPermitidos,
+    origensPermitidas: opcoes.origensPermitidas,
+  });
+  const api = criaApi({ ...opcoes, nucleo, limitador });
+
+  const app = new Hono({ strict: true });
+  app.all('/mcp', (c) => mcp.fetch(c.req.raw, c.env));
+  app.all('/mcp/server-card', (c) => mcp.fetch(c.req.raw, c.env));
+  app.all('*', (c) => api.fetch(c.req.raw, c.env));
+  return app;
+}

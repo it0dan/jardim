@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { Hono, type Context } from 'hono';
 import { routePath } from 'hono/route';
 import type { IndicePublico } from '../src/lib/jardim/esquema-indice.ts';
-import { criaNucleo, type Filtros } from './nucleo.ts';
+import { criaNucleo, type Filtros, type Nucleo } from './nucleo.ts';
 import {
   caminhoValido, codificaCursor, decodificaCursor, impressaoDosFiltros, lerConsulta, LIMITE_PADRAO,
 } from './entrada.ts';
@@ -15,17 +15,23 @@ import { criaLimitador, type Consumo, type Limitador } from './limites.ts';
 
 export const METODOS = 'GET, HEAD, OPTIONS';
 export const MAX_URL = 2048;
-const LICENCA = 'https://creativecommons.org/licenses/by/4.0/';
-const CACHE = 'public, max-age=300, stale-while-revalidate=86400';
-const POLITICA = 'por-ip';
+export const LICENCA = 'https://creativecommons.org/licenses/by/4.0/';
+export const CACHE = 'public, max-age=300, stale-while-revalidate=86400';
+export const POLITICA = 'por-ip';
 
 /** Evento de segurança para o log. Nunca leva valor recebido, IP nem conteúdo. */
-export type Evento = { evento: 'entrada' | 'metodo' | 'limite' | 'uri' | 'erro'; rota?: string; parametros?: string[]; status: number };
+export type Evento = {
+  evento: 'entrada' | 'metodo' | 'limite' | 'uri' | 'origem' | 'corpo' | 'erro';
+  rota?: string;
+  parametros?: string[];
+  status: number;
+};
 
 export type Opcoes = {
   indice: IndicePublico;
   /** Texto do openapi/jardim.v1.yaml, servido em /api/v1/openapi.yaml. */
   contrato: string;
+  nucleo?: Nucleo;
   limitador?: Limitador;
   /** Chave do limite de uso. Quem roda o servidor decide de onde vem o IP (ver principal.ts). */
   ipDe?: (c: Context) => string;
@@ -50,16 +56,15 @@ const NOME_DO_STATUS: Record<number, string> = {
   404: 'Not Found', 405: 'Method Not Allowed', 414: 'URI Too Long', 429: 'Too Many Requests', 500: 'Internal Server Error',
 };
 
-const etagDe = (corpo: string) => `"${createHash('sha256').update(corpo).digest('base64url').slice(0, 27)}"`;
+export const etagDe = (corpo: string) => `"${createHash('sha256').update(corpo).digest('base64url').slice(0, 27)}"`;
 
 /** If-None-Match (RFC 9110, 13.1.2): comparação fraca, lista separada por vírgula ou `*`. */
-function casa(cabecalho: string | undefined, etag: string): boolean {
+export function casa(cabecalho: string | undefined, etag: string): boolean {
   if (!cabecalho || cabecalho.length > 200) return false;
   return cabecalho.split(',').map((t) => t.trim().replace(/^W\//, '')).some((t) => t === '*' || t === etag);
 }
 
-export function criaApi({ indice, contrato, limitador = criaLimitador(), ipDe = () => 'local', registra = () => {} }: Opcoes) {
-  const nucleo = criaNucleo(indice);
+export function criaApi({ indice, contrato, nucleo = criaNucleo(indice), limitador = criaLimitador(), ipDe = () => 'local', registra = () => {} }: Opcoes) {
   const base = nucleo.base;
   const linkPadrao = `<${LICENCA}>; rel="license", <${base}/api/v1/openapi.yaml>; rel="service-desc"`;
   const app = new Hono({ strict: true });

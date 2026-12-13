@@ -9,15 +9,15 @@ O MCP (*Model Context Protocol*) é o protocolo pelo qual agentes de IA descobre
 
 A seção de autorização da especificação é **opcional**: ela descreve OAuth 2.1 com metadados de recurso protegido (RFC 9728) para servidores que precisam de identidade. As ferramentas deste servidor só leem o mesmo conteúdo público do site ([0001](0001-leitura-anonima.md)).
 
-> Os detalhes do transporte e da descoberta serão conferidos na especificação oficial no passo 4, antes de escrever código. Se divergirem do que está aqui, esta ADR é atualizada primeiro.
+Conferido na especificação oficial **2026-07-28** em 12/12/2026: cada `POST /mcp` traz `_meta` e os cabeçalhos espelhados `MCP-Protocol-Version: 2026-07-28`, `Mcp-Method` e (em `tools/call`) `Mcp-Name`, validados contra o corpo (`-32020` `HeaderMismatch`); o servidor valida `Origin` (`403`) contra *DNS rebinding* e responde a `server/discover`.
 
 ## Decisão
 
-- O servidor MCP em `/mcp` é **público e sem autorização**, usando o transporte HTTP sem estado da revisão 2026-07-28 e o SDK oficial em TypeScript.
-- Todas as ferramentas são **somente leitura e idempotentes**, anotadas como tal: `buscar_notas`, `ler_nota`, `listar_pilares`, `conexoes_da_nota`, `listar_palestras`, `quem_sou`.
+- O servidor MCP em `/mcp` é **público e sem autorização**, usando o transporte Streamable HTTP sem estado da revisão 2026-07-28 em modo estrito ([0015](0015-sdk-mcp-v2-e-descoberta.md)) e o SDK oficial v2 em TypeScript.
+- Todas as ferramentas são **somente leitura e idempotentes**, anotadas como tal (`readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: false`): `buscar_notas`, `ler_nota`, `listar_pilares`, `conexoes_da_nota`, `listar_palestras`, `quem_sou`.
 - Nenhuma ferramenta busca URL externa, executa código ou toca o sistema de arquivos. Todas leem do índice público em memória.
-- Saídas com tamanho máximo. O conteúdo das notas é devolvido como **dado**. As descrições das ferramentas só explicam o uso, sem nenhuma instrução extra para o modelo.
-- **Desenho futuro, documentado e não implementado:** se um dia existir uma ferramenta não pública, o servidor passa a publicar `/.well-known/oauth-protected-resource` (RFC 9728), aceitar tokens OAuth 2.1 de um servidor de autorização externo, validar `aud` (o token precisa ter sido emitido para este recurso, sem repasse de token) e separar as ferramentas por escopo. Isso só será implementado junto com a primeira ferramenta que precisar.
+- Saídas com tamanho máximo (64 KiB). O conteúdo das notas é devolvido como **dado** estruturado (`structuredContent`). As descrições das ferramentas só explicam o uso, sem nenhuma instrução extra para o modelo.
+- **Desenho futuro, documentado e não implementado:** se um dia existir uma ferramenta não pública, o servidor passa a publicar `/.well-known/oauth-protected-resource/mcp` (RFC 9728), aceitar tokens OAuth 2.1 de um servidor de autorização externo com *Client ID Metadata Documents* (CIMD; o registro dinâmico RFC 7591 foi depreciado na revisão 2026-07-28) e identificação de emissor (RFC 9207), validar `aud` / identificador de recurso (RFC 8707, sem repasse de token) e desafiar escopos por operação via `WWW-Authenticate`. Isso só será implementado junto com a primeira ferramenta que precisar.
 
 ## Alternativas consideradas
 

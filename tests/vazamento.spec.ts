@@ -8,6 +8,8 @@ import { hashDoIndice, IndicePublico } from '../src/lib/jardim/esquema-indice';
 import { criaApi, type Evento } from '../servidor/api';
 import { carregaIndice } from '../servidor/indice';
 import { criaLimitador } from '../servidor/limites';
+import { PROTOCOLO_MCP } from '../servidor/mcp';
+import { criaServidor } from '../servidor/servidor';
 
 /**
  * Nota com `publicar: false` não pode vazar em nenhuma saída do build.
@@ -74,7 +76,7 @@ test('nenhuma nota com publicar: false vaza na saída do build (notas de teste, 
 
   // As saídas para agentes e leitores de feed existem (senão a varredura não as cobriria).
   const nomes = new Set(saida.map((f) => f.nome));
-  for (const arquivo of ['jardim.v1.json', 'llms.txt', 'pt/llms-full.txt', 'es/llms-full.txt', 'pt/feed.xml', 'es/feed.xml', 'robots.txt', 'pt/textos/aberta.md', 'es/textos/abierta.md']) {
+  for (const arquivo of ['jardim.v1.json', 'llms.txt', 'pt/llms-full.txt', 'es/llms-full.txt', 'pt/feed.xml', 'es/feed.xml', 'robots.txt', '.well-known/ai-catalog.json', 'pt/textos/aberta.md', 'es/textos/abierta.md']) {
     expect(nomes.has(arquivo), `${arquivo} gerado`).toBe(true);
   }
 
@@ -203,4 +205,113 @@ test('API sobre o índice das notas de teste: nenhuma rota, busca, erro ou log r
     }
   }
   expect.soft(respostas.filter((r) => r.saida.includes(COMENTARIO)).map((r) => r.caminho), 'comentário HTML').toEqual([]);
+});
+
+test('MCP sobre o índice das notas de teste: nenhuma ferramenta, busca, conexão, erro ou log revela nota privada', async ({}, info) => {
+  test.skip(info.project.name !== 'desktop', 'lê a saída do primeiro teste');
+
+  const notas = notasDeTeste();
+  const publicas = notas.filter((n) => n.publicar);
+  const privadas = notas.filter((n) => !n.publicar);
+  const eventos: Evento[] = [];
+  const app = criaServidor({
+    indice: carregaIndice(join(SAIDA, 'jardim.v1.json')),
+    contrato: readFileSync('openapi/jardim.v1.yaml', 'utf8'),
+    limitador: criaLimitador({ capacidade: 1e9 }),
+    registra: (e) => eventos.push(e),
+  });
+
+  const meta = {
+    'io.modelcontextprotocol/protocolVersion': PROTOCOLO_MCP,
+    'io.modelcontextprotocol/clientInfo': { name: 'vazamento', version: '1.0.0' },
+    'io.modelcontextprotocol/clientCapabilities': {},
+  };
+  const respostas: { rotulo: string; status: number; saida: string }[] = [];
+
+  const registraSaida = async (rotulo: string, r: Response) => {
+    const corpo = await r.text();
+    respostas.push({ rotulo, status: r.status, saida: `${JSON.stringify([...r.headers])}\n${corpo}` });
+    return { status: r.status, corpo, json: JSON.parse(corpo) };
+  };
+
+  const rpc = async (method: string, params: Record<string, unknown> = {}, rotulo = method) => {
+    const nome = typeof params.name === 'string' ? params.name : undefined;
+    const r = await app.request('http://localhost/mcp', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        accept: 'application/json, text/event-stream',
+        'mcp-protocol-version': PROTOCOLO_MCP,
+        'mcp-method': method,
+        ...(nome ? { 'mcp-name': nome } : {}),
+      },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params: { ...params, _meta: meta } }),
+    });
+    return registraSaida(rotulo, r);
+  };
+
+  const chama = (name: string, args: Record<string, unknown> = {}) =>
+    rpc('tools/call', { name, arguments: args }, `${name}(${Object.keys(args).join(',')})`);
+
+  await registraSaida('server-card', await app.request('http://localhost/mcp/server-card'));
+  await rpc('server/discover');
+  await rpc('tools/list');
+  await chama('listar_pilares');
+  await chama('listar_palestras');
+  await chama('quem_sou');
+
+  // Listagem completa e por idioma: só aparecem as notas públicas.
+  const chave = (n: { idioma: string; slug: string }) => `${n.idioma}/${n.slug}`;
+  const todas = (await chama('buscar_notas', { limite: 20 })).json.result.structuredContent.dados as { idioma: string; slug: string }[];
+  expect(todas.map(chave).sort()).toEqual(publicas.map(chave).sort());
+  for (const idioma of ['pt', 'es'] as const) {
+    const doIdioma = (await chama('buscar_notas', { idioma, limite: 20 })).json.result.structuredContent.dados as { idioma: string; slug: string }[];
+    expect(doIdioma.map(chave).sort()).toEqual(publicas.filter((n) => n.idioma === idioma).map(chave).sort());
+  }
+
+  for (const n of publicas) {
+    expect((await chama('ler_nota', { idioma: n.idioma, slug: n.slug })).json.result.isError).not.toBe(true);
+    expect((await chama('conexoes_da_nota', { idioma: n.idioma, slug: n.slug })).json.result.isError).not.toBe(true);
+  }
+
+  // Nota privada em ler_nota e conexoes_da_nota: idêntico byte a byte a um slug que nunca existiu.
+  const nuncaLer = await chama('ler_nota', { idioma: 'pt', slug: 'nunca-existiu-sonda' });
+  const nuncaCon = await chama('conexoes_da_nota', { idioma: 'pt', slug: 'nunca-existiu-sonda' });
+  for (const n of privadas) {
+    const rLer = await chama('ler_nota', { idioma: n.idioma, slug: n.slug });
+    expect(rLer.json.result.isError, `ler_nota ${chave(n)}`).toBe(true);
+    expect(rLer.corpo, `ler_nota ${chave(n)}`).toBe(nuncaLer.corpo);
+
+    const rCon = await chama('conexoes_da_nota', { idioma: n.idioma, slug: n.slug });
+    expect(rCon.json.result.isError, `conexoes_da_nota ${chave(n)}`).toBe(true);
+    expect(rCon.corpo, `conexoes_da_nota ${chave(n)}`).toBe(nuncaCon.corpo);
+  }
+
+  // Busca por cada fragmento e etiqueta de cada nota privada: lista vazia e zero eco do termo.
+  for (const n of privadas) {
+    for (const termo of [n.titulo, n.descricao, n.slug, n.corpo.slice(0, 60), ...n.etiquetas].filter((t) => [...t.trim()].length >= 2)) {
+      const r = await chama('buscar_notas', { q: termo.slice(0, 100) });
+      expect(r.json.result.structuredContent.dados, `busca MCP por "${termo}"`).toEqual([]);
+    }
+    for (const etiqueta of n.etiquetas) {
+      const r = await chama('buscar_notas', { etiqueta: etiqueta.slice(0, 40) });
+      expect(r.json.result.structuredContent.dados, `etiqueta MCP "${etiqueta}"`).toEqual([]);
+    }
+  }
+
+  // Varredura completa de cabeçalhos + corpos de resposta do MCP e do log de segurança.
+  expect(respostas.length).toBeGreaterThan(publicas.length * 2 + privadas.length * 2);
+  const log = JSON.stringify(eventos);
+  for (const n of privadas) {
+    const agulhas = {
+      título: n.titulo, descrição: n.descricao, corpo: n.corpo, slug: n.slug,
+      ...Object.fromEntries(n.etiquetas.map((e, i) => [`etiqueta ${i + 1}`, e])),
+    };
+    for (const [o_que, agulha] of Object.entries(agulhas)) {
+      const onde = respostas.filter((r) => r.saida.includes(agulha)).map((r) => `${r.status} ${r.rotulo}`);
+      expect.soft(onde, `${o_que} de ${chave(n)} ("${agulha}") em resposta do MCP`).toEqual([]);
+      expect.soft(log, `${o_que} de ${chave(n)} no log do MCP`).not.toContain(agulha);
+    }
+  }
+  expect.soft(respostas.filter((r) => r.saida.includes(COMENTARIO)).map((r) => r.rotulo), 'comentário HTML no MCP').toEqual([]);
 });

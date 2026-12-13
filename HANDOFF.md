@@ -2,38 +2,31 @@
 
 Estado do projeto ao fim da sessão de 12/12/2026. Leia junto com `CLAUDE.md` e `AGENTS.md`.
 
-## Como retomar (próxima sessão: passo 4, servidor MCP)
+## Como retomar (próxima sessão: passo 5, CLI `arq`)
 
-1. Leia este arquivo, `CLAUDE.md`, `AGENTS.md` e, no spec `spdd/prompt/servidor-jardim.md`, o passo **4** de Operations, as Norms e os Safeguards.
-2. Confira o ambiente: `source ~/.nvm/nvm.sh && nvm use && pnpm build && pnpm test` (esperado: 221 passed, 0 failed, 157 skipped). Último commit: `323abee` (passo 3). Nada foi enviado para remote.
-3. **Antes de escrever código do passo 4:**
-   - Conferir na fonte oficial a especificação MCP **2026-07-28**: transporte HTTP sem estado, descoberta (`server/discover` / server card), esquemas de entrada e saída das ferramentas e a seção de autorização. Se algo divergir do spec, atualizar o spec primeiro e avisar o Dan (Norms).
-   - Conferir o SDK oficial (`@modelcontextprotocol/sdk`): versão, data de publicação (7 dias ou mais, versão exata, ADR 0014), licença, manutenção e se roda sobre a Hono. **Perguntar ao Dan antes de instalar.**
-   - Conferir a OWASP MCP Top 10 (estava em beta v0.1) e a Agentic Top 10 2026 antes de citar.
-4. Desenho já decidido para o passo 4 (ADR 0009 e spec):
-   - MCP em `/mcp`, no mesmo processo da API, sem autorização, só ferramentas de leitura.
-   - Ferramentas como adaptadores finos sobre `servidor/nucleo.ts` (listar, ler, buscar, pilares, palestras, whoami), com esquema de entrada e de saída explícito.
-   - Nada de buscar URL externa, executar comando ou ler arquivo.
-   - Erros sem detalhe interno, mesmo limite de uso por IP.
-   - O texto das notas volta como dado, nunca como instrução: o conteúdo é de terceiros para o agente.
-5. Testes que o passo 4 precisa:
-   - Conformidade do protocolo.
-   - Esquemas das ferramentas.
-   - Fuzz nas entradas.
-   - Rotas e ferramentas registradas iguais ao que está documentado.
-   - Um quarto teste em `tests/vazamento.spec.ts`: o MCP sobre o índice das notas de teste, mais o roteiro do spec (nota privada temporária e filtro quebrado de propósito).
-6. Fechar o passo como nos anteriores:
-   - Atualizar o modelo de ameaças (linhas MCP-*), este HANDOFF e o `CLAUDE.md` se algo mudar.
+1. Leia este arquivo, `CLAUDE.md`, `AGENTS.md` e, no spec `spdd/prompt/servidor-jardim.md`, o passo **5** de Operations, as Norms e os Safeguards (mais `../arq/00-marca/guia-arq.md` para o tom da microcópia de terminal).
+2. Confira o ambiente: `source ~/.nvm/nvm.sh && nvm use && pnpm build && pnpm test` (esperado: 239 passed, 0 failed, 193 skipped). Nada foi enviado para remote.
+3. **Desenho já decidido para o passo 5** (spec, ADR 0008 e modelo de ameaças `CLI-*`):
+   - Pasta `cli/` na raiz com `package.json` próprio (`@daniloamaral/arq`, bin `arq`), **zero dependências** (`CLI-T2`) e **sem publicar no npm agora** (só publicar quando a API estiver no ar).
+   - Comandos espelhando a marca: `arq whoami`, `arq tree`, `arq ls [pilar]`, `arq cat <slug>`, `arq grep <termo>`, `arq man jardim`, `arq --lang es` (padrão `pt`), mais `--json` para automação.
+   - Consome **somente** a API pública (`/api/v1/*`) por HTTPS para o domínio fixo (com variável/opção interna apenas nos testes locais contra o servidor de teste, sem opção de desligar validação de TLS em produção, `CLI-S1`), sem credencial, com timeout em toda requisição (`CLI-D1`) e mensagens de erro no tom da marca.
+   - Higienizar caracteres de controle / sequências de escape ANSI vindas da rede antes de imprimir no terminal humano; `--json` sai puro sem interpretação (`CLI-T1`).
+4. Testes que o passo 5 precisa:
+   - Todos os comandos em `pt` e `--lang es`, modo humano e `--json`.
+   - `CLI-S1` (recusa HTTP fora do modo de teste local / domínio não confiável), `CLI-T1` (escapes ANSI maliciosos removidos), `CLI-T2` (`cli/package.json` sem `dependencies`), `CLI-D1` (timeout com erro no tom da marca).
+   - Um quinto teste em `tests/vazamento.spec.ts`: a CLI apontada para o servidor sobre o índice das notas de teste, mais o ritual do spec (nota privada temporária e filtro quebrado de propósito).
+5. Fechar o passo como nos anteriores:
+   - Atualizar o modelo de ameaças (linhas `CLI-*`), este `HANDOFF.md` e o `CLAUDE.md` se algo mudar.
    - Fazer ADR se houver decisão nova.
    - Um commit, sem push.
-7. Depois do 4, a ordem segue: 5 (CLI `arq`), 7 (container, Caddy, túnel), 8 (CI), 6 (áudio), 9 (docs finais, privacidade, licenças). Um passo por sessão.
+6. Depois do 5, a ordem segue: 7 (container, Caddy, túnel), 8 (CI), 6 (áudio), 9 (docs finais, privacidade, licenças). Um passo por sessão.
 
 **Serviços desta sessão:** o `astro dev` (porta 4323, daemon, pare com `pnpm exec astro dev stop`) e o `python3 -m http.server 4322` (servindo `dist/`) foram subidos para o Dan testar e podem ainda estar no ar. O `astro preview` na porta 4321 não é desta sessão: os testes do Playwright o reaproveitam, não pare.
 
 ## Onde está
 
 - **Site** (`daniloamaral.me/`, branch `main`):
-  - Build e testes passam: `pnpm build && pnpm test` → 221 passed, 0 failed, 157 skipped (o normal: vários testes rodam só no projeto desktop).
+  - Build e testes passam: `pnpm build && pnpm test` → 239 passed, 0 failed, 193 skipped (o normal: vários testes rodam só no projeto desktop).
   - Sem remote configurado, nada foi enviado. Para publicar: `git remote add origin <url> && git push -u origin main`.
 - **Marca** (`../arq/`, branch `main`): repositório git próprio, também sem remote. É a fonte dos tokens e dos logos; o site copia com `pnpm sync:marca`.
 
@@ -48,9 +41,10 @@ Spec: `spdd/prompt/servidor-jardim.md` (REASONS Canvas). Um passo de Operations 
 | 0 · Desenho (docs, ADRs, ameaças) | feito em 12/12/2026 |
 | 1 · Índice público | feito em 12/12/2026 |
 | 2 · Arquivos para agentes e descoberta | feito em 12/12/2026; texto do `man jardim` aprovado pelo Dan |
-| 3 · API v1 | **feito em 12/12/2026**; contrato OpenAPI 3.2 e dependências aprovados pelo Dan |
-| 4 · Servidor MCP | próximo (conferir a spec MCP 2026-07-28 e o SDK na fonte antes de escrever; perguntar antes de instalar o SDK) |
-| 5, 7, 8, 6, 9 | não começados |
+| 3 · API v1 | feito em 12/12/2026; contrato OpenAPI 3.2 e dependências aprovados pelo Dan |
+| 4 · Servidor MCP | **feito em 12/12/2026**; revisão `2026-07-28` estrita, `@modelcontextprotocol/server@2.4.0` e SEP-2127 aprovados pelo Dan |
+| 5 · CLI `arq` | próximo (`cli/` com `package.json` próprio, zero dependências, consumindo a API v1) |
+| 7, 8, 6, 9 | não começados |
 
 **Feito no passo 0** (sem código):
 - `docs/arquitetura.md`: contexto, contêineres, fluxo de leitura e de publicação, fronteiras de confiança (F1 a F7) e classificação dos dados, com diagramas em Mermaid.
@@ -88,8 +82,16 @@ Spec: `spdd/prompt/servidor-jardim.md` (REASONS Canvas). Um passo de Operations 
 - Testes novos: `tests/api.spec.ts` (contrato com ajv sobre o índice real e o de teste, métodos, CORS, cache, paginação, cursor, entrada, busca, limite, 500, índice adulterado, rotas = contrato, tempo da busca), `tests/api-fuzz.spec.ts` (fast-check) e um terceiro teste em `tests/vazamento.spec.ts` (API sobre as notas de teste: lista, cada nota, busca e etiqueta de cada privada, 404 idêntico ao de slug inventado, log).
 - Verificação do spec: nota privada temporária com título único não apareceu em `dist/`, em nenhuma resposta da API real (`pnpm servidor`) nem no log; com o `visivel` quebrado e com o 404 ecoando o slug, os testes de vazamento falharam; tudo restaurado e a nota apagada.
 
+**Feito no passo 4:**
+- Conferidas na fonte oficial a especificação MCP **2026-07-28** (núcleo sem estado, `_meta` por requisição, cabeçalhos espelhados `MCP-Protocol-Version`, `Mcp-Method` e `Mcp-Name`, `server/discover`, `Origin` `403` contra DNS rebinding e OAuth 2.1 com CIMD/RFC 9728 opcional), a extensão **SEP-2127** (*MCP Server Cards*, Beta) e os padrões OWASP MCP Top 10 (beta v0.1) e Agentic Top 10 2026. Decisões registradas na ADR 0015 e ADR 0009 atualizada.
+- Dependência aprovada pelo Dan: `@modelcontextprotocol/server` **`2.4.0`** (versão exata, publicada há 50 dias, licença `Apache-2.0`; a `2.5.0` tinha 4 dias e ficou fora pela quarentena de 7 dias da ADR 0014). Trouxe apenas 2 pacotes (`server` + `core`), sem `@modelcontextprotocol/hono` e com `pnpm audit --prod` limpo.
+- Servidor MCP em `servidor/mcp.ts` e composição unificada em `servidor/servidor.ts` (usada por `servidor/principal.ts`): `POST /mcp` em modo `2026-07-28` estrito (`legacy: 'reject'`), recusando `2025-11-25` com `-32022` e `subscriptions/listen` com `404` `-32601` (zero streams SSE abertos); validação de `Host`/`Origin` (`403`), corpo ≤ 16 KiB (`413`), URL ≤ 2 KiB (`414`), `GET`/`PUT`/`DELETE` → `405` e rate limit por IP compartilhado com a API.
+- Seis ferramentas somente leitura e idempotentes (`readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: false`) sobre `servidor/nucleo.ts` (estendido com `conexoes` e filtros completos em `buscar`): `buscar_notas`, `ler_nota`, `conexoes_da_nota`, `listar_pilares`, `listar_palestras` e `quem_sou`. Todas com `inputSchema` e `outputSchema` estritos (sem ecoar chaves ou valores desconhecidos), saída limitada a 64 KiB (truncamento seguro em UTF-8) e falha fechada.
+- Descoberta SEP-2127: `GET /mcp/server-card` (`application/mcp-server-card+json`, com ETag/`304`, CORS e sem listar primitivas) e `/.well-known/ai-catalog.json` estático no site (referenciado também no `/llms.txt`).
+- Testes novos: `tests/mcp.spec.ts` (conformidade `2026-07-28`, validação de toda ferramenta contra o `outputSchema` no ajv sobre o índice real e o de teste, snapshot literal das descrições `MCP-T2`, auditoria estática de imports `MCP-E1`, `SITE-I2` do `sw.js`, rate limit compartilhado, teto de 64 KiB e Server Card), `tests/mcp-fuzz.spec.ts` (fast-check) e um quarto teste em `tests/vazamento.spec.ts` (MCP sobre as notas de teste), além da verificação manual com nota privada temporária e quebra intencional do filtro.
+
 **Para os próximos passos, lembrar:**
-- Passo 7 (Caddy): proxy de `/api/*` e `/healthz` para o servidor; servir `/.well-known/api-catalog` (sem extensão) como `application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"`. O `astro preview` não serve esse arquivo no endereço exato (trata como página), então o teste lê o arquivo do build.
+- Passo 7 (Caddy): proxy de `/api/*`, `/mcp` e `/mcp/server-card` (ou `/mcp*`) e `/healthz` para o servidor; servir `/.well-known/api-catalog` (sem extensão) como `application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"` e `/.well-known/ai-catalog.json` como `application/json; charset=utf-8`. O `astro preview` não serve `api-catalog` sem extensão no endereço exato (trata como página), então o teste lê o arquivo do build.
 - Passo 7: ligar `JARDIM_CABECALHO_IP=cf-connecting-ip` só se o Caddy sobrescrever esse cabeçalho; a API já manda `nosniff`, CSP `default-src 'none'` e CORS, o Caddy soma HSTS e o resto.
 - Passo 9: o runbook precisa dizer que o `security.txt` vence 180 dias depois do último build.
 - Passo 7 (Caddy): servir `.md` como `text/markdown; charset=utf-8`, `.txt` como `text/plain; charset=utf-8` e `feed.xml` como `application/atom+xml`. O `astro preview` serve `.md` com outro tipo; o teste aceita os dois por enquanto.

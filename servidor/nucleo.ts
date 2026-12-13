@@ -61,6 +61,14 @@ export function criaNucleo(indice: IndicePublico) {
 
   const completa = (n: NotaPublica) => ({ ...resumo(n), conteudo: n.conteudo });
 
+  function elo(n: NotaPublica) {
+    return {
+      idioma: n.idioma, slug: n.slug, titulo: n.titulo, descricao: n.descricao,
+      estagio: n.estagio, pilar: n.pilar, galho: n.galho,
+      url: n.url, markdown: n.url.replace(/\/$/, '.md'),
+    };
+  }
+
   function filtra(f: Filtros): NotaPublica[] {
     const etiqueta = f.etiqueta === undefined ? undefined : normaliza(f.etiqueta);
     return notas.filter((n) =>
@@ -91,10 +99,10 @@ export function criaNucleo(indice: IndicePublico) {
      * Busca por texto simples (`includes`, sem regex: nada de padrão patológico). Peso por
      * campo em potências de 2, então achar no título sempre vence achar só no corpo.
      */
-    buscar(q: string, idioma: Idioma | undefined, limite: number) {
+    buscar(q: string, filtrosOuIdioma: Filtros | Idioma | undefined, limite: number) {
+      const filtros: Filtros = typeof filtrosOuIdioma === 'string' ? { idioma: filtrosOuIdioma } : (filtrosOuIdioma ?? {});
       const termo = normaliza(q.trim());
-      return notas
-        .filter((n) => !idioma || n.idioma === idioma)
+      return filtra(filtros)
         .map((n, i) => {
           const t = normalizadas.get(n)!;
           const peso = (t.titulo.includes(termo) ? 8 : 0) + (t.descricao.includes(termo) ? 4 : 0)
@@ -105,6 +113,20 @@ export function criaNucleo(indice: IndicePublico) {
         .sort((a, b) => b.peso - a.peso || a.i - b.i)
         .slice(0, limite)
         .map((r) => resumo(r.n));
+    },
+
+    /** Notas públicas ligadas a uma nota: saídas (`conexoes`), entradas (`citadoPor`) e tradução. */
+    conexoes(idioma: string, slug: string) {
+      const n = porEndereco.get(chave(idioma, slug));
+      if (!n) return undefined;
+      const alvo = (s: string) => porEndereco.get(chave(n.idioma, s));
+      const traducao = traducaoDe(n);
+      return {
+        nota: elo(n),
+        conexoes: n.conexoes.map(alvo).filter((x): x is NotaPublica => x !== undefined).map(elo),
+        citadoPor: n.citadoPor.map(alvo).filter((x): x is NotaPublica => x !== undefined).map(elo),
+        ...(traducao ? { traducao: elo(traducao) } : {}),
+      };
     },
 
     pilares: () => indice.pilares.map((p) => ({

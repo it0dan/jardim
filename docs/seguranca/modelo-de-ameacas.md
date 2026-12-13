@@ -1,6 +1,6 @@
 # Modelo de ameaças
 
-> Estado: **desenho** (passo 0). A coluna "Teste" diz se a prova já existe ou em que passo ela nasce. Atualizado no passo 3. Este documento é atualizado a cada passo; o mapa completo controle → ameaça → teste fica em `controles.md` (passo 9).
+> Estado: **desenho** (passo 0). A coluna "Teste" diz se a prova já existe ou em que passo ela nasce. Atualizado no passo 4. Este documento é atualizado a cada passo; o mapa completo controle → ameaça → teste fica em `controles.md` (passo 9).
 
 ## Como ler
 
@@ -37,7 +37,7 @@
 | `MCP0x` | OWASP MCP Top 10 (2025) | **em beta (v0.1)**: os nomes podem mudar |
 | `ASI0x` | OWASP Top 10 for Agentic Applications 2026 | publicado em 9/12/2025 |
 | `ASVS` | OWASP ASVS 5.0.0 | checklist de verificação; os IDs vão citados como `v5.0.0-x.y.z` no `controles.md` |
-| — | Especificação MCP 2026-07-28 | núcleo sem estado, `server/discover`; detalhes conferidos no passo 4 |
+| — | Especificação MCP 2026-07-28 | núcleo sem estado, `server/discover`, cabeçalhos espelhados; conferida no passo 4 |
 | — | RFC 9457, RFC 9116, RFC 9728, OAuth 2.1 | erros, `security.txt`, desenho futuro de autorização |
 
 ## Transversal: vazamento de nota privada
@@ -46,7 +46,7 @@
 
 | ID | STRIDE | Ameaça | Controle | Referência | Teste |
 |---|---|---|---|---|---|
-| ALL-I1 | I | Nota `publicar: false` aparece em alguma saída (HTML, Pagefind, índice, API, MCP, CLI, `.md`, `llms-full.txt`, feeds, áudio, logs) | O filtro `visivel` roda só no build; tudo parte de `textosEm`/`citadoPor` ([0005](../adr/0005-indice-publico-como-unica-fonte.md)); o servidor só recebe o `dist/` | T10:A01, API03 | **existe:** `tests/vazamento.spec.ts` (HTML, Pagefind, `jardim.v1.json` e, desde o passo 2, `.md`, feeds, `llms.txt` e `llms-full.txt`, que o teste exige existirem antes de varrer) e, desde o passo 3, a API (lista inteira, cada nota, busca e etiqueta de cada privada, erros e log). Estendido no 4 (MCP), no 5 (CLI) e no 6 (áudio) |
+| ALL-I1 | I | Nota `publicar: false` aparece em alguma saída (HTML, Pagefind, índice, API, MCP, CLI, `.md`, `llms-full.txt`, feeds, áudio, logs) | O filtro `visivel` roda só no build; tudo parte de `textosEm`/`citadoPor` ([0005](../adr/0005-indice-publico-como-unica-fonte.md)); o servidor só recebe o `dist/` | T10:A01, API03 | **existe:** `tests/vazamento.spec.ts` (HTML, Pagefind, `jardim.v1.json`; desde o passo 2, `.md`, feeds, `llms.txt`, `llms-full.txt` e `.well-known/ai-catalog.json`; desde o passo 3, a API; e, desde o passo 4, o MCP: lista, busca, leitura, conexões, erros byte a byte idênticos e log). Estendido no 5 (CLI) e no 6 (áudio) |
 | ALL-I2 | I | `[[slug]]` de nota privada no Markdown público entrega o slug ou o título | Regra única `destinoDaConexao`, usada pelo plugin (HTML) e por `resolverConexoesMd` (Markdown público), de forma conservadora ([0012](../adr/0012-markdown-publico-conservador.md)) | T10:A01 | **existe:** `tests/jardim-unidade.spec.ts` (HTML e Markdown) + `tests/vazamento.spec.ts` (conteúdo do índice) |
 | ALL-I3 | I | Existência de nota privada inferida por contagem, tamanho de lista, hash ou buraco na paginação | Contagens, cursores e o hash do índice são calculados só sobre o público. Resíduo aceito: o aviso "nota ainda não publicada" revela que *alguma* nota não publicada é citada, nunca qual | T10:A01 | **existe:** `tests/vazamento.spec.ts` (contagens dos pilares = notas públicas; hash recalculado só com o público) + API: paginação percorre exatamente as públicas, cursor só guarda posição na lista pública |
 | ALL-I4 | I | Comentário HTML (rascunho) numa nota pública sai no HTML ou no Markdown. **Saía no HTML até o passo 1**; nenhuma nota real tinha comentário | Plugin remove nós de comentário; `resolverConexoesMd` remove todos ([0012](../adr/0012-markdown-publico-conservador.md)) | T10:A01 | **existe:** `tests/vazamento.spec.ts` (comentário marcado em `pt/aberta.md`, procurado em todas as saídas) + unidade |
@@ -61,7 +61,7 @@
 | SITE-I1 | I | Rebaixamento para HTTP ou cookie/estado vazado entre origens | HSTS, `Referrer-Policy`, COOP, CORP, `X-Content-Type-Options` | T10:A02, T10:A04 | passo 7 |
 | SITE-D1 | D | Pico de tráfego derruba a origem ou gera custo | Cache na borda; estático servido pelo Caddy; túnel sem porta aberta ([0003](../adr/0003-tunel-sem-porta-de-entrada.md)) | API04 | risco residual aceito; runbook no passo 9 |
 | SITE-S1 | S | `security.txt` com contato falso ou de placeholder manda relatos de falha para lugar nenhum | O arquivo só é gerado com contato real (`contatoSeguranca` em `src/lib/redes.ts`); `Expires` renovado a cada build, a 180 dias | T10:A09 | **existe:** `tests/descoberta.spec.ts` (ausente enquanto TODO) + unidade em `tests/saidas-unidade.spec.ts` |
-| SITE-I2 | I | O service worker guarda e serve resposta de `/api` ou `/mcp` desatualizada ou de outra origem | O `sw.js` só cacheia navegação e estáticos da mesma origem | T10:A02 | passo 3 (teste de que `/api` e `/mcp` passam direto pelo SW) |
+| SITE-I2 | I | O service worker guarda e serve resposta de `/api` ou `/mcp` desatualizada ou de outra origem | O `sw.js` só cacheia navegação e estáticos da mesma origem | T10:A02 | **existe:** `tests/mcp.spec.ts` (`/api` e `/mcp` passam direto pelo `sw.js`, sem cache) |
 
 ## API REST (`/api/v1`)
 
@@ -82,13 +82,13 @@
 
 | ID | STRIDE | Ameaça | Controle | Referência | Teste |
 |---|---|---|---|---|---|
-| MCP-S1 | S | Servidor falso se passa pelo meu (*shadow MCP*) e entrega conteúdo adulterado | Endereço único documentado (`https://daniloamaral.me/mcp`), servido só por HTTPS com HSTS; descoberta pelo mecanismo da especificação | MCP09 | passo 4 (documentação + teste de que `/mcp` só responde por HTTPS na config do Caddy, no passo 7) |
-| MCP-T1 | T | Ferramenta usada para alterar dado | Só ferramentas de leitura, anotadas como `readOnly` e idempotentes ([0002](../adr/0002-sem-api-de-escrita.md)) | ASI02, MCP02 | passo 4 (lista de ferramentas e anotações) |
-| MCP-T2 | T | Descrição de ferramenta com instrução escondida para o modelo (*tool poisoning*) | Descrições curtas, revisadas, só explicando o uso; testadas por *snapshot* para qualquer mudança aparecer na revisão | MCP03, ASI01 | passo 4 |
-| MCP-I1 | I | Nota privada sai por uma ferramenta | Ferramentas leem só o índice público em memória | MCP10, ALL-I1 | passo 4 (vazamento no MCP) |
-| MCP-I2 | I | Conteúdo de uma nota manipula o agente que o lê (*prompt injection* indireta) | Só eu escrevo as notas; o conteúdo vai como dado estruturado, sem texto de sistema; saída com tamanho máximo | MCP06, ASI01, ASI06 | passo 4 (limite de saída). Risco residual documentado |
-| MCP-D1 | D | Chamadas em massa ou respostas gigantes esgotam o servidor ou o contexto do agente | Rate limit compartilhado com a API; limite de entrada e saída por ferramenta | API04, ASI08 | passo 4 |
-| MCP-E1 | E | Ferramenta busca URL externa (SSRF), executa comando ou lê arquivo | Nenhuma ferramenta faz isso; o código do servidor não importa `fetch` externo, `child_process` nem `fs` fora da leitura inicial do índice | MCP05, ASI05, API07 | passo 4 (teste estático das importações) + container só leitura no passo 7 |
+| MCP-S1 | S | Servidor falso se passa pelo meu (*shadow MCP*) e entrega conteúdo adulterado | Endereço único documentado (`https://daniloamaral.me/mcp`), servido só por HTTPS com HSTS; validação de `Host` e `Origin` (`403`); descoberta por `server/discover` e SEP-2127 (`/.well-known/ai-catalog.json` → `/mcp/server-card`) | MCP09 | **existe:** `tests/mcp.spec.ts` (`Host`/`Origin` `403`, consistência `server-card` = `server/discover` = `ai-catalog.json`) + `tests/descoberta.spec.ts`; HTTPS/HSTS no Caddy no passo 7 |
+| MCP-T1 | T | Ferramenta usada para alterar dado | Só ferramentas de leitura, anotadas como `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true` e `openWorldHint: false`; `GET`/`PUT`/`DELETE` em `/mcp` dão `405`; esquemas estritos sem ecoar valores ([0002](../adr/0002-sem-api-de-escrita.md), [0015](../adr/0015-sdk-mcp-v2-e-descoberta.md)) | ASI02, MCP02 | **existe:** `tests/mcp.spec.ts` (lista exata de 6 ferramentas, anotações, `additionalProperties: false`, métodos `405`, entrada estrita) + `tests/mcp-fuzz.spec.ts` |
+| MCP-T2 | T | Descrição de ferramenta com instrução escondida para o modelo (*tool poisoning*) | Descrições curtas, revisadas, só explicando o uso; testadas por igualdade literal (*snapshot* em código) para qualquer mudança aparecer na revisão | MCP03, ASI01 | **existe:** `tests/mcp.spec.ts` (igualdade literal de títulos, descrições e `instructions`) |
+| MCP-I1 | I | Nota privada sai por uma ferramenta | Ferramentas leem só o índice público em memória via `servidor/nucleo.ts`; erro de nota ausente é idêntico byte a byte ao de slug inexistente | MCP10, ALL-I1 | **existe:** `tests/vazamento.spec.ts` (quarto teste: todas as ferramentas, buscas, conexões, erros e log sobre as notas de teste) |
+| MCP-I2 | I | Conteúdo de uma nota manipula o agente que o lê (*prompt injection* indireta) | Só eu escrevo as notas; o conteúdo vai como dado estruturado (`structuredContent` validado em `outputSchema`), sem texto de sistema; saída com tamanho máximo (64 KiB) | MCP06, ASI01, ASI06 | **existe:** `tests/mcp.spec.ts` (toda resposta validada no `outputSchema` com ajv; truncamento UTF-8 em 64 KiB). Risco residual documentado |
+| MCP-D1 | D | Chamadas em massa ou respostas gigantes esgotam o servidor ou o contexto do agente | Rate limit por IP compartilhado com a API; corpo de entrada ≤ 16 KiB (`413`), URL ≤ 2 KiB (`414`), `maxToolInputElements: 32`, saída ≤ 64 KiB; `subscriptions/listen` recusado (`404`, zero streams SSE abertos) | API04, ASI08 | **existe:** `tests/mcp.spec.ts` (balde compartilhado API+MCP → `429`, `413` com e sem `Content-Length`, `414`, `subscriptions/listen` → `404`, teto de 64 KiB) + `tests/mcp-fuzz.spec.ts` |
+| MCP-E1 | E | Ferramenta busca URL externa (SSRF), executa comando ou lê arquivo | Nenhuma ferramenta faz isso (`openWorldHint: false`); o código do servidor não importa `fetch` externo, `child_process` nem `fs` fora da leitura inicial do índice | MCP05, ASI05, API07 | **existe:** `tests/mcp.spec.ts` (auditoria estática de todos os arquivos `servidor/*.ts`) + container só leitura no passo 7 |
 | MCP-E2 | E | Token de um cliente repassado ou com escopo além do necessário | Não há tokens: servidor público sem autorização ([0009](../adr/0009-mcp-sem-autorizacao.md)); OAuth 2.1/RFC 9728 só desenhado | MCP01, MCP07, ASI03 | — (sem superfície). Revisitar se nascer uma ferramenta não pública |
 
 ## CLI `arq`

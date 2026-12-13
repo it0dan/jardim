@@ -165,3 +165,18 @@ test('api-catalog (RFC 9727): linkset que aponta o contrato da API, a saúde e a
   expect(linkset[0]['service-desc']).toEqual([{ href: 'https://daniloamaral.me/api/v1/openapi.yaml', type: 'application/yaml' }]);
   expect(linkset[0].status[0].href).toBe('https://daniloamaral.me/healthz');
 });
+
+test('ai-catalog.json (SEP-2127): servido em /.well-known/ai-catalog.json com entrada MCP', async ({ request }, info) => {
+  umaVez(info.project.name);
+  const r = await request.get('/.well-known/ai-catalog.json');
+  expect(r.status()).toBe(200);
+  expect(r.headers()['content-type']).toContain('application/json');
+  expect(await r.json()).toEqual({
+    specVersion: '1.0',
+    entries: [{
+      identifier: 'urn:air:daniloamaral.me:mcp:jardim',
+      type: 'application/mcp-server-card+json',
+      url: 'https://daniloamaral.me/mcp/server-card',
+    }],
+  });
+});

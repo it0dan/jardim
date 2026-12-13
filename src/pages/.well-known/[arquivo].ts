@@ -1,22 +1,24 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { responde, siteDe, TIPO } from '@/lib/endpoints';
 import { contatoSeguranca, ehReal } from '@/lib/redes';
-import { apiCatalog, securityTxt } from '@/lib/saidas';
+import { aiCatalog, apiCatalog, securityTxt } from '@/lib/saidas';
 
 /**
  * Arquivos de /.well-known/:
  * - security.txt (RFC 9116). Só existe com contato real: se `contatoSeguranca` voltar a ser
  *   TODO, nenhum arquivo é gerado (melhor que um contato falso).
  * - api-catalog (RFC 9727): onde está a API e o contrato dela.
+ * - ai-catalog.json (SEP-2127): descoberta do cartão do servidor MCP no domínio.
  */
 export const getStaticPaths: GetStaticPaths = () => [
   ...(ehReal(contatoSeguranca) ? [{ params: { arquivo: 'security.txt' } }] : []),
   { params: { arquivo: 'api-catalog' } },
+  { params: { arquivo: 'ai-catalog.json' } },
 ];
 
 export const GET: APIRoute = (ctx) => {
   const site = siteDe(ctx).href;
-  return ctx.params.arquivo === 'api-catalog'
-    ? responde(apiCatalog(site), TIPO.catalogo)
-    : responde(securityTxt(site, contatoSeguranca), TIPO.texto);
+  if (ctx.params.arquivo === 'api-catalog') return responde(apiCatalog(site), TIPO.catalogo);
+  if (ctx.params.arquivo === 'ai-catalog.json') return responde(aiCatalog(site), TIPO.json);
+  return responde(securityTxt(site, contatoSeguranca), TIPO.texto);
 };

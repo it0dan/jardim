@@ -1,5 +1,6 @@
 /**
- * Sobe a API. Configuração só por variáveis de ambiente, nenhuma obrigatória:
+ * Sobe o servidor do jardim (API REST v1 + MCP). Configuração só por variáveis de ambiente,
+ * nenhuma obrigatória:
  *
  * - JARDIM_INDICE: caminho do índice público (padrão dist/jardim.v1.json).
  * - JARDIM_CONTRATO: caminho do contrato OpenAPI (padrão openapi/jardim.v1.yaml).
@@ -11,8 +12,8 @@
 import { readFileSync } from 'node:fs';
 import { serve } from '@hono/node-server';
 import { getConnInfo } from '@hono/node-server/conninfo';
-import { criaApi } from './api.ts';
 import { carregaIndice } from './indice.ts';
+import { criaServidor } from './servidor.ts';
 
 const log = (dados: Record<string, unknown>) => console.log(JSON.stringify({ em: new Date().toISOString(), ...dados }));
 
@@ -20,7 +21,7 @@ const indice = carregaIndice(process.env.JARDIM_INDICE ?? 'dist/jardim.v1.json')
 const contrato = readFileSync(process.env.JARDIM_CONTRATO ?? 'openapi/jardim.v1.yaml', 'utf8');
 const cabecalhoIp = process.env.JARDIM_CABECALHO_IP?.toLowerCase();
 
-const app = criaApi({
+const app = criaServidor({
   indice,
   contrato,
   ipDe: (c) => (cabecalhoIp && c.req.header(cabecalhoIp)) || getConnInfo(c).remote.address || 'desconhecido',
