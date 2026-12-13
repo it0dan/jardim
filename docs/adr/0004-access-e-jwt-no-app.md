@@ -34,7 +34,7 @@ Qualquer falha devolve 401 genérico e registra o evento de segurança no log. A
 ## Consequências
 
 - Boas: se a borda falhar, o app nega. Sem segredo novo para guardar.
-- Ruins: dependência de biblioteca de JWT (ou de `crypto.subtle` com código próprio, a decidir no passo 7, perguntando antes) e de um JWKS remoto. Se o JWKS estiver fora do ar, as rotas de operação ficam fechadas: falhar fechado é o comportamento desejado.
+- Ruins: dependência de biblioteca de JWT (ou de `crypto.subtle` com código próprio, decidido na [0019](0019-jwt-do-access-com-hono.md): utilitários do Hono, sem dependência nova) e de um JWKS remoto. Se o JWKS estiver fora do ar, as rotas de operação ficam fechadas: falhar fechado é o comportamento desejado.
 
 ## Ameaças relacionadas
 

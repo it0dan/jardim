@@ -21,8 +21,10 @@ export const POLITICA = 'por-ip';
 
 /** Evento de segurança para o log. Nunca leva valor recebido, IP nem conteúdo. */
 export type Evento = {
-  evento: 'entrada' | 'metodo' | 'limite' | 'uri' | 'origem' | 'corpo' | 'erro';
+  evento: 'entrada' | 'metodo' | 'limite' | 'uri' | 'origem' | 'corpo' | 'erro' | 'ops-negado';
   rota?: string;
+  /** Só em `ops-negado`: categoria fixa da falha (nunca o token nem o valor recebido). */
+  motivo?: string;
   parametros?: string[];
   status: number;
 };

@@ -1,0 +1,29 @@
+# Modelo do túnel da Cloudflare (ADR 0003). Sem credencial: copie para a VM como
+# /etc/cloudflared/config.yml e troque <ID-DO-TUNEL>. A credencial do túnel
+# (/etc/cloudflared/credenciais.json, gerada por `cloudflared tunnel create`) fica só na VM,
+# com dono 65532 e modo 0400. Nunca entra no repositório nem na imagem.
+#
+# O túnel abre conexão de SAÍDA até a Cloudflare; a VM não aceita nenhuma conexão de entrada.
+# O TLS termina na borda; daqui até o Caddy é HTTP dentro da rede interna do compose.
+
+tunnel: <ID-DO-TUNEL>
+credentials-file: /etc/cloudflared/credenciais.json
+no-autoupdate: true
+
+originRequest:
+  connectTimeout: 10s
+  # O Host que o Caddy vê é o público (daniloamaral.me), não "site:8080".
+  httpHostHeader: daniloamaral.me
+
+ingress:
+  - hostname: daniloamaral.me
+    service: http://site:8080
+  # Qualquer outro nome que apontar para o túnel não chega a lugar nenhum.
+  - service: http_status:404
+
+# Na Cloudflare (aplicar à mão, fora deste repositório):
+# - DNS: daniloamaral.me como CNAME para <ID-DO-TUNEL>.cfargotunnel.com (proxied).
+# - SSL/TLS: modo Full; "Always Use HTTPS"; HSTS fica no Caddy (deploy/Caddyfile).
+# - Access: um aplicativo self-hosted para daniloamaral.me/ops/*, política só com a
+#   identidade do Dan. Copie a "Application Audience (AUD) Tag" para JARDIM_ACCESS_AUD e o
+#   nome do time para JARDIM_ACCESS_EQUIPE (em /etc/jardim/jardim.env na VM).

@@ -22,6 +22,9 @@ Formato: [MADR](https://adr.github.io/madr/) curto, em português.
 | [0014](0014-dependencias-versao-exata-e-quarentena.md) | Dependências de produção com versão exata e 7 dias de quarentena | aceita |
 | [0015](0015-sdk-mcp-v2-e-descoberta.md) | Servidor MCP estrito na revisão 2026-07-28 com o SDK v2 modular | aceita |
 | [0016](0016-descoberta-mcp-server-card.md) | Descoberta fora de banda do MCP com Server Card (SEP-2127) | aceita |
+| [0017](0017-csp-do-site.md) | CSP do site: hashes no `<meta>` pelo Astro, complemento em cabeçalho no Caddy | aceita |
+| [0018](0018-empacotamento-e-runtime.md) | Empacotamento: duas imagens mínimas, sem root, sem porta no host | aceita |
+| [0019](0019-jwt-do-access-com-hono.md) | Validação do JWT do Access com os utilitários do Hono, sem dependência nova | aceita |
 
 ## Modelo
 

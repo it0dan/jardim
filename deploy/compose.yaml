@@ -1,0 +1,114 @@
+# Jardim servido na VM (docs/arquitetura.md, ADRs 0003, 0004, 0007, 0008).
+#
+#   docker compose -f deploy/compose.yaml --profile tunel up -d --wait     # na VM
+#   docker compose -f deploy/compose.yaml build                            # local, a partir do código
+#
+# Nenhuma porta é publicada no host: o único caminho de entrada é o túnel (cloudflared, perfil
+# "tunel"), que sai da VM até a Cloudflare. Na VM, as imagens vêm do registro por digest, já
+# conferidas pelo cosign (deploy/vm/atualizar.sh grava JARDIM_IMAGEM_* em /etc/jardim/imagens.env).
+# Nada aqui é segredo: a credencial do túnel fica só na VM, em /etc/cloudflared/.
+
+name: jardim
+
+x-endurecido: &endurecido
+  read_only: true
+  cap_drop: [ALL]
+  security_opt:
+    - no-new-privileges:true
+  restart: unless-stopped
+  init: true
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+
+services:
+  site:
+    <<: *endurecido
+    image: ${JARDIM_IMAGEM_SITE:-jardim-site:local}
+    build:
+      context: ..
+      dockerfile: deploy/Containerfile
+      target: site
+    user: "65532:65532"
+    tmpfs:
+      # Caddy guarda configuração e certificados (não usados: TLS na borda) aqui.
+      - /tmp/caddy:size=8m,mode=0700,uid=65532,gid=65532
+    networks: [interno, tunel]
+    depends_on:
+      servidor:
+        condition: service_healthy
+    mem_limit: 128m
+    cpus: 0.5
+    pids_limit: 64
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/pt/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+  servidor:
+    <<: *endurecido
+    image: ${JARDIM_IMAGEM_SERVIDOR:-jardim-servidor:local}
+    build:
+      context: ..
+      dockerfile: deploy/Containerfile
+      target: servidor
+    environment:
+      HOST: 0.0.0.0
+      PORTA: "8787"
+      # O Caddy reescreve este cabeçalho com o IP que a borda informou; ninguém de fora o alcança.
+      JARDIM_CABECALHO_IP: cf-connecting-ip
+      # Rotas /ops/* (ADR 0004). Vazias: /ops/* responde 404. Não são segredo.
+      JARDIM_ACCESS_EQUIPE: ${JARDIM_ACCESS_EQUIPE:-}
+      JARDIM_ACCESS_AUD: ${JARDIM_ACCESS_AUD:-}
+      JARDIM_VERSAO: ${JARDIM_VERSAO:-local}
+    # interno: só o Caddy fala com ele. saida: só para buscar o JWKS do Access.
+    networks: [interno, saida]
+    mem_limit: 256m
+    cpus: 1.0
+    pids_limit: 128
+    healthcheck:
+      test: ["CMD", "/nodejs/bin/node", "-e", "fetch('http://127.0.0.1:8787/healthz').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+  cloudflared:
+    <<: *endurecido
+    profiles: [tunel]
+    image: cloudflare/cloudflared:2026.12.0@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254
+    command: ["tunnel", "--config", "/etc/cloudflared/config.yml", "--no-autoupdate", "--metrics", "127.0.0.1:2000", "run"]
+    user: "65532:65532"
+    volumes:
+      # Modelo em deploy/cloudflared/config.yml.exemplo; a credencial só existe na VM.
+      - /etc/cloudflared:/etc/cloudflared:ro
+    # tunel: alcança o Caddy. saida: conexão de saída até a Cloudflare.
+    networks: [tunel, saida]
+    depends_on:
+      site:
+        condition: service_healthy
+    # Dois conectores do mesmo túnel: um cai, o outro segura (ADR 0003).
+    deploy:
+      replicas: 2
+    mem_limit: 128m
+    cpus: 0.5
+    pids_limit: 64
+    healthcheck:
+      test: ["CMD", "cloudflared", "tunnel", "--metrics", "127.0.0.1:2000", "ready"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+networks:
+  # Sem saída para a internet.
+  interno:
+    internal: true
+  tunel:
+    internal: true
+  # Saída para a internet (cloudflared até a borda; servidor até o JWKS do Access).
+  saida: {}

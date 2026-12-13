@@ -194,6 +194,12 @@ Um passo por sessão. Build e testes no fim de cada um. Um commit por passo.
 - Modelo de configuração do `cloudflared`, sem credenciais.
 - `deploy/vm/`: script de endurecimento (atualização automática, firewall negando entrada, SSH só pela rede privada ou Access) e timer de atualização que verifica a assinatura da imagem antes de trocar. **Só escreva; não provisione nada.**
 - Testes que conferem cabeçalhos e CSP no build servido.
+- Decisões aprovadas na implementação (13/12/2026; ADRs 0017, 0018 e 0019):
+  - Imagens por digest: `gcr.io/distroless/nodejs26-debian13` (reconstrução de 05/12 com Node 26.14.0, porque a `nonroot` atual já trazia o 26.15.0, de 3 dias), `node:26.14.0-trixie-slim` só no build, `caddy:2.11.9-alpine` e `cloudflare/cloudflared:2026.12.0`. pnpm por `npm install -g pnpm@10.17.1` (o Node 25+ não traz corepack).
+  - CSP no `<meta>` pelo `security.csp` do Astro, com os scripts `is:inline` em `src/lib/scripts-inline.mjs` para a página e o hash usarem a mesma string. `'unsafe-inline'` só em `style-src-attr` (atributos `style=` por nota); `frame-ancestors` e o resto em cabeçalho no Caddy.
+  - JWT do Access com `Jwt.verifyWithJwks` de `hono/utils/jwt` (sem dependência nova). Rota de operação: só `GET /ops/saude` (versão, Node, hash e contagem do índice, tempo no ar e memória). Sem configuração, `/ops/*` responde 404.
+  - O log de acesso do Caddy apaga o JWT do Access, cookies e `Authorization` e mascara o IP.
+  - Firewall da VM numa tabela própria do nftables (sem `flush ruleset`, que apagaria as regras do Docker).
 
 **8. CI/CD com portões de segurança.**
 - Actions fixadas por SHA, permissões mínimas por job, OIDC.

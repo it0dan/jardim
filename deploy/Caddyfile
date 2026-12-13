@@ -1,0 +1,108 @@
+# Origem do jardim servido (ADR 0003): o Caddy só escuta HTTP em :8080 dentro da rede do
+# compose. Não há porta aberta na VM; o TLS termina na borda da Cloudflare e o tráfego chega
+# pelo túnel (cloudflared -> site:8080). O estático sai do dist/ e a API, o MCP, /healthz e
+# /ops vão para o servidor Node.
+{
+	admin off
+	auto_https off
+	persist_config off
+	servers {
+		# O IP do visitante vem do Cf-Connecting-Ip que a borda escreve; só confia em redes privadas
+		# (o cloudflared na rede do compose).
+		trusted_proxies static private_ranges
+		client_ip_headers Cf-Connecting-Ip
+	}
+}
+
+:8080 {
+	encode zstd gzip
+
+	# Cabeçalhos de segurança para tudo (SITE-I1). A CSP do servidor (default-src 'none') e a do
+	# estático (abaixo) ficam em cada handle.
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "accelerometer=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), hid=(), magnetometer=(), microphone=(), midi=(), payment=(), serial=(), usb=()"
+		Cross-Origin-Opener-Policy "same-origin"
+		-Server
+		-Via
+	}
+
+	# API REST v1, MCP, saúde e operação: processo separado (ADR 0008). /ops/* também passa
+	# pelo Cloudflare Access na borda e o servidor valida o JWT de novo (ADR 0004).
+	@servidor path /api/* /mcp /mcp/* /healthz /ops/*
+	handle @servidor {
+		request_body {
+			max_size 64KB
+		}
+		reverse_proxy servidor:8787 {
+			# O servidor lê o IP do visitante só deste cabeçalho (JARDIM_CABECALHO_IP).
+			header_up Cf-Connecting-Ip {client_ip}
+			header_up -X-Forwarded-For
+		}
+	}
+
+	handle {
+		root * /srv
+
+		# A CSP com hashes vem em <meta> em cada página (astro.config.mjs). <meta> não aceita
+		# frame-ancestors, então ele e o resto que só funciona como cabeçalho vão aqui (SITE-T1,
+		# SITE-T2). Duas CSPs valem juntas: o navegador aplica as duas.
+		header {
+			Content-Security-Policy "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'"
+			X-Frame-Options "DENY"
+			Cross-Origin-Resource-Policy "same-origin"
+		}
+
+		# Tipos que o Caddy não sabe sozinho ou sabe sem charset (o file_server respeita o que já está definido).
+		@markdown path *.md
+		header @markdown Content-Type "text/markdown; charset=utf-8"
+		@texto path *.txt
+		header @texto Content-Type "text/plain; charset=utf-8"
+		@feed path */feed.xml
+		header @feed Content-Type "application/atom+xml; charset=utf-8"
+		@apiCatalog path /.well-known/api-catalog
+		header @apiCatalog Content-Type "application/linkset+json; profile=\"https://www.rfc-editor.org/info/rfc9727\""
+		@aiCatalog path /.well-known/ai-catalog.json
+		header @aiCatalog Content-Type "application/json; charset=utf-8"
+		@manifesto path *.webmanifest
+		header @manifesto Content-Type "application/manifest+json; charset=utf-8"
+
+		# Cache: arquivos com hash no nome são imutáveis; o service worker e o resto revalidam.
+		@imutavel path /_astro/* /pagefind/*.pf_* /pagefind/fragment/* /pagefind/index/*
+		header @imutavel Cache-Control "public, max-age=31536000, immutable"
+		@semCache path /sw.js
+		header @semCache Cache-Control "no-cache"
+		header ?Cache-Control "public, max-age=300, stale-while-revalidate=86400"
+
+		# Sem "hide .*": esconderia /.well-known/. O dist/ só tem arquivos gerados pelo build.
+		file_server
+	}
+
+	handle_errors 404 {
+		root * /srv
+		rewrite * /404.html
+		file_server
+	}
+
+	# Log de acesso sem credencial nem IP completo: o JWT do Access, cookies e Authorization são
+	# apagados e o IP vira prefixo (/24 no IPv4, /48 no IPv6).
+	log {
+		output stdout
+		format filter {
+			wrap json
+			fields {
+				request>headers>Cf-Access-Jwt-Assertion delete
+				request>headers>Cf-Access-Token delete
+				request>headers>Cookie delete
+				request>headers>Authorization delete
+				request>remote_ip ip_mask 24 48
+				request>client_ip ip_mask 24 48
+				request>headers>Cf-Connecting-Ip delete
+				request>headers>X-Forwarded-For delete
+				resp_headers>Set-Cookie delete
+			}
+		}
+	}
+}

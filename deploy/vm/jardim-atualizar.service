@@ -1,0 +1,22 @@
+# Confere e aplica a versão publicada (deploy/vm/atualizar.sh, ADR 0007).
+# Instalar: cp jardim-atualizar.{service,timer} /etc/systemd/system/ && systemctl enable --now jardim-atualizar.timer
+[Unit]
+Description=Jardim: baixa, confere a assinatura (cosign) e aplica a imagem publicada
+Wants=network-online.target docker.service
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/jardim/atualizar.sh
+# Só o necessário: lê /etc/jardim, escreve só imagens.env e conversa com o Docker.
+ProtectSystem=strict
+ReadWritePaths=/etc/jardim
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+TimeoutStartSec=600

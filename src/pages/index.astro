@@ -4,6 +4,7 @@
  * Site estático, então a escolha é no cliente. Sem JS, o meta refresh leva para /pt/.
  */
 import '@/styles/global.css';
+import { SCRIPT_IDIOMA } from '@/lib/scripts-inline.mjs';
 ---
 <!doctype html>
 <html lang="pt-BR" data-tema="raiz-escuro">
@@ -18,15 +19,7 @@ import '@/styles/global.css';
     <link rel="alternate" hreflang="es-419" href={new URL('/es/', Astro.site)} />
     <link rel="alternate" hreflang="x-default" href={new URL('/', Astro.site)} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <script is:inline>
-      (function () {
-        var salvo = null;
-        try { salvo = localStorage.getItem('idioma'); } catch (e) {}
-        var langs = navigator.languages || [navigator.language || ''];
-        var es = salvo ? salvo === 'es' : langs.some(function (l) { return /^es\b/i.test(l); });
-        location.replace(es ? '/es/' : '/pt/');
-      })();
-    </script>
+    <script is:inline set:html={SCRIPT_IDIOMA} />
     <noscript><meta http-equiv="refresh" content="0; url=/pt/" /></noscript>
   </head>
   <body>

@@ -1,4 +1,5 @@
 ---
+import { REGRAS_ESPECULACAO, SCRIPT_TEMA } from '@/lib/scripts-inline.mjs';
 import '@/styles/global.css';
 import { Font } from 'astro:assets';
 import { idiomas, infoIdioma, type Idioma } from '@/i18n/config';
@@ -42,9 +43,6 @@ const caminhoOg = Astro.url.pathname.replace(/\/(index\.html)?$/, '').replace(/\
 const ogPropria = !imagem && !semIndexar;
 const ogImagem = new URL(imagem ?? (semIndexar ? `/og/${idioma}.png` : `/og${caminhoOg}.png`), Astro.site);
 const ogAlt = semIndexar ? 'Danilo Amaral' : titulo === 'Danilo Amaral' ? `${titulo}: ${descricao}` : tituloCompleto;
-const especulacao = JSON.stringify({
-  prerender: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/*.json' } }] }, eagerness: 'moderate' }],
-});
 ---
 <!doctype html>
 <html lang={infoIdioma[idioma].html} data-tema="raiz-escuro">
@@ -52,15 +50,7 @@ const especulacao = JSON.stringify({
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <!-- Tema antes da primeira pintura (sem piscar). Padrão: o do sistema. -->
-    <script is:inline>
-      (function () {
-        var p = 'auto';
-        try { p = localStorage.getItem('tema') || 'auto'; } catch (e) {}
-        var escuro = p === 'escuro' || (p === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.dataset.tema = escuro ? 'raiz-escuro' : 'raiz-claro';
-        document.documentElement.dataset.preferencia = p;
-      })();
-    </script>
+    <script is:inline set:html={SCRIPT_TEMA} />
     <title>{tituloCompleto}</title>
     <meta name="description" content={descricao} />
     <link rel="canonical" href={canonica} />
@@ -102,7 +92,7 @@ const especulacao = JSON.stringify({
     <Font cssVariable="--fonte-bricolage" preload={[{ subset: 'latin' }]} />
     <!-- Mono pré-carregada: o topo da home (login, whoami, profissão) e os prompts são quase todos mono -->
     <Font cssVariable="--fonte-mono" preload={[{ weight: '400', style: 'normal', subset: 'latin' }]} />
-    <script type="speculationrules" is:inline set:html={especulacao} />
+    <script type="speculationrules" is:inline set:html={REGRAS_ESPECULACAO} />
     <link rel="alternate" type="application/atom+xml" title={t('saidas.feed')} href={new URL(`/${idioma}/feed.xml`, Astro.site)} />
     <!-- Dados estruturados (JSON-LD) e versões alternativas (Markdown) de cada página. -->
     <slot name="head" />

@@ -1,27 +1,27 @@
 # HANDOFF
 
-Estado do projeto ao fim da sessão de 12/12/2026. Leia junto com `CLAUDE.md` e `AGENTS.md`.
+Estado do projeto ao fim da sessão de 13/12/2026. Leia junto com `CLAUDE.md` e `AGENTS.md`.
 
-## Como retomar (próxima sessão: passo 7, empacotamento e endurecimento)
+## Como retomar (próxima sessão: passo 8, CI/CD com portões de segurança)
 
-1. Leia este arquivo, `CLAUDE.md`, `AGENTS.md` e, no spec `spdd/prompt/servidor-jardim.md`, o passo **7** de Operations, as Norms e os **Safeguards**. O 7 é o primeiro passo de infraestrutura: **só escreva arquivos e documentação; não provisione nada** (Magalu Cloud, Cloudflare, GitHub), nem rode nada que mude coisa fora deste repositório.
-2. Confira o ambiente: `source ~/.nvm/nvm.sh && nvm use && pnpm build && pnpm test` (esperado: 248 passed, 0 failed, 211 skipped). Último commit de código: o do passo 5. Nada foi enviado para remote.
-3. O que o passo 7 entrega (spec):
-   - `deploy/Containerfile` multi-stage, imagem final mínima (distroless ou equivalente), sem root, base fixada por digest. O servidor roda `node servidor/principal.ts` com `pnpm install --prod`; precisa de `servidor/`, `src/i18n/`, `src/lib/jardim/esquema-indice.ts`, `openapi/` e `dist/`. Preservar `LICENSE`/`NOTICE` das dependências (o SDK MCP é Apache-2.0).
-   - `deploy/compose.yaml` com `read_only`, `tmpfs` só onde precisar, `cap_drop: [ALL]`, `no-new-privileges`, limites de recursos e healthcheck em `/healthz`.
-   - `deploy/Caddyfile`: estático de `dist/` e proxy de `/api/*`, `/mcp*` e `/healthz`; tipos de `.md`, `.txt`, `feed.xml`, `/.well-known/api-catalog` e `/.well-known/ai-catalog.json` (lista em "Para os próximos passos, lembrar"); cabeçalhos HSTS, CSP estrita (o Astro 7.4 tem `security.csp` com hash dos scripts inline; o Pagefind precisa de `'wasm-unsafe-eval'`), `Permissions-Policy`, COOP, CORP, `frame-ancestors 'none'`.
-   - Validação do JWT do Cloudflare Access nas rotas de operação (ADR 0004), modelo de configuração do `cloudflared` sem credenciais e `deploy/vm/` (script de endurecimento e timer que verifica a assinatura da imagem antes de trocar, ADR 0007).
-   - Testes que conferem cabeçalhos e CSP no build servido.
-4. Antes de escrever: conferir na fonte as versões atuais (imagem distroless do Node 26, Caddy, cloudflared) e a sintaxe de CSP do Astro na versão instalada. Imagem base e ferramentas novas seguem a regra de versão exata e 7 dias (ADR 0014); **pergunte ao Dan antes de adotar qualquer dependência ou imagem nova**.
-5. Fechar o passo como nos anteriores: modelo de ameaças (linhas `SITE-*`, `OPS-*`, `VM-*`), este HANDOFF, `CLAUDE.md` se algo mudar, ADR se houver decisão nova, um commit, sem push.
-6. Depois do 7, a ordem segue: 8 (CI), 6 (áudio), 9 (docs finais, privacidade, licenças). Um passo por sessão.
+1. Leia este arquivo, `CLAUDE.md`, `AGENTS.md` e, no spec `spdd/prompt/servidor-jardim.md`, o passo **8** de Operations, as Norms e os **Safeguards**. **Só escreva arquivos** (`.github/workflows/`, configuração do Dependabot ou Renovate): não crie repositório, não configure nada no GitHub nem no registro, não faça push.
+2. Confira o ambiente: `source ~/.nvm/nvm.sh && nvm use && pnpm build && pnpm test` (esperado: 261 passed, 0 failed, 240 skipped; o teste ao vivo de `tests/deploy.spec.ts` é pulado sem `JARDIM_TESTE_ORIGEM`). Último commit: o do passo 7. Nada foi enviado para remote.
+3. O que o passo 8 entrega (spec), já amarrado ao que o 7 deixou:
+   - Actions fixadas por SHA, permissões mínimas por job, OIDC; `pnpm install --frozen-lockfile`.
+   - Portões: `pnpm build`, `pnpm test` (inclui o vazamento), auditoria de dependências (osv-scanner ou equivalente), varredura de segredos (gitleaks ou equivalente), análise estática (CodeQL ou Semgrep).
+   - Construir as duas imagens de `deploy/Containerfile` (`--target servidor` e `--target site`), subir a pilha do compose com a sobreposição de teste (veja `deploy/README.md`) e rodar `tests/deploy.spec.ts` com `JARDIM_TESTE_ORIGEM`; listar os arquivos da imagem do servidor e falhar se aparecer `src/content` ou nota de teste (BUILD-I1).
+   - SBOM, assinatura cosign keyless e atestado de proveniência SLSA das duas imagens, publicadas como `<REGISTRO>/servidor:<ramo>` e `<REGISTRO>/site:<ramo>`. A identidade do workflow tem que bater com o que `deploy/vm/atualizar.sh` exige: `https://github.com/<REPO_GITHUB>/<WORKFLOW>@refs/heads/<RAMO>` (sugestão: `.github/workflows/publicar.yml`) e `cosign verify-attestation --type slsaprovenance1`.
+   - Dependabot ou Renovate para npm, actions e as bases do Containerfile (fixadas por digest), respeitando os 7 dias da ADR 0014.
+4. Antes de escrever: conferir na fonte as versões e os SHAs atuais das actions e das ferramentas, e **perguntar ao Dan** quais ferramentas adotar (osv-scanner, gitleaks, CodeQL ou Semgrep, Dependabot ou Renovate) e qual registro usar (GHCR sugerido).
+5. Fechar o passo como nos anteriores: modelo de ameaças (linhas `SUP-*`), este HANDOFF, `CLAUDE.md` se algo mudar, ADR se houver decisão nova, um commit, sem push.
+6. Depois do 8, a ordem segue: 6 (áudio), 9 (docs finais, privacidade, licenças). Um passo por sessão.
 
 **Serviços desta sessão:** o `astro dev` (porta 4323, daemon, pare com `pnpm exec astro dev stop`) e o `python3 -m http.server 4322` (servindo `dist/`) foram subidos para o Dan testar e podem ainda estar no ar. O `astro preview` na porta 4321 não é desta sessão: os testes do Playwright o reaproveitam, não pare.
 
 ## Onde está
 
 - **Site** (`daniloamaral.me/`, branch `main`):
-  - Build e testes passam: `pnpm build && pnpm test` → 248 passed, 0 failed, 211 skipped (o normal: vários testes rodam só no projeto desktop).
+  - Build e testes passam: `pnpm build && pnpm test` → 261 passed, 0 failed, 240 skipped (o normal: vários testes rodam só no projeto desktop).
   - Sem remote configurado, nada foi enviado. Para publicar: `git remote add origin <url> && git push -u origin main`.
 - **Marca** (`../arq/`, branch `main`): repositório git próprio, também sem remote. É a fonte dos tokens e dos logos; o site copia com `pnpm sync:marca`.
 
@@ -38,9 +38,10 @@ Spec: `spdd/prompt/servidor-jardim.md` (REASONS Canvas). Um passo de Operations 
 | 2 · Arquivos para agentes e descoberta | feito em 12/12/2026; texto do `man jardim` aprovado pelo Dan |
 | 3 · API v1 | feito em 12/12/2026; contrato OpenAPI 3.2 e dependências aprovados pelo Dan |
 | 4 · Servidor MCP | feito em 12/12/2026; revisão `2026-07-28` estrita, `@modelcontextprotocol/server@2.4.0` e SEP-2127 aprovados pelo Dan |
-| 5 · CLI `arq` | **feito em 12/12/2026**; comandos com as pastas do jardim, a pedido do Dan |
-| 7 · Empacotamento e endurecimento | próximo (só arquivos; nada é provisionado) |
-| 8, 6, 9 | não começados |
+| 5 · CLI `arq` | feito em 12/12/2026; comandos com as pastas do jardim, a pedido do Dan |
+| 7 · Empacotamento e endurecimento | **feito em 13/12/2026**; imagens, CSP por `style-src-attr` e JWT com Hono aprovados pelo Dan |
+| 8 · CI/CD | próximo (só arquivos; nada é configurado no GitHub) |
+| 6, 9 | não começados |
 
 **Feito no passo 0** (sem código):
 - `docs/arquitetura.md`: contexto, contêineres, fluxo de leitura e de publicação, fronteiras de confiança (F1 a F7) e classificação dos dados, com diagramas em Mermaid.
@@ -94,15 +95,24 @@ Spec: `spdd/prompt/servidor-jardim.md` (REASONS Canvas). Um passo de Operations 
 - Testes: `tests/cli.spec.ts` (todos os comandos em pt e es, humano e `--json`, formas do jardim, paginação, CLI-S1, CLI-T1, CLI-T2, CLI-D1 e o binário real contra o servidor HTTP real) e o quinto teste em `tests/vazamento.spec.ts`.
 - Verificação do spec: nota privada temporária com título único não apareceu em `dist/`, em nenhuma saída da CLI real contra o servidor real nem no log; com a CLI ecoando o argumento no erro, o teste de vazamento falhou em `pt/secreta-zimbro`; tudo restaurado e a nota apagada.
 
+**Feito no passo 7** (13/12/2026; ADRs 0017, 0018 e 0019):
+- `deploy/Containerfile` com duas imagens (`servidor` em distroless Node 26.14.0 nonroot; `site` em Caddy 2.11.9 como 65532), bases por digest, build completo do site dentro do container. `.dockerignore` na raiz tira segredos, `.git`, `tests/` e saídas locais.
+- `deploy/compose.yaml`: site, servidor e `cloudflared` (perfil `tunel`, 2 réplicas), todos só leitura, sem capacidades, `no-new-privileges`, limites e healthcheck, nenhuma porta no host; redes `interno` e `tunel` sem saída para a internet.
+- `deploy/Caddyfile`: estático, proxy de `/api/*`, `/mcp*`, `/healthz` e `/ops/*`, cabeçalhos (HSTS sem `preload`, CSP `frame-ancestors 'none'`, COOP, CORP, `Permissions-Policy`, sem `Server`), tipos de `.md`, `.txt`, feed e `/.well-known/*`, cache imutável em `/_astro/`, zstd/gzip, 404 em HTML e log de acesso sem JWT, cookie nem IP completo.
+- CSP do site pelo `security.csp` do Astro (`astro.config.mjs`), com os scripts `is:inline` movidos para `src/lib/scripts-inline.mjs`; `'unsafe-inline'` só em `style-src-attr`.
+- `servidor/ops.ts`: `GET /ops/saude` atrás do JWT do Cloudflare Access (`JARDIM_ACCESS_EQUIPE` e `JARDIM_ACCESS_AUD`; sem eles, 404), no mesmo limite por IP.
+- `deploy/cloudflared/config.yml.exemplo`, `deploy/vm/endurecer.sh` (só aplica com `--aplicar`), `deploy/vm/atualizar.sh` e as units do timer, `deploy/README.md`. **Nada foi provisionado e os scripts da VM não foram executados** (só `bash -n`).
+- Testes novos: `tests/seguranca-site.spec.ts` (CSP), `tests/ops.spec.ts` (JWT) e `tests/deploy.spec.ts` (Containerfile, compose, Caddyfile, scripts e, com `JARDIM_TESTE_ORIGEM`, os cabeçalhos ao vivo). Quebras de propósito conferidas: script sem hash no build, `aud` e `iss` sem checagem e `read_only: false` no compose fizeram os testes falharem.
+- Verificado de verdade no Docker local: as duas imagens construídas, a pilha subiu saudável, cabeçalhos e tipos conferidos com curl e pelo teste ao vivo, escrita negada nos dois containers (uid 65532), arquivos de licença das dependências presentes na imagem e nenhum `src/content`. Tudo removido depois (containers, redes e imagens); o cache do BuildKit, compartilhado, ficou.
+- Achados no caminho: o `hide .*` do Caddy escondia `/.well-known/`; o Docker não publica porta de container que só está em rede `internal` (por isso a sobreposição de teste); `flush ruleset` no nftables apagaria as regras do Docker; o log padrão do Caddy gravaria o JWT do Access.
+
 **Para os próximos passos, lembrar:**
-- Passo 7 (Caddy): proxy de `/api/*`, `/mcp` e `/mcp/server-card` (ou `/mcp*`) e `/healthz` para o servidor; servir `/.well-known/api-catalog` (sem extensão) como `application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"` e `/.well-known/ai-catalog.json` como `application/json; charset=utf-8`. O `astro preview` não serve `api-catalog` sem extensão no endereço exato (trata como página), então o teste lê o arquivo do build.
-- Links clicáveis `[...](https://daniloamaral.me/...)` dentro do `/llms.txt` são verificados por `tests/descoberta.spec.ts` contra o `astro preview` (que só enxerga `dist/`, sem o processo `servidor/`): até o Caddy juntar tudo no passo 7, links Markdown em `llms.txt` devem apontar só para arquivos estáticos de `dist/` (como `/.well-known/ai-catalog.json`), citando rotas do servidor (`/api/v1/*`, `/mcp*`) em código inline.
-- Passo 7 e Passo 8 (licenças de dependências): `@modelcontextprotocol/server` e `@modelcontextprotocol/core` usam licença **Apache-2.0** (as demais dependências diretas de produção são MIT). Preservar os arquivos `LICENSE`/`NOTICE` de `node_modules` intactos no `Containerfile` e no SBOM.
+- Links clicáveis `[...](https://daniloamaral.me/...)` dentro do `/llms.txt` são verificados por `tests/descoberta.spec.ts` contra o `astro preview` (que só enxerga `dist/`, sem o processo `servidor/`): enquanto os testes rodarem contra o `astro preview`, links Markdown em `llms.txt` devem apontar só para arquivos estáticos de `dist/` (como `/.well-known/ai-catalog.json`), citando rotas do servidor (`/api/v1/*`, `/mcp*`) em código inline.
+- Passo 8 e 9 (licenças de dependências; os `LICENSE` já estão na imagem do servidor, conferido no passo 7): `@modelcontextprotocol/server` e `@modelcontextprotocol/core` usam licença **Apache-2.0** (as demais dependências diretas de produção são MIT). Preservar os arquivos `LICENSE`/`NOTICE` de `node_modules` intactos no `Containerfile` e no SBOM.
 - Acompanhar SEP-2127 (*MCP Server Cards*, ADR 0016): a extensão ainda está em estágio Beta e a URL oficial do campo `$schema` (`https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json`) ainda respondia `404` em 12/12/2026; revalidar quando a extensão passar para Stable.
-- Passo 7: ligar `JARDIM_CABECALHO_IP=cf-connecting-ip` só se o Caddy sobrescrever esse cabeçalho; a API já manda `nosniff`, CSP `default-src 'none'` e CORS, o Caddy soma HSTS e o resto.
 - Passo 9: o runbook precisa dizer que o `security.txt` vence 180 dias depois do último build.
+- Passo 9: HSTS está sem `preload` (entrar na lista de preload é difícil de desfazer); decidir com o Dan. O runbook detalha `deploy/README.md` (VM, túnel, Access, rotação da credencial do túnel, volta de versão) e a página de privacidade precisa citar o log de acesso do Caddy (IP mascarado /24 e /48, sem cookie nem token).
 - Passo 9 (pedido do Dan, 12/12/2026): hoje a API, o MCP e a CLI não aparecem em nenhuma página do site. Só o `llms.txt` (em código inline) e os `/.well-known/*` os citam. Quando o servidor estiver no ar (passo 7) e a CLI publicada, acrescentar à seção "Outras formas de ler" do `man jardim` (`src/views/Jardim.astro`, chaves `jardim.outras.*` em `src/i18n/ui.ts`), em pt e es: `api/v1` (link para `/api/v1/openapi.yaml`), `mcp` (endereço `https://daniloamaral.me/mcp` para configurar em cliente de IA) e `arq` (`npx @daniloamaral/arq man jardim`, só depois de publicar). Nesse momento, trocar no `llms.txt` o código inline por links e ajustar `tests/descoberta.spec.ts`. **Mostrar o texto ao Dan antes**, como no `man jardim`.
-- Passo 7 (Caddy): servir `.md` como `text/markdown; charset=utf-8`, `.txt` como `text/plain; charset=utf-8` e `feed.xml` como `application/atom+xml`. O `astro preview` serve `.md` com outro tipo; o teste aceita os dois por enquanto.
 - Shell desta máquina: `grep` é o `ugrep`; padrão que começa com `-` precisa de `--`. Não encadeie `pnpm build | grep`: se o grep falhar, o build morre no meio.
 - O `whoami.links` do índice está vazio enquanto `src/lib/redes.ts` tiver `TODO`; o mesmo vale para `rel="me"` e o JSON-LD `Person` no passo 2.
 - No passo 2, `.md`, `llms-full.txt` e feeds devem partir do índice ou de `resolverConexoesMd`, nunca do corpo cru.

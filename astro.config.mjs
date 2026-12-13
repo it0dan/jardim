@@ -5,6 +5,7 @@ import { satteri } from '@astrojs/markdown-satteri';
 import { conexoes } from './src/lib/jardim/conexoes.mjs';
 import { rota } from './src/i18n/rotas.ts';
 import { useTraducoes } from './src/i18n/ui.ts';
+import { HASHES_INLINE } from './src/lib/scripts-inline.mjs';
 
 const dev = process.argv.includes('dev');
 // Só o teste de vazamento define: gera o site das notas de teste em outra pasta, sem tocar no dist/ nem no cache.
@@ -39,6 +40,28 @@ export default defineConfig({
         textoNaoPublicada: (idioma) => useTraducoes(/** @type {'pt'|'es'} */ (idioma))('conexao.naoPublicada'),
       })],
     }),
+  },
+  // CSP por <meta> com hash de cada script e <style> inline (SITE-T1). Só os atributos style=
+  // (variáveis CSS calculadas por nota) usam 'unsafe-inline', em style-src-attr; scripts ficam
+  // estritos. 'wasm-unsafe-eval' é exigido pelo Pagefind. frame-ancestors, HSTS e os demais
+  // cabeçalhos vão no Caddy (deploy/Caddyfile): <meta> não aceita frame-ancestors.
+  security: {
+    csp: {
+      directives: [
+        "default-src 'self'",
+        "img-src 'self' data:",
+        "font-src 'self'",
+        "connect-src 'self'",
+        "media-src 'self'",
+        "manifest-src 'self'",
+        "worker-src 'self'",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+      ],
+      scriptDirective: { resources: ["'self'", "'wasm-unsafe-eval'"], hashes: HASHES_INLINE },
+      styleDirective: { resources: ["'self'", { resource: "'unsafe-inline'", kind: 'attribute' }] },
+    },
   },
   vite: {
     // O minificador de CSS (lightningcss) junta animation-timeline no atalho `animation`

@@ -8,6 +8,9 @@
  * - JARDIM_CABECALHO_IP: cabeçalho com o IP do visitante para o limite de uso (por exemplo
  *   cf-connecting-ip). Só ligue atrás de um proxy que sempre sobrescreve esse cabeçalho;
  *   sem ele, vale o IP da conexão.
+ * - JARDIM_ACCESS_EQUIPE e JARDIM_ACCESS_AUD: time e tag AUD do aplicativo do Cloudflare Access
+ *   que cobre /ops/*. Nenhum dos dois é segredo. Sem os dois (ou malformados), /ops/* responde 404.
+ * - JARDIM_VERSAO: versão da imagem, mostrada em /ops/saude (o CI passa o commit).
  */
 import { readFileSync } from 'node:fs';
 import { serve } from '@hono/node-server';
@@ -26,6 +29,7 @@ const app = criaServidor({
   contrato,
   ipDe: (c) => (cabecalhoIp && c.req.header(cabecalhoIp)) || getConnInfo(c).remote.address || 'desconhecido',
   registra: (e) => log({ nivel: 'seguranca', ...e }),
+  ops: { equipe: process.env.JARDIM_ACCESS_EQUIPE, aud: process.env.JARDIM_ACCESS_AUD, versao: process.env.JARDIM_VERSAO },
 });
 
 const porta = Number(process.env.PORTA ?? 8787);

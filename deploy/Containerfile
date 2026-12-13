@@ -1,0 +1,59 @@
+# syntax=docker/dockerfile:1
+#
+# Duas imagens a partir do mesmo build (docs/adr/0008, 0003, 0007):
+#   docker build -f deploy/Containerfile --target servidor -t jardim-servidor .
+#   docker build -f deploy/Containerfile --target site     -t jardim-site .
+#
+# - servidor: Node em distroless, sem shell nem gerenciador de pacotes, usuário nonroot (65532).
+#   Só leva o servidor, as dependências de produção, o contrato e o índice público
+#   (dist/jardim.v1.json). Nunca leva src/content: o servidor não conhece notas, só o índice.
+# - site: Caddy com o dist/ estático, rodando como 65532 (definido no compose).
+#
+# Bases fixadas por digest (ADR 0014: versão publicada há 7 dias ou mais). Para atualizar,
+# troque tag e digest juntos e confira a versão (`docker run --rm <imagem> --version`).
+
+ARG IMAGEM_BUILD=node:26.14.0-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389
+# Reconstrução de 05/12/2026 da distroless (Node 26.14.0; a "nonroot" atual já trazia o 26.15.0, de 3 dias).
+ARG IMAGEM_SERVIDOR=gcr.io/distroless/nodejs26-debian13@sha256:856db4bb580bcae43603aeba041fb63ed778add6d65a48a09dcdf6005a271b2c
+ARG IMAGEM_SITE=caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+
+# ---- base de build: pnpm na versão exata do projeto ----
+FROM ${IMAGEM_BUILD} AS base
+ENV CI=true PNPM_HOME=/pnpm PATH=/pnpm:$PATH
+RUN npm install --global --no-fund --no-audit pnpm@10.17.1
+WORKDIR /app
+COPY package.json pnpm-lock.yaml ./
+
+# ---- só dependências de produção (o que o servidor importa) ----
+FROM base AS dependencias
+RUN pnpm install --prod --frozen-lockfile
+
+# ---- site estático: astro check + build + OG + Pagefind ----
+FROM base AS build
+RUN pnpm install --frozen-lockfile
+COPY . .
+RUN pnpm build
+
+# ---- imagem do servidor (API v1 + MCP + /ops) ----
+FROM ${IMAGEM_SERVIDOR} AS servidor
+WORKDIR /app
+COPY --from=dependencias /app/node_modules ./node_modules
+COPY package.json ./
+COPY servidor ./servidor
+COPY src/i18n/config.ts src/i18n/ui.ts src/i18n/rotas.ts ./src/i18n/
+COPY src/lib/jardim/esquema-indice.ts ./src/lib/jardim/
+COPY openapi ./openapi
+COPY --from=build /app/dist/jardim.v1.json ./dist/jardim.v1.json
+ENV NODE_ENV=production HOST=0.0.0.0 PORTA=8787
+USER nonroot
+EXPOSE 8787
+ENTRYPOINT ["/nodejs/bin/node", "servidor/principal.ts"]
+
+# ---- imagem do site (Caddy + dist/) ----
+FROM ${IMAGEM_SITE} AS site
+COPY deploy/Caddyfile /etc/caddy/Caddyfile
+COPY --from=build /app/dist /srv
+# Sem porta baixa e sem root: o compose roda como 65532 com o sistema de arquivos só leitura.
+ENV XDG_CONFIG_HOME=/tmp/caddy/config XDG_DATA_HOME=/tmp/caddy/data
+USER 65532:65532
+EXPOSE 8080
