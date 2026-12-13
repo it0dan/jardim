@@ -134,9 +134,10 @@
 
 | ID | STRIDE | Ameaça | Controle | Referência | Teste |
 |---|---|---|---|---|---|
-| AUDIO-I1 | I | Nota privada vira áudio e sobe para o bucket | O script de áudio lê só o índice público, nunca `src/content/` ([0006](../adr/0006-audio-gerado-localmente.md)) | ALL-I1 | passo 6 (manifesto e bucket de teste varridos) |
-| AUDIO-T1 | T | Alguém troca um arquivo de áudio no bucket | Credencial de escrita só no meu PC, com escopo mínimo; o manifesto versionado guarda o hash de cada arquivo | T10:A08 | passo 6 (hash conferido pelo script) |
-| AUDIO-S1 | S | Voz sintética passa por gravação minha | Aviso "voz sintética" no player e `sintetica: true` nos metadados | ASI09 | passo 6 (aviso presente na página e no índice) |
+| AUDIO-I1 | I | Nota privada vira áudio e sobe para o bucket | O script lê só o índice público, nunca `src/content/`; o manifesto não guarda slug e é indexado pelo hash do texto público; o build só procura o hash de notas públicas ([0006](../adr/0006-audio-gerado-localmente.md), [0021](../adr/0021-audio-kokoro-e-magalu.md)) | ALL-I1 | **existe:** `tests/audio.spec.ts` (script sem `src/content`, manifesto sem slug) + `tests/vazamento.spec.ts` (com manifesto de teste: só `pt/aberta` ganha `audio` e player; a entrada-isca não sai em nenhum arquivo) |
+| AUDIO-T1 | T | Alguém troca um arquivo de áudio no bucket | Chave de escrita só no meu PC, com escopo de um bucket; objeto nomeado pelo SHA-256 do MP3, que fica no manifesto versionado; envio com `Content-MD5` e tamanho conferido depois do envio; modelo do Kokoro conferido por SHA-256 ([0021](../adr/0021-audio-kokoro-e-magalu.md)) | T10:A08 | **existe:** `tests/audio.spec.ts` (manifesto estrito: o nome do objeto tem que ser o SHA-256; modelo com hash fixo; `Content-MD5`). Resíduo: o navegador não confere o hash ao tocar; a troca exige a chave do bucket |
+| AUDIO-S1 | S | Voz sintética passa por gravação minha | Aviso visível "voz sintética, gerada do texto com Kokoro" no player (pt e es), `sintetica: true` no índice, na API e no MCP, e comentário no próprio MP3 | ASI09 | **existe:** `tests/vazamento.spec.ts` (página com player e aviso); esquema do índice com `sintetica: true` literal |
+| AUDIO-I2 | I | O player entrega ao domínio do áudio quem leu qual nota | `preload="none"`: nada é pedido antes do play; CSP `media-src` só para `audio.daniloamaral.me`; o service worker não guarda nada de outra origem ([0021](../adr/0021-audio-kokoro-e-magalu.md)) | T10:A02 | **existe:** `tests/vazamento.spec.ts` (`preload="none"`) + `tests/audio.spec.ts` (CSP); a página de privacidade cita o áudio no passo 9 |
 
 ## Riscos aceitos (e por quê)
 

@@ -8,6 +8,7 @@ import { rota } from '@/i18n/rotas';
 import { pilares, useTraducoes, type Pilar } from '@/i18n/ui';
 import { resolverConexoesMd } from './jardim/conexoes.mjs';
 import { conexoesDe } from './jardim/notas.mjs';
+import { audioDa, carregaManifesto, type ManifestoAudio } from './jardim/audio';
 import { fechaIndice, VERSAO_INDICE, type IndicePublico, type NotaPublica } from './jardim/esquema-indice';
 import { palestrasRecentes } from './palestras';
 import { ehReal, redes } from './redes';
@@ -15,10 +16,10 @@ import { citadoPor, contagemPorPilar, galhoDo, slugDo, textosEm, urlDo, type Tex
 
 const dia = (data: Date) => data.toISOString().slice(0, 10);
 
-async function notaPublica(texto: Texto, idioma: Idioma, publicos: Set<string>, site: URL): Promise<NotaPublica> {
+async function notaPublica(texto: Texto, idioma: Idioma, publicos: Set<string>, site: URL, manifesto: ManifestoAudio): Promise<NotaPublica> {
   const d = texto.data;
   const absoluta = (caminho: string) => new URL(caminho, site).href;
-  return {
+  const nota: NotaPublica = {
     idioma,
     slug: slugDo(texto),
     chave: d.chave,
@@ -41,6 +42,9 @@ async function notaPublica(texto: Texto, idioma: Idioma, publicos: Set<string>, 
     conexoes: conexoesDe(texto.body).filter((slug) => publicos.has(slug)),
     citadoPor: (await citadoPor(texto)).map(slugDo),
   };
+  // Áudio só pelo hash do texto público: nota privada nunca é procurada no manifesto (AUDIO-I1).
+  const audio = audioDa(manifesto, nota);
+  return audio ? { ...nota, audio } : nota;
 }
 
 let doBuild: Promise<IndicePublico> | undefined;
@@ -58,10 +62,11 @@ export function indicePublico(site: URL): Promise<IndicePublico> {
 export async function montaIndicePublico(site: URL): Promise<IndicePublico> {
   const notas: NotaPublica[] = [];
   const contagens = {} as Record<Idioma, Record<Pilar, number>>;
+  const manifesto = carregaManifesto();
   for (const idioma of idiomas) {
     const textos = await textosEm(idioma);
     const publicos = new Set(textos.map(slugDo));
-    for (const texto of textos) notas.push(await notaPublica(texto, idioma, publicos, site));
+    for (const texto of textos) notas.push(await notaPublica(texto, idioma, publicos, site, manifesto));
     contagens[idioma] = await contagemPorPilar(idioma);
   }
 

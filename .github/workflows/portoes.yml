@@ -84,7 +84,7 @@ jobs:
       # Exceções, com motivo e validade, em osv-scanner.toml.
       - uses: docker://ghcr.io/google/osv-scanner:v2.7.1@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde
         with:
-          args: scan source --lockfile pnpm-lock.yaml
+          args: scan source --lockfile pnpm-lock.yaml --lockfile scripts/audio/requirements.txt
 
   segredos:
     name: varredura de segredos (gitleaks)
@@ -113,7 +113,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        linguagem: [javascript-typescript, actions]
+        linguagem: [javascript-typescript, python, actions]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

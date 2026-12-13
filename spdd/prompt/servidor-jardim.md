@@ -184,6 +184,7 @@ Um passo por sessão. Build e testes no fim de cada um. Um commit por passo.
 - O build lê o manifesto e preenche `audio` na Nota pública.
 - Player acessível na nota com o aviso "voz sintética".
 - O Kokoro fica num ambiente isolado (venv ou container local), fora das dependências do site.
+- Decisões aprovadas na implementação (13/12/2026; ADR 0021): vozes escolhidas pelo Dan ouvindo amostras: `0.8 · pf_dora + 0.2 · af_heart` (pt) e `0.8 · ef_dora + 0.2 · af_heart` (es), velocidade 0,85, 550 ms entre frases. `kokoro-onnx` 0.6.1 e `boto3` 1.44.19 em `scripts/audio/requirements.txt` (versão exata e hash). Object Storage da Magalu Cloud. Manifesto indexado pelo hash do texto público (sem slug), objeto `notas/<sha256 do MP3>.mp3`. Player nativo com `preload="none"` e aviso de voz sintética; CSP `media-src` só para `audio.daniloamaral.me`.
 
 **7. Empacotamento e endurecimento.**
 - `Containerfile` multi-stage, imagem final mínima (distroless ou equivalente), usuário sem root, versões fixadas por digest.

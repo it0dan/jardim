@@ -11,6 +11,7 @@ import { rota, rotaTextos } from '@/i18n/rotas';
 import { pilares, useTraducoes } from '@/i18n/ui';
 import MetaNota from '@/components/jardim/MetaNota.astro';
 import CitadoPor from '@/components/jardim/CitadoPor.astro';
+import AudioNota from '@/components/jardim/AudioNota.astro';
 import { alternativasDo, citadoPor, galhoDo, idiomaDo, slugDo, urlDo, vizinhosDo, type Texto } from '@/lib/textos';
 import JsonLd from '@/components/JsonLd.astro';
 import { indicePublico } from '@/lib/indice-publico';
@@ -69,6 +70,7 @@ const publica = indice.notas.find((n) => n.idioma === idioma && n.slug === slug)
             {texto.data.etiquetas.map((e) => <Etiqueta>{e}</Etiqueta>)}
           </p>
         )}
+        {publica?.audio && <AudioNota idioma={idioma} slug={slug} titulo={texto.data.titulo} audio={publica.audio} />}
     </header>
 
     <div class="artigo prosa" data-pagefind-body data-pagefind-meta={`title:${texto.data.titulo}`}>

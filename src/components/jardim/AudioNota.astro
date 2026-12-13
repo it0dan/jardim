@@ -1,0 +1,35 @@
+---
+/**
+ * Player do áudio da nota (passo 6). Só aparece quando o índice público tem `audio` para a nota.
+ * Player nativo do navegador (teclado e leitor de tela de graça), `preload="none"`: nada é baixado
+ * do domínio de áudio antes de a pessoa apertar play. O aviso de voz sintética fica visível (AUDIO-S1).
+ */
+import type { Idioma } from '@/i18n/config';
+import { useTraducoes } from '@/i18n/ui';
+import type { NotaPublica } from '@/lib/jardim/esquema-indice';
+
+interface Props {
+  idioma: Idioma;
+  slug: string;
+  titulo: string;
+  audio: NonNullable<NotaPublica['audio']>;
+}
+const { idioma, slug, titulo, audio } = Astro.props;
+const t = useTraducoes(idioma);
+const minutos = Math.max(1, Math.round(audio.duracao / 60));
+---
+<figure class="audio-nota" data-audio-sintetico>
+  <figcaption class="mono">
+    <span>$ play {slug}.mp3</span>
+    <span class="mudo"># {t('audio.ouvir')} · {minutos} min · {t('audio.aviso')}</span>
+  </figcaption>
+  <audio controls preload="none" src={audio.url} aria-label={`${t('audio.ouvir')}: ${titulo} (${t('audio.aviso')})`}>
+    <a href={audio.url}>{t('audio.baixar')}</a>
+  </audio>
+</figure>
+
+<style>
+  .audio-nota { margin: var(--espaco-s) 0 0; display: grid; gap: var(--espaco-2xs); }
+  figcaption { display: flex; flex-wrap: wrap; gap: 0 1ch; font-size: var(--passo--1); }
+  audio { inline-size: 100%; min-block-size: var(--alvo); color-scheme: light dark; }
+</style>

@@ -8,6 +8,7 @@ import { gunzipSync } from 'node:zlib';
 import { serve } from '@hono/node-server';
 import { lerNota, publicada } from '../src/lib/jardim/notas.mjs';
 import { hashDoIndice, IndicePublico } from '../src/lib/jardim/esquema-indice';
+import { hashDoTexto } from '../src/lib/jardim/audio';
 import { criaApi, type Evento } from '../servidor/api';
 import { carregaIndice } from '../servidor/indice';
 import { criaLimitador } from '../servidor/limites';
@@ -26,6 +27,8 @@ const NOTAS = 'tests/fixtures/notas';
 const SAIDA = 'dist-vazamento';
 /** Texto de um comentário HTML numa nota pública de teste (pt/aberta.md): rascunho nunca sai. */
 const COMENTARIO = 'lembrete-comentario-zimbro';
+/** Manifesto de áudio de teste: uma entrada para pt/aberta e uma isca que não bate com nota nenhuma. */
+const MANIFESTO_AUDIO = 'tests/fixtures/audio/manifesto.json';
 
 // O segundo teste lê o que o primeiro gerou.
 test.describe.configure({ mode: 'serial' });
@@ -71,7 +74,7 @@ test('nenhuma nota com publicar: false vaza na saída do build (notas de teste, 
 
   rmSync(SAIDA, { recursive: true, force: true });
   execSync(`pnpm exec astro build --force && node scripts/og.mjs && pnpm exec pagefind --site ${SAIDA}`, {
-    env: { ...process.env, JARDIM_NOTAS: NOTAS, JARDIM_SAIDA: SAIDA }, stdio: 'pipe',
+    env: { ...process.env, JARDIM_NOTAS: NOTAS, JARDIM_SAIDA: SAIDA, JARDIM_AUDIO_MANIFESTO: MANIFESTO_AUDIO }, stdio: 'pipe',
   });
 
   const saida = arquivos(SAIDA).map((f) => ({ nome: relative(SAIDA, f), texto: /\.(png|jpe?g|webp|avif|woff2?|ico)$/.test(f) ? '' : conteudo(f) }));
@@ -100,6 +103,22 @@ test('nenhuma nota com publicar: false vaza na saída do build (notas de teste, 
   // [[slug]] para nota privada vira o aviso, nunca o título ou o slug.
   expect.soft(tudo('nota ainda não publicada'), '[[slug]] privado em pt').not.toEqual([]);
   expect.soft(tudo('nota todavía no publicada'), '[[slug]] privado em es').not.toEqual([]);
+
+  // Áudio (passo 6): só entra pelo hash do texto de nota pública. A entrada de pt/aberta vira `audio`
+  // no índice e player na página; a isca (hash que não bate com nota pública) não sai em lugar nenhum.
+  const indice = JSON.parse(readFileSync(join(SAIDA, 'jardim.v1.json'), 'utf8'));
+  const manifesto = JSON.parse(readFileSync(MANIFESTO_AUDIO, 'utf8'));
+  const aberta = indice.notas.find((n: any) => n.idioma === 'pt' && n.slug === 'aberta');
+  expect(Object.keys(manifesto.notas), `hash de pt/aberta mudou: atualize ${MANIFESTO_AUDIO} para ${hashDoTexto('pt', aberta.titulo, aberta.conteudo)}`)
+    .toContain(hashDoTexto('pt', aberta.titulo, aberta.conteudo));
+  expect(aberta.audio).toEqual({ url: `https://audio.daniloamaral.me/notas/${'a'.repeat(64)}.mp3`, duracao: 93.4, voz: 'Kokoro v1.0 · teste', sintetica: true });
+  expect(indice.notas.filter((n: any) => n.audio).map((n: any) => `${n.idioma}/${n.slug}`)).toEqual(['pt/aberta']);
+  const pagina = readFileSync(join(SAIDA, 'pt/textos/aberta/index.html'), 'utf8');
+  expect(pagina).toMatch(/<audio[^>]+preload="none"/);
+  expect(pagina).toContain(aberta.audio.url);
+  expect(pagina).toContain('voz sintética');
+  expect.soft(tudo('b'.repeat(64)), 'isca do manifesto de áudio').toEqual([]);
+  expect.soft(tudo('Kokoro v1.0 · isca'), 'isca do manifesto de áudio').toEqual([]);
 });
 
 test('índice público (jardim.v1.json) das notas de teste: só notas públicas, conexões públicas e contagens do público', async ({}, info) => {

@@ -52,7 +52,8 @@ export default defineConfig({
         "img-src 'self' data:",
         "font-src 'self'",
         "connect-src 'self'",
-        "media-src 'self'",
+        // Áudio das notas (passo 6, ADR 0021): só o domínio do bucket (BASE_AUDIO em src/lib/jardim/audio.ts).
+        "media-src 'self' https://audio.daniloamaral.me",
         "manifest-src 'self'",
         "worker-src 'self'",
         "object-src 'none'",

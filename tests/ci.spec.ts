@@ -91,12 +91,12 @@ test('portões: lockfile congelado, build, testes, osv-scanner, gitleaks no hist
   expect(passos(wf).find((p) => p.env?.JARDIM_TESTE_ORIGEM)?.run).toContain('tests/deploy.spec.ts');
 
   const uso = (prefixo: string) => passos(wf).filter((p) => String(p.uses ?? '').startsWith(prefixo));
-  expect(uso('docker://ghcr.io/google/osv-scanner:')[0].with.args).toContain('--lockfile pnpm-lock.yaml');
+  expect(uso('docker://ghcr.io/google/osv-scanner:')[0].with.args).toBe('scan source --lockfile pnpm-lock.yaml --lockfile scripts/audio/requirements.txt');
   const gitleaks = uso('docker://ghcr.io/gitleaks/gitleaks:')[0];
   expect(gitleaks.with.args).toMatch(/^git .*--redact/);
   expect(wf.jobs[gitleaks.job].steps[0].with['fetch-depth']).toBe(0);
   expect(uso('github/codeql-action/analyze@')).toHaveLength(1);
-  expect(wf.jobs.estatica.strategy.matrix.linguagem).toEqual(['javascript-typescript', 'actions']);
+  expect(wf.jobs.estatica.strategy.matrix.linguagem).toEqual(['javascript-typescript', 'python', 'actions']);
   expect(uso('docker://ghcr.io/zizmorcore/zizmor:')).toHaveLength(1);
 
   // Todo script shell do repositório passa pelo shellcheck.

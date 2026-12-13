@@ -2,20 +2,19 @@
 
 Estado do projeto ao fim da sessão de 13/12/2026 (passos 7 e 8). Leia junto com `CLAUDE.md` e `AGENTS.md`.
 
-## Como retomar (próxima sessão: passo 6, áudio com Kokoro)
+## Como retomar (próxima sessão: passo 9, governança e documentação final)
 
-1. Leia este arquivo, `CLAUDE.md`, `AGENTS.md` e, no spec `spdd/prompt/servidor-jardim.md`, o passo **6** de Operations, as Norms e os **Safeguards**. O Kokoro roda num ambiente isolado (venv ou container local), fora das dependências do site. O envio para o bucket S3 só acontece com credenciais do Dan, por variável de ambiente: não crie bucket nem configure nada externo.
-2. Confira o ambiente: `source ~/.nvm/nvm.sh && nvm use && pnpm build && pnpm test` (esperado: 271 passed, 0 failed, 260 skipped). Último commit: o do passo 8. Nada foi enviado para remote.
-3. Antes de escrever: perguntar ao Dan as vozes (ele escolhe ouvindo amostras) e confirmar o formato (MP3 mono ~64 kbps em `audio.daniloamaral.me`, decidido em 12/12). Dependência nova do lado do site, se houver, só com aprovação.
-4. Fechar o passo como nos anteriores: modelo de ameaças, este HANDOFF, `CLAUDE.md` se algo mudar, ADR se houver decisão nova, um commit, sem push.
-5. Depois do 6, falta o 9 (docs finais, privacidade, licenças). Um passo por sessão.
+1. Leia este arquivo, `CLAUDE.md`, `AGENTS.md` e, no spec `spdd/prompt/servidor-jardim.md`, o passo **9** de Operations, as Norms e os **Safeguards**. Só arquivos e documentação: não configure nada no GitHub, na Cloudflare nem na Magalu.
+2. Confira o ambiente: `source ~/.nvm/nvm.sh && nvm use && pnpm build && pnpm test` (esperado: 278 passed, 0 failed, 274 skipped). Último commit: o do passo 6. Nada foi enviado para remote.
+3. O passo 9 entrega: `SECURITY.md`, `CODEOWNERS`, recomendações de proteção de branch e de commits assinados (documentar; o Dan configura), `docs/runbook.md`, `docs/seguranca/controles.md` completo, `LICENSE` e `LICENSE-conteudo.md` (ADR 0011) e a página de privacidade atualizada para API, MCP, logs e áudio. **Mostrar o texto de privacidade ao Dan antes.** Os itens "Passo 9" da lista abaixo entram aqui.
+4. Fechar como nos anteriores: modelo de ameaças, este HANDOFF, `CLAUDE.md` se algo mudar, ADR se houver decisão nova, um commit, sem push.
 
-**Serviços:** nenhum container, imagem do jardim ou serviço desta sessão ficou rodando. O `astro preview` na porta 4321, se estiver no ar, é reaproveitado pelos testes.
+**Serviços:** nenhum container, servidor HTTP ou imagem desta sessão ficou rodando. O `astro preview` na porta 4321, se estiver no ar, é reaproveitado pelos testes.
 
 ## Onde está
 
 - **Site** (`daniloamaral.me/`, branch `main`):
-  - Build e testes passam: `pnpm build && pnpm test` → 271 passed, 0 failed, 260 skipped (o normal: vários testes rodam só no projeto desktop).
+  - Build e testes passam: `pnpm build && pnpm test` → 278 passed, 0 failed, 274 skipped (o normal: vários testes rodam só no projeto desktop).
   - Sem remote configurado, nada foi enviado. Para publicar: `git remote add origin <url> && git push -u origin main`.
 - **Marca** (`../arq/`, branch `main`): repositório git próprio, também sem remote. É a fonte dos tokens e dos logos; o site copia com `pnpm sync:marca`.
 
@@ -35,8 +34,8 @@ Spec: `spdd/prompt/servidor-jardim.md` (REASONS Canvas). Um passo de Operations 
 | 5 · CLI `arq` | feito em 12/12/2026; comandos com as pastas do jardim, a pedido do Dan |
 | 7 · Empacotamento e endurecimento | **feito em 13/12/2026**; imagens, CSP por `style-src-attr` e JWT com Hono aprovados pelo Dan |
 | 8 · CI/CD com portões | **feito em 13/12/2026**; CodeQL, Renovate, GHCR, osv-scanner e gitleaks escolhidos pelo Dan |
-| 6 · Áudio | próximo |
-| 9 · Governança e docs finais | não começado |
+| 6 · Áudio | **feito em 13/12/2026**; vozes escolhidas pelo Dan ouvindo amostras, Magalu e `boto3` aprovados |
+| 9 · Governança e docs finais | próximo |
 
 **Feito no passo 0** (sem código):
 - `docs/arquitetura.md`: contexto, contêineres, fluxo de leitura e de publicação, fronteiras de confiança (F1 a F7) e classificação dos dados, com diagramas em Mermaid.
@@ -113,6 +112,18 @@ Spec: `spdd/prompt/servidor-jardim.md` (REASONS Canvas). Um passo de Operations 
 - Testes novos: `tests/ci.spec.ts` (10 testes: SHA/digest, permissões, gatilhos, `persist-credentials`, nenhum `${{ }}` em `run:`, os portões, a ordem do publicar e a identidade da VM, pnpm igual ao Containerfile, Renovate, exceções do osv com no máximo 90 dias, todo `.sh` no shellcheck).
 - Verificado aqui, pelas mesmas imagens fixadas: gitleaks limpo (63 commits), osv limpo com a exceção, shellcheck limpo, zizmor limpo até no modo pedante, imagens construídas e conferidas, pilha saudável com o teste ao vivo passando, syft gerando o SBOM do servidor (~380 KB). Quebras de propósito conferidas: imagem com `src/content`, com arquivo a mais no `dist/`, com nota de teste no índice e com nota de teste nas páginas fizeram o script falhar. Action por tag e `id-token` nos portões fizeram o `ci.spec` falhar. Tudo foi removido depois.
 - **Não rodou de verdade** (só arquivos, nada no GitHub): o primeiro push para `main` é o primeiro teste real. Pontos a olhar nessa hora: o GHCR aceitando assinatura e atestado da cosign v3 (o próprio workflow confere e falha se não der); o tamanho do atestado do SBOM no Rekor (se recusar, o plano B é anexar o SBOM sem atestar e registrar numa ADR); o CodeQL só é gratuito com o repositório **público**; e o Chrome do runner, que o Playwright usa (`channel: 'chrome'`).
+
+**Feito no passo 6** (13/12/2026; ADR 0021):
+- Vozes escolhidas pelo Dan ouvindo amostras ("feminina, PT-BR, bem suave, calma, que fale pausadamente"): `0.8 · pf_dora + 0.2 · af_heart` (pt) e `0.8 · ef_dora + 0.2 · af_heart` (es), velocidade 0,85, 550 ms entre frases. São as únicas femininas do Kokoro nos dois idiomas.
+- `scripts/audio/`: `gerar.py` (lê só `dist/jardim.v1.json`; `--simular`, `--so-local PASTA` para ouvir antes, envio ao bucket e `--apagar-orfaos`), `texto.py` (Markdown público → frases, sem código, URL nem marcação; hash do texto), `test_texto.py`, `requirements.txt` com versão exata e hash (`kokoro-onnx` 0.6.1, `boto3` 1.44.19, compilado com `--exclude-newer 2026-12-06`) e `README.md` (preparar, bucket na Magalu, rodar, atualizar dependências, licenças).
+- `audio/manifesto.json` (começa vazio): hash do texto público → `notas/<sha256 do MP3>.mp3`, SHA-256, bytes, duração, voz e receita. Sem slug. Lido por `src/lib/jardim/audio.ts` (esquema estrito, base fixa `https://audio.daniloamaral.me/`), que preenche `audio` no índice. API, MCP e CLI já projetavam o campo.
+- Player `src/components/jardim/AudioNota.astro` na nota: `$ play <slug>.mp3 # ouvir esta nota · N min · voz sintética, gerada do texto com Kokoro`, `<audio controls preload="none">` nativo e textos em pt/es (`audio.*` em `ui.ts`). Conferido em celular e desktop, claro e escuro, com axe limpo, na página de teste.
+- CSP: `media-src 'self' https://audio.daniloamaral.me`. CI: osv-scanner também no `scripts/audio/requirements.txt` e CodeQL também em Python.
+- Testes: `tests/audio.spec.ts` (hash igual em TS e Python, testes Python, manifesto estrito, CSP, regras do script, dependências com hash, nenhum MP3 no git) e o teste de vazamento com `tests/fixtures/audio/manifesto.json`: só `pt/aberta` ganha áudio e player, e a entrada-isca não aparece em lugar nenhum. Quebra de propósito conferida: com o build ligando uma entrada qualquer do manifesto a notas sem áudio, o vazamento falhou. O arquivo foi restaurado.
+- Gerado de verdade aqui, sem enviar nada: as 4 notas de exemplo viraram MP3 com `--so-local` (36 a 83 s cada). **O envio ao bucket não foi testado**, porque não há bucket nem credencial. É o primeiro teste real quando o Dan rodar.
+- Se o hash de `pt/aberta` mudar (nota de teste editada), o vazamento falha com o hash novo na mensagem: atualize a chave em `tests/fixtures/audio/manifesto.json`.
+
+**Para o Dan publicar o áudio (nada foi feito):** criar o bucket na Magalu (leitura pública dos objetos, sem listagem) e uma chave que só escreve nele; apontar `audio.daniloamaral.me` pela Cloudflare; seguir `scripts/audio/README.md`. Antes, ouvir as notas reais com `--so-local`. Siglas pronunciadas errado entram no dicionário `PRONUNCIA` de `texto.py`.
 
 **Para o Dan configurar no GitHub (passo 9 documenta; nada foi feito):** criar o repositório; instalar o app do Renovate; ativar o code scanning; proteger o `main` (PR obrigatório com os checks de `portoes`, commits assinados, sem push forçado); em Actions, permitir só actions fixadas por SHA; e, depois do primeiro `publicar`, decidir se os pacotes `servidor` e `site` do GHCR ficam públicos.
 
