@@ -2,6 +2,34 @@
 
 Estado do projeto ao fim da sessão de 12/12/2026. Leia junto com `CLAUDE.md` e `AGENTS.md`.
 
+## Como retomar (próxima sessão: passo 4, servidor MCP)
+
+1. Leia este arquivo, `CLAUDE.md`, `AGENTS.md` e, no spec `spdd/prompt/servidor-jardim.md`, o passo **4** de Operations, as Norms e os Safeguards.
+2. Confira o ambiente: `source ~/.nvm/nvm.sh && nvm use && pnpm build && pnpm test` (esperado: 221 passed, 0 failed, 157 skipped). Último commit: `323abee` (passo 3). Nada foi enviado para remote.
+3. **Antes de escrever código do passo 4:**
+   - Conferir na fonte oficial a especificação MCP **2026-07-28**: transporte HTTP sem estado, descoberta (`server/discover` / server card), esquemas de entrada e saída das ferramentas e a seção de autorização. Se algo divergir do spec, atualizar o spec primeiro e avisar o Dan (Norms).
+   - Conferir o SDK oficial (`@modelcontextprotocol/sdk`): versão, data de publicação (7 dias ou mais, versão exata, ADR 0014), licença, manutenção e se roda sobre a Hono. **Perguntar ao Dan antes de instalar.**
+   - Conferir a OWASP MCP Top 10 (estava em beta v0.1) e a Agentic Top 10 2026 antes de citar.
+4. Desenho já decidido para o passo 4 (ADR 0009 e spec):
+   - MCP em `/mcp`, no mesmo processo da API, sem autorização, só ferramentas de leitura.
+   - Ferramentas como adaptadores finos sobre `servidor/nucleo.ts` (listar, ler, buscar, pilares, palestras, whoami), com esquema de entrada e de saída explícito.
+   - Nada de buscar URL externa, executar comando ou ler arquivo.
+   - Erros sem detalhe interno, mesmo limite de uso por IP.
+   - O texto das notas volta como dado, nunca como instrução: o conteúdo é de terceiros para o agente.
+5. Testes que o passo 4 precisa:
+   - Conformidade do protocolo.
+   - Esquemas das ferramentas.
+   - Fuzz nas entradas.
+   - Rotas e ferramentas registradas iguais ao que está documentado.
+   - Um quarto teste em `tests/vazamento.spec.ts`: o MCP sobre o índice das notas de teste, mais o roteiro do spec (nota privada temporária e filtro quebrado de propósito).
+6. Fechar o passo como nos anteriores:
+   - Atualizar o modelo de ameaças (linhas MCP-*), este HANDOFF e o `CLAUDE.md` se algo mudar.
+   - Fazer ADR se houver decisão nova.
+   - Um commit, sem push.
+7. Depois do 4, a ordem segue: 5 (CLI `arq`), 7 (container, Caddy, túnel), 8 (CI), 6 (áudio), 9 (docs finais, privacidade, licenças). Um passo por sessão.
+
+**Serviços desta sessão:** o `astro dev` (porta 4323, daemon, pare com `pnpm exec astro dev stop`) e o `python3 -m http.server 4322` (servindo `dist/`) foram subidos para o Dan testar e podem ainda estar no ar. O `astro preview` na porta 4321 não é desta sessão: os testes do Playwright o reaproveitam, não pare.
+
 ## Onde está
 
 - **Site** (`daniloamaral.me/`, branch `main`):
