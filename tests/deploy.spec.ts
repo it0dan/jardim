@@ -116,6 +116,8 @@ test('Caddyfile: cabeçalhos de segurança, proxy só das rotas do servidor, tip
     'request>headers>Authorization delete',
     'request>client_ip ip_mask 24 48',
   ]) expect(c, linha).toContain(linha);
+  // O termo buscado na API não fica no log de acesso (passo 9, decisão do Dan).
+  expect(c).toMatch(/request>uri query \{\s*replace q REDACTED\s*\}/);
   expect(c).toMatch(/Permissions-Policy "[^"]*camera=\(\)[^"]*microphone=\(\)[^"]*"/);
   expect(c).not.toMatch(/\bbrowse\b/);
   expect(c).not.toMatch(/tls internal/);

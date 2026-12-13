@@ -221,6 +221,7 @@ Um passo por sessão. Build e testes no fim de cada um. Um commit por passo.
 - `docs/runbook.md`: deploy, rollback, rotação de chaves, resposta a incidente, restauração.
 - `docs/seguranca/controles.md` completo: controle → ameaça → padrão OWASP → teste.
 - Atualizar a página de privacidade (`privacidade.*` em `ui.ts`) para refletir API, MCP, logs e áudio. **Me mostre o texto antes.**
+- Decisões aprovadas na implementação (13/12/2026; ADRs 0022 e 0023): o termo de busca (`q`) sai do log de acesso; HSTS segue sem `preload`; dono `@it0dan` no `CODEOWNERS`; prazos do `SECURITY.md` de 3 dias úteis, 7 e 30 dias, com divulgação em até 90; texto de privacidade aprovado pelo Dan; API, MCP e `arq` no `man jardim` ficam para quando o servidor estiver no ar e a CLI publicada.
 
 ## N · Norms (padrões)
 

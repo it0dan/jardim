@@ -1,0 +1,11 @@
+# Dono de tudo: revisão obrigatória em PR quando a proteção do main exigir (docs/seguranca/configuracao-github.md).
+*                       @it0dan
+
+# Caminhos sensíveis, explícitos para não se perderem se a regra geral mudar.
+/.github/               @it0dan
+/deploy/                @it0dan
+/servidor/              @it0dan
+/scripts/audio/         @it0dan
+/audio/manifesto.json   @it0dan
+/osv-scanner.toml       @it0dan
+/SECURITY.md            @it0dan

@@ -27,6 +27,8 @@ Formato: [MADR](https://adr.github.io/madr/) curto, em português.
 | [0019](0019-jwt-do-access-com-hono.md) | Validação do JWT do Access com os utilitários do Hono, sem dependência nova | aceita |
 | [0020](0020-ci-cd-com-portoes.md) | CI/CD: portões no GitHub Actions, imagens no GHCR assinadas pelo próprio workflow | aceita |
 | [0021](0021-audio-kokoro-e-magalu.md) | Áudio: Kokoro em ONNX no PC, manifesto por hash do texto, Object Storage da Magalu | aceita |
+| [0022](0022-log-sem-termo-de-busca.md) | O log de acesso não guarda o que foi buscado | aceita |
+| [0023](0023-hsts-sem-preload.md) | HSTS sem preload, por enquanto | aceita |
 
 ## Modelo
 

@@ -97,6 +97,10 @@
 				request>headers>Cf-Access-Token delete
 				request>headers>Cookie delete
 				request>headers>Authorization delete
+				# O que alguém buscou na API não fica guardado (decisão do Dan, passo 9).
+				request>uri query {
+					replace q REDACTED
+				}
 				request>remote_ip ip_mask 24 48
 				request>client_ip ip_mask 24 48
 				request>headers>Cf-Connecting-Ip delete

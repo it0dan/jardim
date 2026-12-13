@@ -2,19 +2,21 @@
 
 Estado do projeto ao fim da sessão de 13/12/2026 (passos 7 e 8). Leia junto com `CLAUDE.md` e `AGENTS.md`.
 
-## Como retomar (próxima sessão: passo 9, governança e documentação final)
+## Como retomar (o spec do servidor está completo)
 
-1. Leia este arquivo, `CLAUDE.md`, `AGENTS.md` e, no spec `spdd/prompt/servidor-jardim.md`, o passo **9** de Operations, as Norms e os **Safeguards**. Só arquivos e documentação: não configure nada no GitHub, na Cloudflare nem na Magalu.
-2. Confira o ambiente: `source ~/.nvm/nvm.sh && nvm use && pnpm build && pnpm test` (esperado: 278 passed, 0 failed, 274 skipped). Último commit: o do passo 6. Nada foi enviado para remote.
-3. O passo 9 entrega: `SECURITY.md`, `CODEOWNERS`, recomendações de proteção de branch e de commits assinados (documentar; o Dan configura), `docs/runbook.md`, `docs/seguranca/controles.md` completo, `LICENSE` e `LICENSE-conteudo.md` (ADR 0011) e a página de privacidade atualizada para API, MCP, logs e áudio. **Mostrar o texto de privacidade ao Dan antes.** Os itens "Passo 9" da lista abaixo entram aqui.
-4. Fechar como nos anteriores: modelo de ameaças, este HANDOFF, `CLAUDE.md` se algo mudar, ADR se houver decisão nova, um commit, sem push.
+Os passos 0 a 9 de `spdd/prompt/servidor-jardim.md` estão feitos, um commit por passo e nada enviado para remote. O que falta é do Dan (pôr no ar) ou depende de algo estar no ar.
 
-**Serviços:** nenhum container, servidor HTTP ou imagem desta sessão ficou rodando. O `astro preview` na porta 4321, se estiver no ar, é reaproveitado pelos testes.
+1. Confira o ambiente: `source ~/.nvm/nvm.sh && nvm use && pnpm build && pnpm test` (esperado: 282 passed, 0 failed, 282 skipped). Último commit: o do passo 9.
+2. **Para pôr no ar, na ordem do `docs/runbook.md`, seção 1:** criar o repositório e fazer o push (o Dan pede); configurar o GitHub (`docs/seguranca/configuracao-github.md`); acompanhar o primeiro `publicar`, que é o primeiro teste real de assinatura, atestado e GHCR; preparar a VM (`deploy/README.md`); e, se quiser, o áudio (`scripts/audio/README.md`).
+3. **Depois que o servidor estiver no ar e a CLI publicada no npm** (o Dan pede): acrescentar `api/v1`, `mcp` e `arq` à seção "Outras formas de ler" do `man jardim` (pt e es), trocar o código inline do `llms.txt` por links e ajustar `tests/descoberta.spec.ts`. **Mostrar o texto ao Dan antes.** Detalhes em "Para os próximos passos, lembrar".
+4. As pendências de conteúdo do Dan continuam na lista do fim deste arquivo (links reais, bio, notas reais).
+
+**Serviços:** nenhum container, servidor HTTP ou imagem desta sessão ficou rodando.
 
 ## Onde está
 
 - **Site** (`daniloamaral.me/`, branch `main`):
-  - Build e testes passam: `pnpm build && pnpm test` → 278 passed, 0 failed, 274 skipped (o normal: vários testes rodam só no projeto desktop).
+  - Build e testes passam: `pnpm build && pnpm test` → 282 passed, 0 failed, 282 skipped (o normal: vários testes rodam só no projeto desktop).
   - Sem remote configurado, nada foi enviado. Para publicar: `git remote add origin <url> && git push -u origin main`.
 - **Marca** (`../arq/`, branch `main`): repositório git próprio, também sem remote. É a fonte dos tokens e dos logos; o site copia com `pnpm sync:marca`.
 
@@ -35,7 +37,7 @@ Spec: `spdd/prompt/servidor-jardim.md` (REASONS Canvas). Um passo de Operations 
 | 7 · Empacotamento e endurecimento | **feito em 13/12/2026**; imagens, CSP por `style-src-attr` e JWT com Hono aprovados pelo Dan |
 | 8 · CI/CD com portões | **feito em 13/12/2026**; CodeQL, Renovate, GHCR, osv-scanner e gitleaks escolhidos pelo Dan |
 | 6 · Áudio | **feito em 13/12/2026**; vozes escolhidas pelo Dan ouvindo amostras, Magalu e `boto3` aprovados |
-| 9 · Governança e docs finais | próximo |
+| 9 · Governança e docs finais | **feito em 13/12/2026**; texto de privacidade, prazos, dono e decisões de log e HSTS aprovados pelo Dan |
 
 **Feito no passo 0** (sem código):
 - `docs/arquitetura.md`: contexto, contêineres, fluxo de leitura e de publicação, fronteiras de confiança (F1 a F7) e classificação dos dados, com diagramas em Mermaid.
@@ -125,6 +127,16 @@ Spec: `spdd/prompt/servidor-jardim.md` (REASONS Canvas). Um passo de Operations 
 
 **Para o Dan publicar o áudio (nada foi feito):** criar o bucket na Magalu (leitura pública dos objetos, sem listagem) e uma chave que só escreve nele; apontar `audio.daniloamaral.me` pela Cloudflare; seguir `scripts/audio/README.md`. Antes, ouvir as notas reais com `--so-local`. Siglas pronunciadas errado entram no dicionário `PRONUNCIA` de `texto.py`.
 
+**Feito no passo 9** (13/12/2026; ADRs 0022 e 0023):
+- `SECURITY.md`: reporte privado do GitHub ou `jardim@daniloamaral.me`, prazos de 3 dias úteis, 7 e 30 dias, divulgação em até 90, escopo e porto seguro. Tem um resumo em inglês.
+- `.github/CODEOWNERS` (`@it0dan`), `LICENSE` (MIT) e `LICENSE-conteudo.md` (CC BY 4.0, marca reservada, voz sintética).
+- `docs/runbook.md`: primeira vez, rotina, rollback (pelo git e na pressa), troca de credenciais, lembretes com data (`security.txt`, exceção do osv, HSTS), incidentes (nota vazada, segredo, dependência, VM, abuso), reconstrução e onde olhar.
+- `docs/seguranca/controles.md`: 37 controles, cobrindo as 51 ameaças, com referência OWASP e teste. `docs/seguranca/configuracao-github.md`: *ruleset* do `main`, Actions, segurança do repositório, Renovate, GHCR e conta.
+- **Log de acesso sem o termo de busca** (ADR 0022, decisão do Dan): `request>uri query { replace q REDACTED }` no Caddyfile, conferido no Docker (a busca virou `q=REDACTED` no log). **HSTS segue sem `preload`** (ADR 0023).
+- Página de privacidade (pt e es, texto aprovado pelo Dan): servidor na Magalu atrás da Cloudflare, log com IP mascarado e sem busca, novas seções "API, MCP e CLI" e "Áudio das notas", data em 13/12/2026. O TODO do provedor saiu.
+- Testes: `tests/governanca.spec.ts` (toda ameaça com controle, testes citados existem, contato e dono iguais em todo lugar, licenças, runbook com as datas certas) e o filtro do `q` em `tests/deploy.spec.ts`.
+- Ficou para depois, de propósito: API, MCP e `arq` no `man jardim`, até o servidor estar no ar e a CLI publicada.
+
 **Para o Dan configurar no GitHub (passo 9 documenta; nada foi feito):** criar o repositório; instalar o app do Renovate; ativar o code scanning; proteger o `main` (PR obrigatório com os checks de `portoes`, commits assinados, sem push forçado); em Actions, permitir só actions fixadas por SHA; e, depois do primeiro `publicar`, decidir se os pacotes `servidor` e `site` do GHCR ficam públicos.
 
 **Para os próximos passos, lembrar:**
@@ -179,8 +191,7 @@ Spec: `spdd/prompt/servidor-jardim.md` (REASONS Canvas). Um passo de Operations 
 - [ ] `src/lib/redes.ts`: links reais de LinkedIn, GitHub, Instagram e e-mail (hoje `TODO`). O contato de segurança já está definido. As páginas de contato, privacidade e acessibilidade dependem disso para o "Falar comigo".
 - [ ] Bio real em `src/pages/pt/sobre.astro` e `src/pages/es/sobre-mi.astro` (TODO no arquivo).
 - [ ] Revisar os textos de privacidade e acessibilidade (`privacidade.*` e `acessibilidade.*` em `src/i18n/ui.ts`). São um rascunho, não um parecer jurídico.
-- [ ] Escolher a hospedagem e citar o provedor em "O servidor" (TODO em `src/views/Privacidade.astro`).
-- [ ] Ao revisar as políticas, atualizar a data fixa `atualizado` (11/12/2026) nas duas views.
+- [ ] Ao revisar as políticas, atualizar a data fixa `atualizado` nas duas views (privacidade em 13/12/2026, acessibilidade em 11/12/2026).
 - [ ] As notas de exemplo (`man-mcp`, `toda-arquitetura-e-uma-decisao`) e a palestra de exemplo ainda estão no ar; trocar pelo conteúdo real.
 - [ ] Configurar o remote dos dois repositórios e fazer o push.
 

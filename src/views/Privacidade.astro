@@ -1,8 +1,8 @@
 ---
 /**
  * Política de privacidade. O site não usa cookies nem terceiros: o texto descreve só o que existe
- * (localStorage de tema e idioma, cache offline, logs do provedor). Atualize a data ao mudar algo.
- * TODO: quando a hospedagem for escolhida, citar o provedor em "O servidor".
+ * (localStorage de tema e idioma, cache offline, log de acesso, API/MCP/CLI e áudio). Atualize a data ao mudar algo.
+ * O texto do log precisa bater com o deploy/Caddyfile (IP mascarado, sem cookie, token nem termo de busca).
  */
 import Base from '@/layouts/Base.astro';
 import Prompt from '@/components/Prompt.astro';
@@ -14,7 +14,7 @@ interface Props { idioma: Idioma }
 const { idioma } = Astro.props;
 const t = useTraducoes(idioma);
 const pasta = nomesRotas.privacidade[idioma].pasta;
-const atualizado = new Date('2026-12-11');
+const atualizado = new Date('2026-12-13');
 ---
 <Base idioma={idioma} titulo={t('privacidade.titulo')} descricao={t('privacidade.lead')} alternativas={alternativasDe('privacidade')} caminho={`~/arq/${pasta}`}>
   <article class="container pagina politica">
@@ -29,6 +29,7 @@ const atualizado = new Date('2026-12-11');
         <li>{t('privacidade.resumo.2')}</li>
         <li>{t('privacidade.resumo.3')}</li>
         <li>{t('privacidade.resumo.4')}</li>
+        <li>{t('privacidade.resumo.5')}</li>
       </ul>
     </section>
 
@@ -46,6 +47,17 @@ const atualizado = new Date('2026-12-11');
     <section aria-labelledby="servidor">
       <h2 id="servidor">{t('privacidade.servidor.titulo')}</h2>
       <p>{t('privacidade.servidor.texto')}</p>
+      <p>{t('privacidade.servidor.registro')}</p>
+    </section>
+
+    <section aria-labelledby="api">
+      <h2 id="api">{t('privacidade.api.titulo')}</h2>
+      <p>{t('privacidade.api.texto')}</p>
+    </section>
+
+    <section aria-labelledby="audio">
+      <h2 id="audio">{t('privacidade.audio.titulo')}</h2>
+      <p>{t('privacidade.audio.texto')}</p>
     </section>
 
     <section aria-labelledby="links">
