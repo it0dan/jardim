@@ -9,6 +9,9 @@
 #
 # A identidade do certificado é https://github.com/<dono>/<repo>/.github/workflows/publicar.yml@refs/heads/main:
 # renomear este arquivo, ou assinar num workflow reutilizável, quebra o deploy (a VM recusa).
+#
+# Desligado até a VM existir (ADR 0024): só roda com a variável de repositório JARDIM_PUBLICAR=sim.
+# Sem ela, nada vai ao GHCR nem ao log público do Sigstore. Enquanto isso, a prévia sai pelo previa.yml.
 name: publicar
 
 on:
@@ -23,6 +26,7 @@ concurrency:
 
 jobs:
   portoes:
+    if: vars.JARDIM_PUBLICAR == 'sim'
     # Sintaxe self-repository (GitHub, jul/2026): não depende do que estiver no disco do runner.
     uses: $/.github/workflows/portoes.yml
     permissions:
@@ -33,7 +37,7 @@ jobs:
   imagens:
     name: construir, assinar e publicar as imagens
     needs: portoes
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && vars.JARDIM_PUBLICAR == 'sim'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:

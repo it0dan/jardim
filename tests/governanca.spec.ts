@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { existsSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { parseFrontmatter } from 'astro/markdown';
 import { contatoSeguranca } from '../src/lib/redes';
 
 /**
@@ -73,4 +75,18 @@ test('runbook: as seções e os lembretes com data', () => {
   const vence = ler('osv-scanner.toml').match(/ignoreUntil = (\d{4})-(\d{2})-(\d{2})/)!;
   expect(r).toContain(`${vence[3]}/${vence[2]}/${vence[1]}`);
   expect(r).toContain('sem `preload`');
+});
+
+test('repositório público: toda nota no git tem publicar: true; rascunho _*.md fica fora (ALL-I5)', () => {
+  const rastreadas = execFileSync('git', ['ls-files', '--cached', 'src/content/textos'], { encoding: 'utf8' }).split('\n').filter(Boolean);
+  expect(rastreadas.length).toBeGreaterThan(0);
+  for (const arquivo of rastreadas) {
+    expect(arquivo, 'rascunho no git').not.toMatch(/\/_[^/]*$/);
+    if (!/\.mdx?$/.test(arquivo)) continue;
+    const { frontmatter } = parseFrontmatter(ler(arquivo));
+    expect(frontmatter.publicar, `${arquivo} está no git, que é público: publique a nota ou renomeie para _${arquivo.split('/').pop()}`).toBe(true);
+  }
+  // O .gitignore realmente esconde o rascunho.
+  const ignorado = execFileSync('git', ['check-ignore', '--no-index', 'src/content/textos/pt/_rascunho.md'], { encoding: 'utf8' });
+  expect(ignorado.trim()).toBe('src/content/textos/pt/_rascunho.md');
 });

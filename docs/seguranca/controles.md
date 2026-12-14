@@ -49,6 +49,8 @@ O [modelo de ameaças](modelo-de-ameacas.md) parte da ameaça e chega ao control
 | C35 | **Voz sintética declarada:** aviso no player, `sintetica: true` no índice, na API e no MCP. | AUDIO-S1 | ASI09 | `tests/vazamento.spec.ts`, esquema do índice |
 | C36 | **Player sem pré-carga** (`preload="none"`): nada vai ao domínio do áudio antes do play. | AUDIO-I2 | T10:A02 | `tests/vazamento.spec.ts` |
 | C37 | **Responsabilidade por relato:** `SECURITY.md` com canal privado, prazos e porto seguro; runbook de incidente. | SITE-S1, API-R1 | T10:A09 | `tests/governanca.spec.ts` |
+| C38 | **Prévia isolada:** Access na frente, `noindex`, token de escopo mínimo só no job que publica, wrangler por lockfile sem scripts. | SUP-I2, SITE-I3 | T10:A04, T10:A03, T10:A01 | `tests/ci.spec.ts` |
+| C39 | **Nota privada fora do git** (repositório público): rascunho `_*.md` ignorado, nota rastreada tem que estar publicada. | ALL-I5 | T10:A01 | `tests/governanca.spec.ts` |
 
 ## Riscos aceitos
 

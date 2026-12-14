@@ -13,7 +13,8 @@ O que fazer, passo a passo, para pôr no ar, atualizar, voltar versão, trocar c
 
 | Coisa | Onde | Segredo? |
 |---|---|---|
-| Código, conteúdo, manifesto do áudio | GitHub (`main`) | não |
+| Código, conteúdo, manifesto do áudio | GitHub (`it0dan/jardim`, público, `main`) | não |
+| Prévia privada | Cloudflare Pages `arq-previa` em `estufa.daniloamaral.me`, atrás do Access ([ADR 0024](adr/0024-previa-no-cloudflare-pages.md)) | token do Pages, no ambiente `previa` do GitHub |
 | Imagens `servidor` e `site`, assinaturas e atestados | GHCR (`ghcr.io/<dono>/<repo>/{servidor,site}`) | não |
 | Pilha no ar | VM: `/opt/jardim/compose.yaml`, `/etc/jardim/*.env`, `/etc/cloudflared/` | credencial do túnel |
 | Áudio | bucket da Magalu, em `audio.daniloamaral.me` | chave de escrita, só no PC do Dan |
@@ -24,8 +25,9 @@ A VM não guarda estado que importe. Tudo nela sai do repositório, do GHCR ou d
 
 ## 1. Primeira vez
 
-1. **GitHub:** criar o repositório, enviar o `main` e seguir [`seguranca/configuracao-github.md`](seguranca/configuracao-github.md).
-2. **Primeira publicação:** o push para `main` roda o `publicar`. Conferir que os dois jobs terminaram verdes e que o resumo da execução lista `servidor:main` e `site:main` com digest. É o primeiro teste real da assinatura no GHCR. Se falhar, veja "Se a publicação falhar" abaixo.
+1. **GitHub:** o repositório é `it0dan/jardim` (público). Seguir [`seguranca/configuracao-github.md`](seguranca/configuracao-github.md), inclusive o ambiente `previa`.
+   **Prévia:** cada push para `main` roda o `previa`, que testa e publica em `estufa.daniloamaral.me` (atrás do Access). Conferir lá antes de seguir.
+2. **Primeira publicação:** criar a variável `JARDIM_PUBLICAR=sim` (só quando a VM estiver a caminho) e rodar de novo o último push. O `publicar` só roda com ela. Conferir que os dois jobs terminaram verdes e que o resumo da execução lista `servidor:main` e `site:main` com digest. É o primeiro teste real da assinatura no GHCR. Se falhar, veja "Se a publicação falhar" abaixo.
 3. **VM:** seguir [`deploy/README.md`](../deploy/README.md), seção "Na VM" (endurecer, túnel, Access, `identidade.env`, timer). Instalar o **cosign v3**.
 4. **Áudio (opcional):** seguir [`scripts/audio/README.md`](../scripts/audio/README.md).
 5. **Conferir no ar:** `curl -sI https://daniloamaral.me/pt/` (cabeçalhos de segurança), `curl -s https://daniloamaral.me/healthz` (`ok`), `/.well-known/security.txt` com o contato certo.
@@ -71,12 +73,14 @@ Depois, corrigir no git, publicar e religar o timer (`sudo systemctl start jardi
 | **Access** (`JARDIM_ACCESS_AUD`) | se o aplicativo do Access for recriado | Copiar o AUD novo para `/etc/jardim/jardim.env` e reiniciar o `servidor`. As chaves que assinam o JWT a Cloudflare troca sozinha; o servidor busca o JWKS. |
 | **Bucket do áudio** | a cada 6 meses, ou na suspeita | Criar uma chave nova (escrita só no bucket), trocar no `~/.config/jardim-audio.env` e apagar a antiga no painel da Magalu. |
 | **Acesso à VM** (SSH) | quando trocar de computador, ou na suspeita | Trocar a chave em `~/.ssh/authorized_keys` pela rede privada. Nada de senha. |
-| **GitHub** | — | Não há segredo de longa duração: o CI usa OIDC e o `GITHUB_TOKEN` de cada execução. Revisar a conta: 2FA e nenhum token pessoal sobrando. |
+| **GitHub** | — | O CI usa OIDC e o `GITHUB_TOKEN` de cada execução. Revisar a conta: 2FA e nenhum token pessoal sobrando. |
+| **Token da prévia** (`CLOUDFLARE_API_TOKEN`, ambiente `previa`) | antes de vencer (validade definida na criação), ou na suspeita | Criar um novo só com *Cloudflare Pages: Edit*, gravar no ambiente `previa`, rodar o `previa` manualmente e apagar o antigo na Cloudflare. |
 
 ## 5. Lembretes com data
 
 - **`security.txt`** vence **180 dias depois do último build** (RFC 9116). Qualquer publicação renova. Se o site ficar seis meses sem mudar, rode o `publicar` de novo (um commit vazio basta) antes de vencer.
 - **Exceção do osv-scanner** (`css-what`): vence em 27/01/2027.
+- **Token da prévia:** vence na data escolhida ao criar. Trocar antes (seção 4); vencido, o `previa` falha no último passo e a prévia fica na versão anterior.
 - **HSTS** está com `includeSubDomains` e **sem `preload`** (decisão do Dan, 13/12/2026). O preload grava o domínio nos navegadores e leva meses para sair da lista. Reavaliar quando todos os subdomínios estiverem definitivos.
 
 ## 6. Resposta a incidente
@@ -93,6 +97,14 @@ O caso mais provável e o mais importante ([`seguranca/modelo-de-ameacas.md`](se
 4. **Imagens antigas:** as versões do GHCR com o índice vazado continuam baixáveis pelo digest. Apagar essas versões dos pacotes `servidor` e `site` (*Packages → versão → Delete*).
 5. **Busca:** pedir a remoção da URL ao Google (Search Console → Remoções) e ao Bing.
 6. **Entender:** por que o teste de vazamento não pegou? Escrever o teste que pega **antes** de corrigir, como nos passos 1 a 6.
+
+### Nota privada foi para o GitHub
+
+O repositório é público: `publicar: false` não esconde nada lá (ALL-I5).
+
+1. Tirar a nota do `main` não basta: ela fica no histórico, em forks e em clones. Reescrever o histórico (`git filter-repo --invert-paths --path <arquivo>`) e forçar o push, com a proteção do `main` liberada só para isso.
+2. Pedir ao suporte do GitHub a remoção das referências em cache (*Contact support → Remove data*).
+3. Considerar o texto como lido por alguém. Daqui em diante, rascunho privado se chama `_<slug>.md`.
 
 ### Segredo vazou (no git, num log ou num print)
 

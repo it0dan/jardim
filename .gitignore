@@ -10,3 +10,7 @@ playwright-report/
 __pycache__/
 *.mp3
 *.wav
+
+# Repositório público: nota privada não entra no git (ALL-I5, ADR 0024).
+# Rascunho começa com "_" (src/content/textos/pt/_minha-ideia.md): aparece no `pnpm dev`, nunca no GitHub.
+src/content/textos/**/_*

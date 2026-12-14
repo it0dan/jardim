@@ -84,7 +84,7 @@ jobs:
       # Exceções, com motivo e validade, em osv-scanner.toml.
       - uses: docker://ghcr.io/google/osv-scanner:v2.7.1@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde
         with:
-          args: scan source --lockfile pnpm-lock.yaml --lockfile scripts/audio/requirements.txt
+          args: scan source --lockfile pnpm-lock.yaml --lockfile scripts/audio/requirements.txt --lockfile deploy/previa/package-lock.json
 
   segredos:
     name: varredura de segredos (gitleaks)

@@ -1,0 +1,9 @@
+{
+  "name": "jardim-previa",
+  "private": true,
+  "description": "Só o wrangler, para publicar a prévia no Cloudflare Pages (ADR 0024). Fora das dependências do site de propósito.",
+  "license": "MIT",
+  "dependencies": {
+    "wrangler": "4.171.0"
+  }
+}

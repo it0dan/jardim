@@ -2,21 +2,35 @@
 
 Estado do projeto ao fim da sessão de 13/12/2026 (passos 7 e 8). Leia junto com `CLAUDE.md` e `AGENTS.md`.
 
-## Como retomar (o spec do servidor está completo)
+## Como retomar (prévia na estufa, 13/12/2026)
 
-Os passos 0 a 9 de `spdd/prompt/servidor-jardim.md` estão feitos, um commit por passo e nada enviado para remote. O que falta é do Dan (pôr no ar) ou depende de algo estar no ar.
+Os passos 0 a 9 de `spdd/prompt/servidor-jardim.md` estão feitos. Depois deles veio a **prévia privada** (pedido do Dan, ADR 0024): repositório público `it0dan/jardim` e o workflow `previa.yml`, que testa e publica no Cloudflare Pages `arq-previa`, servido em `estufa.daniloamaral.me` atrás do Access.
 
-1. Confira o ambiente: `source ~/.nvm/nvm.sh && nvm use && pnpm build && pnpm test` (esperado: 282 passed, 0 failed, 282 skipped). Último commit: o do passo 9.
-2. **Para pôr no ar, na ordem do `docs/runbook.md`, seção 1:** criar o repositório e fazer o push (o Dan pede); configurar o GitHub (`docs/seguranca/configuracao-github.md`); acompanhar o primeiro `publicar`, que é o primeiro teste real de assinatura, atestado e GHCR; preparar a VM (`deploy/README.md`); e, se quiser, o áudio (`scripts/audio/README.md`).
-3. **Depois que o servidor estiver no ar e a CLI publicada no npm** (o Dan pede): acrescentar `api/v1`, `mcp` e `arq` à seção "Outras formas de ler" do `man jardim` (pt e es), trocar o código inline do `llms.txt` por links e ajustar `tests/descoberta.spec.ts`. **Mostrar o texto ao Dan antes.** Detalhes em "Para os próximos passos, lembrar".
-4. As pendências de conteúdo do Dan continuam na lista do fim deste arquivo (links reais, bio, notas reais).
+1. Confira o ambiente: `source ~/.nvm/nvm.sh && nvm use && pnpm build && pnpm test` (esperado: 284 passed, 0 failed, 286 skipped).
+2. **Estado da prévia:** ver a seção "Prévia" abaixo (o que está feito, o que o Dan faz e o que falta conferir).
+3. **Para pôr a produção no ar**, na ordem do `docs/runbook.md`, seção 1: configurar o GitHub (`docs/seguranca/configuracao-github.md`), preparar a VM (`deploy/README.md`), só então criar `JARDIM_PUBLICAR=sim` e acompanhar o primeiro `publicar`, e, se quiser, o áudio (`scripts/audio/README.md`).
+4. **Depois que o servidor estiver no ar e a CLI publicada no npm** (o Dan pede): acrescentar `api/v1`, `mcp` e `arq` ao `man jardim` (pt e es), trocar o código inline do `llms.txt` por links e ajustar `tests/descoberta.spec.ts`. **Mostrar o texto ao Dan antes.**
+5. As pendências de conteúdo do Dan continuam na lista do fim deste arquivo.
 
-**Serviços:** nenhum container, servidor HTTP ou imagem desta sessão ficou rodando.
+## Prévia (estufa)
+
+**Feito (13/12/2026):**
+- **Identidade:** os 66 commits trocaram o e-mail do trabalho pelo noreply `83954607+it0dan@users.noreply.github.com` (`git filter-repo --mailmap`). O conteúdo e as datas ficaram idênticos (conferido). O e-mail está configurado só neste repositório; o `~/.gitconfig` global continua com o do trabalho. Backup do histórico antigo: `/home/daniloamaral/backup-jardim-antes-da-identidade.bundle` (apagar quando estiver tudo certo). Os hashes dos commits mudaram, e o ponteiro do repositório de fora (`~/2027`) aponta para um hash antigo.
+- gitleaks limpo no histórico. As únicas notas que já passaram pelo git são as 4 de exemplo, todas públicas.
+- `previa.yml`: `construir` (sem segredo: lockfile congelado, build, testes, `_headers` com `noindex` e os cabeçalhos do Caddy) → `publicar` (ambiente `previa`, único com o token, wrangler 4.171.0 por `deploy/previa/package-lock.json`, `npm ci --ignore-scripts`, só `arq-previa`). zizmor limpo nos modos normal e pedante; osv-scanner lê o lockfile novo.
+- `publicar.yml` só roda com a variável `JARDIM_PUBLICAR=sim` (nada vai ao GHCR nem ao Sigstore antes da VM).
+- Repositório público: rascunho privado é `_<slug>.md` (`.gitignore`), e `tests/governanca.spec.ts` recusa nota rastreada sem `publicar: true` (ALL-I5).
+- Modelo de ameaças: ALL-I5, SITE-I3, SUP-I2; controles C38 e C39; runbook (token da prévia, nota no GitHub); configuração do GitHub (ambiente `previa`, `JARDIM_PUBLICAR`).
+- `curl` anônimo em `estufa.daniloamaral.me` recebe `302` para o login do Access.
+
+**O Dan faz (ver `docs/seguranca/configuracao-github.md`, "Variáveis e ambientes"):** criar o ambiente `previa` (só `main`), o token "Cloudflare Pages: Edit" com validade como segredo `CLOUDFLARE_API_TOKEN` e a variável `CLOUDFLARE_ACCOUNT_ID`. No Access, conferir que a política libera só o e-mail dele e que o login é o *One-time PIN*.
+
+**Falta conferir:** o primeiro push (só com o ok do Dan), o workflow verde, e a estufa mostrando o site depois do login.
 
 ## Onde está
 
 - **Site** (`daniloamaral.me/`, branch `main`):
-  - Build e testes passam: `pnpm build && pnpm test` → 282 passed, 0 failed, 282 skipped (o normal: vários testes rodam só no projeto desktop).
+  - Build e testes passam: `pnpm build && pnpm test` → 284 passed, 0 failed, 286 skipped (o normal: vários testes rodam só no projeto desktop).
   - Sem remote configurado, nada foi enviado. Para publicar: `git remote add origin <url> && git push -u origin main`.
 - **Marca** (`../arq/`, branch `main`): repositório git próprio, também sem remote. É a fonte dos tokens e dos logos; o site copia com `pnpm sync:marca`.
 

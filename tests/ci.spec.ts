@@ -6,6 +6,7 @@ import { parseFrontmatter } from 'astro/markdown';
 /**
  * Passo 8: os workflows dizem o que o modelo de ameaças promete (SUP-S1, SUP-T1, SUP-T2, SUP-I1, SUP-R1, SUP-T3)
  * e batem com o que a VM exige (deploy/vm/atualizar.sh). Não roda nenhum workflow: lê os arquivos.
+ * A prévia no Cloudflare Pages (previa.yml, ADR 0024) também: token só no job que publica (SUP-I2), noindex (SITE-I3).
  */
 test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop', 'sem navegador: basta uma vez'));
 
@@ -16,8 +17,8 @@ const arquivos = readdirSync(PASTA).filter((n) => /\.ya?ml$/.test(n)).sort();
 const workflows = Object.fromEntries(arquivos.map((n) => [n, yaml(ler(`${PASTA}/${n}`))]));
 const passos = (wf: any) => Object.entries<any>(wf.jobs).flatMap(([job, j]) => (j.steps ?? []).map((s: any) => ({ job, ...s })));
 
-test('existem só os dois workflows previstos', () => {
-  expect(arquivos).toEqual(['portoes.yml', 'publicar.yml']);
+test('existem só os workflows previstos', () => {
+  expect(arquivos).toEqual(['portoes.yml', 'previa.yml', 'publicar.yml']);
 });
 
 test('toda action fixada por SHA e toda imagem por digest (SUP-S1)', () => {
@@ -58,13 +59,15 @@ test('permissões: nada no topo, mínimo por job, escrita só no job que publica
   }
 });
 
-test('gatilhos: nada de pull_request_target nem disparo manual; publicar só em push para main', () => {
+test('gatilhos: nada de pull_request_target; disparo manual só na prévia e só a partir de main; publicar só em push para main', () => {
   for (const [nome, wf] of Object.entries<any>(workflows)) {
     const gatilhos = Object.keys(wf.on);
     expect(gatilhos, nome).not.toContain('pull_request_target');
     expect(gatilhos, nome).not.toContain('workflow_run');
-    expect(gatilhos, nome).not.toContain('workflow_dispatch');
+    if (nome !== 'previa.yml') expect(gatilhos, nome).not.toContain('workflow_dispatch');
   }
+  expect(workflows['previa.yml'].on).toEqual({ push: { branches: ['main'] }, workflow_dispatch: null });
+  for (const [job, j] of Object.entries<any>(workflows['previa.yml'].jobs)) expect(j.if, job).toBe("github.ref == 'refs/heads/main'");
   expect(workflows['publicar.yml'].on).toEqual({ push: { branches: ['main'] } });
   expect(Object.keys(workflows['portoes.yml'].on).sort()).toEqual(['pull_request', 'schedule', 'workflow_call']);
 });
@@ -91,7 +94,7 @@ test('portões: lockfile congelado, build, testes, osv-scanner, gitleaks no hist
   expect(passos(wf).find((p) => p.env?.JARDIM_TESTE_ORIGEM)?.run).toContain('tests/deploy.spec.ts');
 
   const uso = (prefixo: string) => passos(wf).filter((p) => String(p.uses ?? '').startsWith(prefixo));
-  expect(uso('docker://ghcr.io/google/osv-scanner:')[0].with.args).toBe('scan source --lockfile pnpm-lock.yaml --lockfile scripts/audio/requirements.txt');
+  expect(uso('docker://ghcr.io/google/osv-scanner:')[0].with.args).toBe('scan source --lockfile pnpm-lock.yaml --lockfile scripts/audio/requirements.txt --lockfile deploy/previa/package-lock.json');
   const gitleaks = uso('docker://ghcr.io/gitleaks/gitleaks:')[0];
   expect(gitleaks.with.args).toMatch(/^git .*--redact/);
   expect(wf.jobs[gitleaks.job].steps[0].with['fetch-depth']).toBe(0);
@@ -110,6 +113,9 @@ test('publicar: portões antes, identidade e tipos de atestado iguais aos que a 
   const wf = workflows['publicar.yml'];
   expect(wf.jobs.portoes.uses).toBe('$/.github/workflows/portoes.yml');
   expect(wf.jobs.imagens.needs).toBe('portoes');
+  // Desligado até a VM existir (ADR 0024): sem a variável, nada vai ao GHCR nem ao log público do Sigstore.
+  expect(wf.jobs.portoes.if).toBe("vars.JARDIM_PUBLICAR == 'sim'");
+  expect(wf.jobs.imagens.if).toBe("github.ref == 'refs/heads/main' && vars.JARDIM_PUBLICAR == 'sim'");
   expect(wf.concurrency['cancel-in-progress']).toBe(false);
 
   const script = passos(wf).map((p) => p.run ?? '').join('\n');
@@ -133,6 +139,44 @@ test('publicar: portões antes, identidade e tipos de atestado iguais aos que a 
   expect(vm).toContain('EMISSOR="https://token.actions.githubusercontent.com"');
   expect(vm).toContain('cosign verify-attestation --type slsaprovenance1');
   expect(vm).toContain('WORKFLOW=.github/workflows/publicar.yml');
+});
+
+test('prévia: testes antes, noindex, token só no job que publica e só para o arq-previa (SUP-I2, SITE-I3)', () => {
+  const wf = workflows['previa.yml'];
+  const texto = ler(`${PASTA}/previa.yml`);
+  expect(wf.concurrency['cancel-in-progress']).toBe(false);
+
+  const construir = passos({ jobs: { construir: wf.jobs.construir } }).map((p) => p.run ?? '').join('\n');
+  for (const t of ['pnpm install --frozen-lockfile', 'pnpm build', 'pnpm test', 'cat >> dist/_headers', 'X-Robots-Tag: noindex, nofollow', "frame-ancestors 'none'"]) {
+    expect(construir, t).toContain(t);
+  }
+  // Acrescenta, nunca sobrescreve os cabeçalhos que já existirem.
+  expect(construir).not.toMatch(/(?<!>)>\s*dist\/_headers/);
+
+  // Segredo só no job do ambiente previa, que não instala o site nem roda o código dele.
+  const comSegredo = Object.entries<any>(wf.jobs).filter(([, j]) => JSON.stringify(j).includes('secrets.')).map(([k]) => k);
+  expect(comSegredo).toEqual(['publicar']);
+  const pub = wf.jobs.publicar;
+  expect(pub.needs).toBe('construir');
+  expect(pub.environment.name).toBe('previa');
+  const runPub = pub.steps.map((p: any) => p.run ?? '').join('\n');
+  expect(runPub).not.toMatch(/pnpm|npm install|npx/);
+  expect(runPub).toContain('npm ci --prefix repo/deploy/previa --ignore-scripts');
+  expect(pub.steps.find((p: any) => String(p.uses).startsWith('actions/checkout@')).with['sparse-checkout']).toBe('deploy/previa');
+  expect(runPub).toContain('pages deploy dist --project-name=arq-previa --branch=main');
+  expect(texto.match(/--project-name=/g)).toHaveLength(1);
+  expect(texto).not.toContain('arq-em-breve');
+
+  // Wrangler em versão exata, com lockfile íntegro e só do registro público.
+  const pacote = JSON.parse(ler('deploy/previa/package.json'));
+  expect(pacote.dependencies.wrangler).toMatch(/^\d+\.\d+\.\d+$/);
+  const trava = JSON.parse(ler('deploy/previa/package-lock.json'));
+  expect(trava.packages['node_modules/wrangler'].version).toBe(pacote.dependencies.wrangler);
+  for (const [nome, p] of Object.entries<any>(trava.packages)) {
+    if (!nome) continue;
+    expect(p.resolved, nome).toMatch(/^https:\/\/registry\.npmjs\.org\//);
+    expect(p.integrity, nome).toMatch(/^sha512-/);
+  }
 });
 
 test('pnpm na mesma versão no CI e no Containerfile', () => {

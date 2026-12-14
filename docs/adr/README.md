@@ -29,6 +29,7 @@ Formato: [MADR](https://adr.github.io/madr/) curto, em português.
 | [0021](0021-audio-kokoro-e-magalu.md) | Áudio: Kokoro em ONNX no PC, manifesto por hash do texto, Object Storage da Magalu | aceita |
 | [0022](0022-log-sem-termo-de-busca.md) | O log de acesso não guarda o que foi buscado | aceita |
 | [0023](0023-hsts-sem-preload.md) | HSTS sem preload, por enquanto | aceita |
+| [0024](0024-previa-no-cloudflare-pages.md) | Prévia privada no Cloudflare Pages, e repositório público | aceita |
 
 ## Modelo
 
