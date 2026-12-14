@@ -7,7 +7,7 @@ Estado do projeto ao fim da sessão de 13/12/2026 (passos 7 e 8). Leia junto com
 Os passos 0 a 9 de `spdd/prompt/servidor-jardim.md` estão feitos. Depois deles veio a **prévia privada** (pedido do Dan, ADR 0024): repositório público `it0dan/jardim` e o workflow `previa.yml`, que testa e publica no Cloudflare Pages `arq-previa`, servido em `estufa.daniloamaral.me` atrás do Access.
 
 1. Confira o ambiente: `source ~/.nvm/nvm.sh && nvm use && pnpm build && pnpm test` (esperado: 284 passed, 0 failed, 286 skipped).
-2. **Estado da prévia:** ver a seção "Prévia" abaixo (o que está feito, o que o Dan faz e o que falta conferir).
+2. **Estado da prévia:** no ar e conferida pelo Dan. Detalhes na seção "Prévia" abaixo. Todo push para `main` publica de novo; push só com o ok do Dan.
 3. **Para pôr a produção no ar**, na ordem do `docs/runbook.md`, seção 1: configurar o GitHub (`docs/seguranca/configuracao-github.md`), preparar a VM (`deploy/README.md`), só então criar `JARDIM_PUBLICAR=sim` e acompanhar o primeiro `publicar`, e, se quiser, o áudio (`scripts/audio/README.md`).
 4. **Depois que o servidor estiver no ar e a CLI publicada no npm** (o Dan pede): acrescentar `api/v1`, `mcp` e `arq` ao `man jardim` (pt e es), trocar o código inline do `llms.txt` por links e ajustar `tests/descoberta.spec.ts`. **Mostrar o texto ao Dan antes.**
 5. As pendências de conteúdo do Dan continuam na lista do fim deste arquivo.
@@ -23,9 +23,17 @@ Os passos 0 a 9 de `spdd/prompt/servidor-jardim.md` estão feitos. Depois deles 
 - Modelo de ameaças: ALL-I5, SITE-I3, SUP-I2; controles C38 e C39; runbook (token da prévia, nota no GitHub); configuração do GitHub (ambiente `previa`, `JARDIM_PUBLICAR`).
 - `curl` anônimo em `estufa.daniloamaral.me` recebe `302` para o login do Access.
 
-**O Dan faz (ver `docs/seguranca/configuracao-github.md`, "Variáveis e ambientes"):** criar o ambiente `previa` (só `main`), o token "Cloudflare Pages: Edit" com validade como segredo `CLOUDFLARE_API_TOKEN` e a variável `CLOUDFLARE_ACCOUNT_ID`. No Access, conferir que a política libera só o e-mail dele e que o login é o *One-time PIN*.
+**No ar desde 13/12/2026 (noite):**
+- Ambiente `previa` no GitHub: só o ramo `main`, variável `CLOUDFLARE_ACCOUNT_ID` e segredo `CLOUDFLARE_API_TOKEN` (token criado pelo Dan: só *Account → Cloudflare Pages → Edit*, 90 dias, sem filtro de IP). **Trocar antes de vencer** (runbook, seção 4).
+- Push feito; o `previa` passou de primeira (284 testes, 221 arquivos e o `_headers` enviados). O `publicar` pula os dois jobs (sem `JARDIM_PUBLICAR`).
+- O Dan entrou pelo Access e navegou. `estufa.daniloamaral.me`, `arq-previa.pages.dev` e os endereços por deploy (`<hash>.arq-previa.pages.dev`) redirecionam para o login. Na estufa chegam o `X-Robots-Tag: noindex, nofollow` e os cabeçalhos de segurança.
+- Erros do console corrigidos:
+  - o manifest sem cookie caía no login do Access: agora o `<link rel="manifest">` tem `crossorigin="use-credentials"`;
+  - o Cloudflare Web Analytics (*automatic setup* do site `daniloamaral.me` na conta) injetava um beacon que a CSP bloqueava: desligado (*Disable*), com o ok do Dan, para a zona toda, inclusive o `arq-em-breve`. Tinha 6 visualizações, provavelmente do `arq-em-breve`.
+- **Decisão do Dan:** a ofuscação de e-mail da Cloudflare (Scrape Shield) fica ligada. Ela troca o `mailto:` por `/cdn-cgi/l/email-protection#…` e carrega o `email-decode.min.js` (mesma origem, aceito pela CSP). O HTML servido difere do gerado só nesse ponto. Hoje ela esconde o `TODO@daniloamaral.me`.
+- Os avisos `MaxListenersExceededWarning` e `ObjectMultiplex` no console são de uma extensão do Chrome do Dan, não do site.
 
-**Falta conferir:** o primeiro push (só com o ok do Dan), o workflow verde, e a estufa mostrando o site depois do login.
+**Próximos passos opcionais (do Dan):** ligar a proteção do `main` (`docs/seguranca/configuracao-github.md`, seção 1; com "Require a pull request", cada mudança passa a precisar de PR para chegar à prévia) e apagar o backup `/home/daniloamaral/backup-jardim-antes-da-identidade.bundle`.
 
 ## Onde está
 
