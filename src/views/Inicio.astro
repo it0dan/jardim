@@ -145,12 +145,12 @@ const mapa = menu.map((chave) => ({
     .motd__extra { display: none; }
     .motd__sep { display: inline; }
     .whoami { margin-block-end: var(--espaco-xs); }
-    .heroi h1 { margin-block-end: var(--espaco-xs); }
     .heroi .lead { font-size: var(--passo-0); margin-block-end: var(--espaco-s); }
   }
   @container conteudo (width >= 56rem) { .heroi__grade { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: var(--espaco-xl); } }
-  .heroi h1 { font-size: var(--passo-5); margin-block-end: var(--espaco-s); }
-  @media (width >= 48rem) { .heroi h1 { font-size: var(--passo-6); max-inline-size: 15ch; } }
+  /* Base = celular: o título é longo e o botão "Ler os textos" precisa caber na primeira tela. */
+  .heroi h1 { font-size: var(--passo-4); margin-block-end: var(--espaco-xs); }
+  @media (width >= 48rem) { .heroi h1 { font-size: var(--passo-6); max-inline-size: 15ch; margin-block-end: var(--espaco-s); } }
   .heroi .lead { margin-block-end: var(--espaco-m); }
   .heroi__acoes { display: flex; flex-wrap: wrap; gap: var(--espaco-xs); }
   .heroi__mapa {
@@ -165,7 +165,7 @@ const mapa = menu.map((chave) => ({
   @media (width >= 64rem) {
     .heroi { padding-block: clamp(var(--espaco-m), 7dvh, var(--espaco-3xl)) var(--espaco-xl); }
     .heroi__grade { align-items: center; }
-    .heroi h1 { font-size: clamp(var(--passo-4), 7dvh, var(--passo-6)); }
+    .heroi h1 { font-size: clamp(var(--passo-4), 7dvh, var(--passo-6)); max-inline-size: 20ch; }
     .secao + .secao { margin-block-start: var(--espaco-2xl); }
     .secao:last-child { padding-block-end: var(--espaco-2xl); }
   }

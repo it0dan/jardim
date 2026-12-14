@@ -27,7 +27,7 @@ test('Textos (geral, galho e pilar) em ordem de regado', async ({ page }) => {
 
 test('primeira tela da home diz a profissão (saída do whoami)', async ({ page }, info) => {
   if (info.project.name === 'celular') await page.setViewportSize({ width: 390, height: 844 });
-  for (const [idioma, texto] of [['pt', 'arquiteto de soluções · APIs · integrações · agentes de IA'], ['es', 'arquitecto de soluciones · APIs · integraciones · agentes de IA']]) {
+  for (const [idioma, texto] of [['pt', 'Arquitetura de Soluções · APIs e Integrações · Arquitetura Agêntica · Filosofia e Vida'], ['es', 'Arquitectura de Soluciones · APIs e Integraciones · Arquitectura Agéntica · Filosofía y Vida']]) {
     await page.goto(`/${idioma}/`);
     const saida = page.locator('.whoami');
     await expect(saida).toHaveText(texto);
