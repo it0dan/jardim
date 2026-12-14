@@ -61,7 +61,8 @@ const ogAlt = semIndexar ? 'Danilo Amaral' : titulo === 'Danilo Amaral' ? `${tit
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/icones/icone-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/icones/icone-180.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
+    {/* use-credentials: atrás do Cloudflare Access (prévia), o manifest sem cookie cai no login e é bloqueado. */}
+    <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
     <meta name="theme-color" content="#14271d" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#f1e7d6" media="(prefers-color-scheme: light)" />
     <meta name="color-scheme" content="dark light" />

@@ -12,7 +12,8 @@ import { SCRIPT_IDIOMA } from '@/lib/scripts-inline.mjs';
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark light" />
-    <link rel="manifest" href="/manifest.webmanifest" />
+    {/* use-credentials: atrás do Cloudflare Access (prévia), o manifest sem cookie cai no login e é bloqueado. */}
+    <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
     <title>Danilo Amaral</title>
     <link rel="canonical" href={new URL('/pt/', Astro.site)} />
     <link rel="alternate" hreflang="pt-BR" href={new URL('/pt/', Astro.site)} />
