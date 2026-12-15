@@ -1,6 +1,6 @@
 # HANDOFF
 
-Estado do projeto ao fim da sessão de 13/12/2026 (passos 7 e 8). Leia junto com `CLAUDE.md` e `AGENTS.md`.
+Estado do projeto ao fim da sessão de 13/12/2026 (passos 6, 8 e 9, prévia na estufa e textos da home). Último commit: `b4a408f`, já no GitHub e publicado na estufa. Leia junto com `CLAUDE.md` e `AGENTS.md`.
 
 ## Como retomar (prévia na estufa, 13/12/2026)
 
@@ -11,6 +11,14 @@ Os passos 0 a 9 de `spdd/prompt/servidor-jardim.md` estão feitos. Depois deles 
 3. **Para pôr a produção no ar**, na ordem do `docs/runbook.md`, seção 1: configurar o GitHub (`docs/seguranca/configuracao-github.md`), preparar a VM (`deploy/README.md`), só então criar `JARDIM_PUBLICAR=sim` e acompanhar o primeiro `publicar`, e, se quiser, o áudio (`scripts/audio/README.md`).
 4. **Depois que o servidor estiver no ar e a CLI publicada no npm** (o Dan pede): acrescentar `api/v1`, `mcp` e `arq` ao `man jardim` (pt e es), trocar o código inline do `llms.txt` por links e ajustar `tests/descoberta.spec.ts`. **Mostrar o texto ao Dan antes.**
 5. As pendências de conteúdo do Dan continuam na lista do fim deste arquivo.
+
+**Fim da sessão (13/12/2026, noite):** nada ficou rodando (nenhum container, servidor HTTP nem teste) e a única mudança fora do git é esta atualização do HANDOFF (sem commit, até o Dan pedir). Fora isso, `main` local = `origin/main`. O `previa` da última mudança passou (284 testes) e publicou.
+
+**Textos da home (decisão do Dan, 13/12/2026, commit `b4a408f`):**
+- Linha do `whoami`: "Arquitetura de Soluções · APIs e Integrações · Arquitetura Agêntica · Filosofia e Vida" (es: "Arquitectura de Soluciones · APIs e Integraciones · Arquitectura Agéntica · Filosofía y Vida"). O texto está fixo em `tests/jardim.spec.ts`: mudou um, mude o outro.
+- Título: "Reflexões e conteúdos sobre arquitetura, IA, liderança, filosofia e mais." (es: "Reflexiones y contenidos sobre arquitectura, IA, liderazgo, filosofía y más.").
+- Subtítulo: "Cultivando aprendizados no meu jardim digital." (es: "Cultivando aprendizajes en mi jardín digital.").
+- Layout: com o título longo, o `h1` do herói ficou em `--passo-4` no celular (base, mobile-first) e em até 20ch a partir de 64rem, para "Ler os textos" seguir na primeira tela (`tests/mobile.spec.ts` a 360×740 e 390×844; conferido também a 768, 1366×768 e 1440). Título mais longo que isso: confira de novo nesses tamanhos.
 
 ## Prévia (estufa)
 
