@@ -1,6 +1,6 @@
 /**
  * Manual do jardim (`arq man jardim` e `arq --help`) em pt e es, espelhando `/pt/jardim/` e
- * `/es/jardin/` (src/views/Jardim.astro) sem precisar de chamada de rede.
+ * `/es/jardin/` (site/views/Jardim.astro) sem precisar de chamada de rede.
  */
 
 const MANUAL = {

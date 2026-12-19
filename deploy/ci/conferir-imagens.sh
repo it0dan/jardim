@@ -5,7 +5,7 @@
 #
 # Não roda as imagens: cria um container parado, exporta o sistema de arquivos e lê a lista.
 # Falha se:
-#   - aparecer conteúdo cru (src/content), testes, notas de teste ou saídas locais em qualquer imagem;
+#   - aparecer conteúdo cru (conteudo), testes, notas de teste ou saídas locais em qualquer imagem;
 #   - a imagem do servidor levar de dist/ algo além do índice público (dist/jardim.v1.json);
 #   - alguma nota de teste (tests/fixtures/notas) aparecer no índice do servidor ou nas páginas do site.
 # Roda no CI (portoes.yml e publicar.yml) e localmente, com as imagens do `docker compose build`.
@@ -42,7 +42,7 @@ lista "$SITE" "$TMP/site.txt"
 
 # 1. Nada de conteúdo cru, segredo local, testes ou saídas locais em nenhuma das duas.
 #    Conteúdo cru e .env: em lugar nenhum. Pastas de teste: fora de node_modules (pacotes trazem as suas).
-PROIBIDO_EM_TODO_LUGAR='(^|/)(src/content|dist-vazamento|\.git|\.env[^/]*)(/|$)'
+PROIBIDO_EM_TODO_LUGAR='(^|/)(conteudo|dist-vazamento|dist-testes|\.git|\.env[^/]*)(/|$)'
 PROIBIDO_NO_PROJETO='(^|/)(tests|fixtures|test-results|playwright-report)(/|$)'
 for nome in servidor site; do
   grep -E "$PROIBIDO_EM_TODO_LUGAR" "$TMP/$nome.txt" > "$TMP/$nome.proibido" || true

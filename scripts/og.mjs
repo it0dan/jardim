@@ -3,7 +3,7 @@
  *
  * Lê cada página em dist/, pega a <meta property="og:image"> (o Base.astro põe nela
  * data-titulo, data-caminho e data-descricao) e desenha o PNG no caminho que a meta aponta.
- * Cores vêm de src/styles/tokens.css; o logo é o SVG da marca (public/marca).
+ * Cores vêm de site/styles/tokens.css; o logo é o SVG da marca (marca/logos).
  * satori (layout + texto em vetor) → sharp (PNG).
  */
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
@@ -16,11 +16,11 @@ const W = 1200;
 const H = 630;
 
 // Cores do tema Raiz · escuro (bloco `:root,[data-tema="raiz-escuro"]` dos tokens)
-const tokens = await readFile('src/styles/tokens.css', 'utf8');
+const tokens = await readFile('site/styles/tokens.css', 'utf8');
 const bloco = tokens.match(/\[data-tema="raiz-escuro"\]\s*\{([^}]*)\}/)[1];
 const cor = Object.fromEntries([...bloco.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
 
-const logo = `data:image/svg+xml;base64,${(await readFile('public/marca/logos/arq-logo-raiz-escuro.svg')).toString('base64')}`;
+const logo = `data:image/svg+xml;base64,${(await readFile('marca/logos/arq-logo-principal-raiz-escuro.svg')).toString('base64')}`;
 
 const fonte = (pacote, arquivo) => readFile(`node_modules/@fontsource/${pacote}/files/${arquivo}`);
 const fontes = [

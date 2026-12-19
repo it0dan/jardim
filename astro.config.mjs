@@ -2,12 +2,12 @@
 import { defineConfig, fontProviders } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { satteri } from '@astrojs/markdown-satteri';
-import { autoria } from './src/lib/jardim/autoria.mjs';
-import { conexoes } from './src/lib/jardim/conexoes.mjs';
-import { PASTA_NOTAS } from './src/lib/jardim/notas.mjs';
-import { rota } from './src/i18n/rotas.ts';
-import { useTraducoes } from './src/i18n/ui.ts';
-import { HASHES_INLINE } from './src/lib/scripts-inline.mjs';
+import { rota } from './site/i18n/rotas.ts';
+import { useTraducoes } from './site/i18n/ui.ts';
+import { autoria } from './site/lib/markdown/autoria.ts';
+import { conexoes } from './site/lib/markdown/conexoes.ts';
+import { PASTA_NOTAS } from './site/lib/notas-em-disco.ts';
+import { HASHES_INLINE } from './site/lib/scripts-inline.mjs';
 
 const dev = process.argv.includes('dev');
 // Só o teste de vazamento define: gera o site das notas de teste em outra pasta, sem tocar no dist/ nem no cache.
@@ -16,6 +16,9 @@ const subsets = /** @type {[string, ...string[]]} */ (['latin', 'latin-ext']);
 
 export default defineConfig({
   site: 'https://daniloamaral.me',
+  // O site é um dos adaptadores do jardim: mora em site/, não em src/ (docs/adr/0025).
+  srcDir: './site',
+  publicDir: './site/public',
   ...(saidaDeTeste && { outDir: saidaDeTeste, cacheDir: `node_modules/.astro-${saidaDeTeste}` }),
   trailingSlash: 'always',
   i18n: {
@@ -23,7 +26,7 @@ export default defineConfig({
     defaultLocale: 'pt',
     routing: {
       prefixDefaultLocale: true,
-      // A raiz "/" é nossa (src/pages/index.astro): escolhe o idioma pelo navegador.
+      // A raiz "/" é nossa (site/pages/index.astro): escolhe o idioma pelo navegador.
       redirectToDefaultLocale: false,
     },
   },
@@ -58,7 +61,7 @@ export default defineConfig({
         "img-src 'self' data:",
         "font-src 'self'",
         "connect-src 'self'",
-        // Áudio das notas (passo 6, ADR 0021): só o domínio do bucket (BASE_AUDIO em src/lib/jardim/audio.ts).
+        // Áudio das notas (passo 6, ADR 0021): só o domínio do bucket (BASE_AUDIO em nucleo/audio.ts).
         "media-src 'self' https://audio.daniloamaral.me",
         "manifest-src 'self'",
         "worker-src 'self'",

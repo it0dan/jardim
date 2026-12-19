@@ -1,13 +1,13 @@
 /**
- * API REST v1, somente leitura. Contrato em openapi/jardim.v1.yaml; convenções na
+ * API REST v1, somente leitura. Contrato em servidor/openapi/jardim.v1.yaml; convenções na
  * docs/adr/0013-convencoes-da-api.md. Adaptador fino sobre o núcleo: aqui só há HTTP
  * (métodos, entrada, cache, erros, limites e cabeçalhos).
  */
 import { createHash } from 'node:crypto';
 import { Hono, type Context } from 'hono';
 import { routePath } from 'hono/route';
-import type { IndicePublico } from '../src/lib/jardim/esquema-indice.ts';
-import { criaNucleo, type Filtros, type Nucleo } from './nucleo.ts';
+import { criaConsultas, type Consultas, type Filtros } from '../nucleo/consultas.ts';
+import type { IndicePublico } from '../nucleo/indice.ts';
 import {
   caminhoValido, codificaCursor, decodificaCursor, impressaoDosFiltros, lerConsulta, LIMITE_PADRAO,
 } from './entrada.ts';
@@ -31,9 +31,9 @@ export type Evento = {
 
 export type Opcoes = {
   indice: IndicePublico;
-  /** Texto do openapi/jardim.v1.yaml, servido em /api/v1/openapi.yaml. */
+  /** Texto do servidor/openapi/jardim.v1.yaml, servido em /api/v1/openapi.yaml. */
   contrato: string;
-  nucleo?: Nucleo;
+  nucleo?: Consultas;
   limitador?: Limitador;
   /** Chave do limite de uso. Quem roda o servidor decide de onde vem o IP (ver principal.ts). */
   ipDe?: (c: Context) => string;
@@ -66,7 +66,7 @@ export function casa(cabecalho: string | undefined, etag: string): boolean {
   return cabecalho.split(',').map((t) => t.trim().replace(/^W\//, '')).some((t) => t === '*' || t === etag);
 }
 
-export function criaApi({ indice, contrato, nucleo = criaNucleo(indice), limitador = criaLimitador(), ipDe = () => 'local', registra = () => {} }: Opcoes) {
+export function criaApi({ indice, contrato, nucleo = criaConsultas(indice), limitador = criaLimitador(), ipDe = () => 'local', registra = () => {} }: Opcoes) {
   const base = nucleo.base;
   const linkPadrao = `<${LICENCA}>; rel="license", <${base}/api/v1/openapi.yaml>; rel="service-desc"`;
   const app = new Hono({ strict: true });

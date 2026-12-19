@@ -8,7 +8,7 @@ import { Hono } from 'hono';
 import { criaApi, type Opcoes } from './api.ts';
 import { criaLimitador } from './limites.ts';
 import { criaMcp } from './mcp.ts';
-import { criaNucleo } from './nucleo.ts';
+import { criaConsultas } from '../nucleo/consultas.ts';
 import { criaOps, type OpcoesOps } from './ops.ts';
 
 export type OpcoesServidor = Opcoes & {
@@ -19,7 +19,7 @@ export type OpcoesServidor = Opcoes & {
 };
 
 export function criaServidor(opcoes: OpcoesServidor) {
-  const nucleo = opcoes.nucleo ?? criaNucleo(opcoes.indice);
+  const nucleo = opcoes.nucleo ?? criaConsultas(opcoes.indice);
   const limitador = opcoes.limitador ?? criaLimitador();
   const mcp = criaMcp({
     indice: opcoes.indice,

@@ -3,7 +3,7 @@
  * nenhuma obrigatória:
  *
  * - JARDIM_INDICE: caminho do índice público (padrão dist/jardim.v1.json).
- * - JARDIM_CONTRATO: caminho do contrato OpenAPI (padrão openapi/jardim.v1.yaml).
+ * - JARDIM_CONTRATO: caminho do contrato OpenAPI (padrão servidor/openapi/jardim.v1.yaml).
  * - HOST e PORTA: onde escutar (padrão 127.0.0.1:8787; no container, atrás do Caddy).
  * - JARDIM_CABECALHO_IP: cabeçalho com o IP do visitante para o limite de uso (por exemplo
  *   cf-connecting-ip). Só ligue atrás de um proxy que sempre sobrescreve esse cabeçalho;
@@ -21,7 +21,7 @@ import { criaServidor } from './servidor.ts';
 const log = (dados: Record<string, unknown>) => console.log(JSON.stringify({ em: new Date().toISOString(), ...dados }));
 
 const indice = carregaIndice(process.env.JARDIM_INDICE ?? 'dist/jardim.v1.json');
-const contrato = readFileSync(process.env.JARDIM_CONTRATO ?? 'openapi/jardim.v1.yaml', 'utf8');
+const contrato = readFileSync(process.env.JARDIM_CONTRATO ?? 'servidor/openapi/jardim.v1.yaml', 'utf8');
 const cabecalhoIp = process.env.JARDIM_CABECALHO_IP?.toLowerCase();
 
 const app = criaServidor({

@@ -3,7 +3,7 @@
 Só biblioteca padrão: roda no Python do sistema (testes e CI) sem o ambiente do Kokoro.
 
 - `hash_do_texto` precisa dar exatamente o mesmo resultado que `hashDoTexto` em
-  src/lib/jardim/audio.ts: é a chave do manifesto que o build usa para achar o áudio da nota.
+  nucleo/audio.ts: é a chave do manifesto que o build usa para achar o áudio da nota.
 - `frases_para_fala` transforma o Markdown público (já resolvido, do índice) em frases curtas para
   o sintetizador: sem código, sem URL, sem marcação; o texto dos links fica, o endereço sai.
 """

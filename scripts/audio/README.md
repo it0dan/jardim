@@ -4,14 +4,14 @@
 
 | Arquivo | O que é |
 |---|---|
-| `gerar.py` | Lê o índice público (`dist/jardim.v1.json`), gera o que mudou, envia e atualiza `audio/manifesto.json`. |
+| `gerar.py` | Lê o índice público (`dist/jardim.v1.json`), gera o que mudou, envia e atualiza `conteudo/audio/manifesto.json`. |
 | `texto.py` | Markdown público → frases para falar, e o hash que liga nota e áudio (o mesmo do build). Só biblioteca padrão. |
 | `test_texto.py` | Testes do `texto.py` (rodam também no `pnpm test`). |
 | `requirements.in` / `.txt` | Dependências, com versão exata e hash. Ficam fora do site. |
 
 ## Como funciona
 
-1. `pnpm build` gera o índice público. O script **só lê esse arquivo**, nunca `src/content/`: nota privada não tem como virar áudio.
+1. `pnpm build` gera o índice público. O script **só lê esse arquivo**, nunca `conteudo/`: nota privada não tem como virar áudio.
 2. Para cada nota, o script calcula o hash do texto público (idioma, título e conteúdo). Se o manifesto não tem esse hash, ou tem com outra receita de voz, a nota entra na fila.
 3. Cada nota é quebrada em frases, sem código, sem URL e sem marcação. O texto dos links fica, o endereço sai. O Kokoro fala frase por frase, com 550 ms de silêncio entre elas. O ffmpeg codifica em MP3 mono a 64 kbps.
 4. O MP3 sobe como `notas/<sha256-do-mp3>.mp3`, com cache imutável e `Content-MD5`. Áudio novo ganha nome novo, então o cache nunca serve versão velha.
@@ -55,7 +55,7 @@ P=~/.venvs/jardim-audio/bin/python
 $P scripts/audio/gerar.py --simular              # o que vai ser gerado (sem modelo, sem rede)
 $P scripts/audio/gerar.py --so-local /tmp/ouvir  # gera os MP3 numa pasta para ouvir antes
 source ~/.config/jardim-audio.env
-$P scripts/audio/gerar.py                        # gera, envia e atualiza audio/manifesto.json
+$P scripts/audio/gerar.py                        # gera, envia e atualiza conteudo/audio/manifesto.json
 pnpm build && pnpm test                          # player nas páginas; depois, commit do manifesto
 ```
 

@@ -6,6 +6,6 @@
 /deploy/                @it0dan
 /servidor/              @it0dan
 /scripts/audio/         @it0dan
-/audio/manifesto.json   @it0dan
-/osv-scanner.toml       @it0dan
-/SECURITY.md            @it0dan
+/conteudo/audio/manifesto.json   @it0dan
+/nucleo/                @it0dan
+/marca/                 @it0dan

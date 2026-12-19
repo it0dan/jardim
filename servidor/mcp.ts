@@ -2,7 +2,7 @@
  * Servidor MCP (Model Context Protocol, revisão 2026-07-28), sem estado e somente leitura.
  * Decisões em docs/adr/0009-mcp-sem-autorizacao.md e docs/adr/0015-sdk-mcp-v2-e-descoberta.md.
  *
- * Adaptador fino sobre o núcleo (servidor/nucleo.ts): seis ferramentas idempotentes de leitura,
+ * Adaptador fino sobre o núcleo (nucleo/consultas.ts): cinco ferramentas idempotentes de leitura,
  * esquemas estritos de entrada e saída, teto de tamanho nas respostas, validação de Host/Origin
  * (403), limite de uso por IP compartilhado com a API e falha fechada (sem ecoar valores nem
  * expor detalhes internos).
@@ -12,12 +12,11 @@ import {
 } from '@modelcontextprotocol/server';
 import { Hono, type Context } from 'hono';
 import { z } from 'zod';
-import { idiomas } from '../src/i18n/config.ts';
-import { estagios, galhos, pilares } from '../src/i18n/ui.ts';
-import type { IndicePublico } from '../src/lib/jardim/esquema-indice.ts';
+import { criaConsultas, type Consultas, type Filtros } from '../nucleo/consultas.ts';
+import type { IndicePublico } from '../nucleo/indice.ts';
+import { estagios, galhos, idiomas, pilares } from '../nucleo/vocabulario.ts';
 import { CACHE, casa, etagDe, LICENCA, MAX_URL, METODOS, POLITICA, type Evento } from './api.ts';
 import { criaLimitador, type Consumo, type Limitador } from './limites.ts';
-import { criaNucleo, type Filtros, type Nucleo } from './nucleo.ts';
 
 export const PROTOCOLO_MCP = '2026-07-28';
 export const NOME_MCP = 'me.daniloamaral/jardim';
@@ -72,7 +71,7 @@ export type NomeFerramentaMcp = keyof typeof FERRAMENTAS_MCP;
 
 export type OpcoesMcp = {
   indice: IndicePublico;
-  nucleo?: Nucleo;
+  nucleo?: Consultas;
   limitador?: Limitador;
   ipDe?: (c: Context) => string;
   registra?: (e: Evento) => void;
@@ -331,7 +330,7 @@ async function leCorpoLimitado(req: Request, maxBytes: number): Promise<{ grande
 
 export function criaMcp({
   indice,
-  nucleo = criaNucleo(indice),
+  nucleo = criaConsultas(indice),
   limitador = criaLimitador(),
   ipDe = () => 'local',
   registra = () => {},

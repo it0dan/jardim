@@ -4,6 +4,6 @@
   "exclude": ["dist", "dist-vazamento", "dist-testes"],
   "compilerOptions": {
     "baseUrl": ".",
-    "paths": { "@/*": ["src/*"] }
+    "paths": { "@/*": ["site/*"], "@nucleo/*": ["nucleo/*"] }
   }
 }

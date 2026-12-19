@@ -44,7 +44,7 @@ Notas e o manifesto do áudio seguem o mesmo caminho: é tudo commit.
 
 - **Portão vermelho:** o log do job diz qual. Corrigir no PR. Não desligar o portão.
 - **CodeQL com falso positivo:** criar um `codeql-config.yml` com `query-filters` excluindo **aquela** regra, com um comentário explicando o motivo ([ADR 0020](adr/0020-ci-cd-com-portoes.md)).
-- **osv-scanner com falha sem correção:** exceção em `osv-scanner.toml`, com motivo e `ignoreUntil` de no máximo 90 dias. A do `css-what` vence em **27/01/2027**.
+- **osv-scanner com falha sem correção:** exceção em `.github/osv-scanner.toml`, com motivo e `ignoreUntil` de no máximo 90 dias. A do `css-what` vence em **27/01/2027**.
 - **Assinatura ou atestado recusado pelo GHCR ou pelo Rekor:** a tag `main` não se move e a VM segue na versão anterior. Ver a mensagem do `cosign`. Se o problema for o tamanho do atestado do SBOM, a saída é anexar o SBOM sem atestar e registrar numa ADR.
 
 ## 3. Voltar versão (rollback)

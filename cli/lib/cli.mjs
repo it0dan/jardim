@@ -1,7 +1,7 @@
 /**
  * Roteador de comandos e flags da CLI `arq`.
  *
- * Os comandos são os mesmos que o site mostra nas pastas do jardim (src/views/Jardim.astro):
+ * Os comandos são os mesmos que o site mostra nas pastas do jardim (site/views/Jardim.astro):
  * - dan/:      `whoami`
  * - textos/:   `ls [textos/][raiz|tronco|broto|pilar]`, `cat [textos/]<slug>[.md]`, `grep <termo>`, `tree`
  * - contato/:  `ping dan`

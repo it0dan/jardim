@@ -17,7 +17,7 @@ class TestHash(unittest.TestCase):
         self.assertNotEqual(h, hash_do_texto("pt", "Títul", "oCorpo."))
 
     def test_valor_fixo(self):
-        # O mesmo valor está em tests/audio.spec.ts para o hashDoTexto do build (TypeScript).
+        # O mesmo valor está em tests/entrega/audio.spec.ts para o hashDoTexto do build (TypeScript).
         self.assertEqual(
             hash_do_texto("pt", "Toda arquitetura é uma decisão", "Primeira frase.\n\nSegunda, com ação."),
             "679e806baec8d41b684667b6be6e81aba73822d5fc2b3ee39654f10d07f1abe6",

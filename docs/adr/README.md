@@ -30,6 +30,8 @@ Formato: [MADR](https://adr.github.io/madr/) curto, em português.
 | [0022](0022-log-sem-termo-de-busca.md) | O log de acesso não guarda o que foi buscado | aceita |
 | [0023](0023-hsts-sem-preload.md) | HSTS sem preload, por enquanto | aceita |
 | [0024](0024-previa-no-cloudflare-pages.md) | Prévia privada no Cloudflare Pages, e repositório público | aceita |
+| [0025](0025-estrutura-em-hexagono.md) | Estrutura em hexágono: núcleo no meio, adaptadores em volta | aceita |
+| [0026](0026-marca-no-repositorio.md) | A marca mora no repositório | aceita |
 
 ## Modelo
 

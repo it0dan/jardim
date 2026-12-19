@@ -46,7 +46,7 @@
     {
       "description": "pnpm fixado em texto no Containerfile e nos workflows (npm install -g pnpm@X).",
       "customType": "regex",
-      "managerFilePatterns": ["/(^|/)Containerfile$/", "/^\\.github/workflows/[^/]+\\.ya?ml$/", "/^tests/deploy\\.spec\\.ts$/"],
+      "managerFilePatterns": ["/(^|/)Containerfile$/", "/^\\.github/workflows/[^/]+\\.ya?ml$/", "/^tests/entrega/deploy\\.spec\\.ts$/"],
       "matchStrings": ["pnpm@(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
       "depNameTemplate": "pnpm",
       "datasourceTemplate": "npm",
