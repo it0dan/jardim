@@ -75,7 +75,7 @@ test('gaveta tem atalhos cd ~ e git log', async ({ page }, info) => {
   await page.getByRole('button', { name: /tree/ }).click();
   const atalhos = page.getByRole('navigation', { name: 'Atalhos' });
   await expect(atalhos.getByRole('link', { name: /cd ~/ })).toHaveAttribute('href', '/pt/');
-  await expect(atalhos.getByRole('link', { name: /git log/ })).toHaveAttribute('href', '/pt/palestras/');
+  await expect(atalhos.getByRole('link', { name: /git log/ })).toHaveAttribute('href', '/pt/diario/');
 });
 
 test('404 separa os idiomas e marca o espanhol', async ({ page }) => {

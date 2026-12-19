@@ -59,8 +59,8 @@ test('tema escolhido persiste entre páginas', async ({ page }) => {
 test('menu do topo: só o comando, com o rótulo do jardim na dica (pt e es)', async ({ page }, info) => {
   test.skip(info.project.name === 'celular', 'menu do topo é do tablet em diante');
   const casos = [
-    { url: '/pt/', rotulo: 'Navegação principal', dicas: ['whoami --jardineiro', 'ls canteiro/', 'git log --colheita', 'ping polen'], textos: '/pt/textos/' },
-    { url: '/es/', rotulo: 'Navegación principal', dicas: ['whoami --jardinero', 'ls cantero/', 'git log --cosecha', 'ping polen'], textos: '/es/textos/' },
+    { url: '/pt/', rotulo: 'Navegação principal', dicas: ['whoami --jardineiro', 'ls canteiro/', 'git log --diario', 'ping polen'], textos: '/pt/textos/' },
+    { url: '/es/', rotulo: 'Navegación principal', dicas: ['whoami --jardinero', 'ls cantero/', 'git log --diario', 'ping polen'], textos: '/es/textos/' },
   ];
   for (const c of casos) {
     await page.goto(c.url);
@@ -72,17 +72,17 @@ test('menu do topo: só o comando, com o rótulo do jardim na dica (pt e es)', a
   }
 });
 
-test('home desce na ordem do menu: sobre, textos, palestras, contato (pt e es)', async ({ page }) => {
+test('home desce na ordem do menu: sobre, textos, diário, contato (pt e es)', async ({ page }) => {
   const casos = [
-    { url: '/pt/', rotas: ['/pt/sobre/', '/pt/textos/', '/pt/palestras/', '/pt/contato/'] },
-    { url: '/es/', rotas: ['/es/sobre-mi/', '/es/textos/', '/es/charlas/', '/es/contacto/'] },
+    { url: '/pt/', rotas: ['/pt/sobre/', '/pt/textos/', '/pt/diario/', '/pt/contato/'] },
+    { url: '/es/', rotas: ['/es/sobre-mi/', '/es/textos/', '/es/diario/', '/es/contacto/'] },
   ];
   for (const c of casos) {
     await page.goto(c.url);
     const secoes = await page.locator('main [data-secao]').evaluateAll((els) => els.map((e) => e.getAttribute('data-secao')));
-    expect([...new Set(secoes)]).toEqual(['sobre', 'textos', 'palestras', 'contato']);
+    expect([...new Set(secoes)]).toEqual(['sobre', 'textos', 'diario', 'contato']);
     // Cada seção leva à página completa (botão no cabeçalho da seção).
-    for (const [i, chave] of ['sobre', 'textos', 'palestras', 'contato'].entries()) {
+    for (const [i, chave] of ['sobre', 'textos', 'diario', 'contato'].entries()) {
       const hrefs = await page.locator(`main [data-secao="${chave}"] .cabeca-secao a`).evaluateAll((as) => as.map((a) => a.getAttribute('href')));
       expect(hrefs, `seção ${chave} em ${c.url}`).toContain(c.rotas[i]);
     }
@@ -93,7 +93,7 @@ test('na home, o item do menu acende quando a seção dele está na tela', async
   await page.goto('/pt/');
   // Celular: barra inferior (sobre, textos, contato). Tablet em diante: menu do topo.
   const menu = page.locator(info.project.name === 'celular' ? '.barra' : '.navbar__nav');
-  const secao = info.project.name === 'celular' ? 'contato' : 'palestras';
+  const secao = info.project.name === 'celular' ? 'contato' : 'diario';
   await expect(menu.locator('[data-na-tela]')).toHaveCount(0); // no topo, nada aceso
   // Topo da seção a 30% da altura da tela (acima da linha de 45% que decide).
   await page.locator(`main [data-secao="${secao}"]`).first().evaluate((s) => scrollTo(0, s.getBoundingClientRect().top + scrollY - innerHeight * 0.3));

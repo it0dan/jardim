@@ -7,14 +7,14 @@
 import Base from '@/layouts/Base.astro';
 import Prompt from '@/components/Prompt.astro';
 import type { Idioma } from '@/i18n/config';
-import { alternativasDe, rota, rotaTextos } from '@/i18n/rotas';
-import { estagios, galhos, nomesRotas, pilares, pilaresDo, useTraducoes, type Estagio } from '@/i18n/ui';
+import { alternativasDe, pastasDoJardim, rota, rotaTextos } from '@/i18n/rotas';
+import { estagios, galhos, gestos, nomesRotas, pilares, pilaresDo, useTraducoes, type Estagio } from '@/i18n/ui';
 
 interface Props { idioma: Idioma }
 const { idioma } = Astro.props;
 const t = useTraducoes(idioma);
 const nome = nomesRotas.jardim[idioma];
-const pastas = (['sobre', 'textos', 'palestras', 'contato'] as const).map((chave) => ({
+const pastas = pastasDoJardim.map((chave) => ({
   chave,
   pasta: `${nomesRotas[chave][idioma].jardim}/`,
   comando: `${nomesRotas[chave][idioma].cmd} ${nomesRotas[chave][idioma].arg}`,
@@ -91,6 +91,22 @@ const ordemEstagios = Object.keys(estagios) as Estagio[];
         <dt class="mono">{t('nota.plantado')}</dt><dd>{t('jardim.datas.plantado')}</dd>
         <dt class="mono">{t('nota.regado')}</dt><dd>{t('jardim.datas.regado')}</dd>
       </dl>
+    </section>
+
+    <section aria-labelledby="gestos">
+      <h2 id="gestos">{t('jardim.gestos.titulo')}</h2>
+      <p>{t('jardim.gestos.texto')}</p>
+      <div class="manual__tabela" role="region" aria-labelledby="gestos" tabindex="0">
+        <table>
+          <caption class="sr-only">{t('jardim.gestos.legenda')}</caption>
+          <thead><tr><th scope="col">{t('jardim.col.palavra')}</th><th scope="col">{t('jardim.col.significa')}</th></tr></thead>
+          <tbody>
+            {Object.values(gestos).map((g) => (
+              <tr><th scope="row" class="mono">{g[idioma]}</th><td>{g.legenda[idioma]}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section aria-labelledby="conexoes">

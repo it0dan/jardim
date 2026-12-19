@@ -12,7 +12,7 @@ export const GALHOS = ['raiz', 'tronco', 'broto'];
 export const PILARES = [
   'arquitetura', 'agentes', 'engenharia',
   'carreira', 'lideranca', 'tendencias',
-  'leituras', 'musicas', 'reflexoes',
+  'leituras', 'filosofia', 'reflexoes',
 ];
 
 const ESTAGIOS = {
@@ -28,7 +28,7 @@ const MENSAGENS = {
     colheita: '--colheita',
     polen: 'o que leva as ideias adiante.',
     contato: 'contato',
-    vazioLista: 'nenhuma folha aqui ainda.',
+    vazioLista: 'nenhuma muda aqui ainda.',
     vazioBusca: 'nenhuma folha encontrada.',
     plantado: 'plantado',
     regado: 'regado',
@@ -55,7 +55,7 @@ const MENSAGENS = {
     colheita: '--cosecha',
     polen: 'lo que lleva las ideas más lejos.',
     contato: 'contacto',
-    vazioLista: 'todavía no hay hojas aquí.',
+    vazioLista: 'todavía no hay plántulas aquí.',
     vazioBusca: 'ninguna hoja encontrada.',
     plantado: 'plantado',
     regado: 'regado',

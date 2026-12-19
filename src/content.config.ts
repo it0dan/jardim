@@ -1,8 +1,8 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { estagios, pilares } from './i18n/ui';
-import { PASTA_NOTAS } from './lib/jardim/notas.mjs';
+import { estagios, gestos, pilares, type Gesto } from './i18n/ui';
+import { PASTA_NOTAS, regaCoerente } from './lib/jardim/notas.mjs';
 
 /**
  * Notas do jardim ficam em src/content/textos/<idioma>/<slug>.md.
@@ -39,7 +39,16 @@ const textos = defineCollection({
     /** Comando da série (ver comandos.md da marca), ex.: "cat", "man", "diff". */
     comando: z.string().default('cat'),
     etiquetas: z.array(z.string()).max(3).default([]),
-  }).refine((nota) => nota.regado >= nota.plantado, { path: ['regado'], message: '"regado" não pode ser anterior a "plantado".' })),
+    /** O que mudou depois do plantio: vira o `git log` do jardim. `plantou` não entra, sai de `plantado`. */
+    historico: z.array(z.strictObject({
+      data: z.coerce.date(),
+      gesto: z.enum(Object.keys(gestos).filter((g) => g !== 'plantou') as [Exclude<Gesto, 'plantou'>, ...Exclude<Gesto, 'plantou'>[]]),
+      /** Uma linha, sem o título da nota. */
+      resumo: z.string().min(1).max(140),
+    })).default([]),
+  }).refine((nota) => nota.regado >= nota.plantado, { path: ['regado'], message: '"regado" não pode ser anterior a "plantado".' })
+    .refine((nota) => nota.historico.every((h) => h.data >= nota.plantado), { path: ['historico'], message: 'há mudança anterior a "plantado".' })
+    .refine(regaCoerente, { path: ['regado'], message: '"regado" precisa ser a data da última linha regou, podou ou merge do "historico" (ou igual a "plantado", se não houver nenhuma).' })),
 });
 
 const palestras = defineCollection({

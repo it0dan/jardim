@@ -53,7 +53,7 @@ const pt = {
   'jardim.titulo': 'Como ler o jardim',
   'jardim.lead': 'Este site é um jardim digital com cara de terminal. As notas nascem cruas, crescem com revisões e se ligam umas às outras. Este é o manual: o que cada nome quer dizer.',
   'jardim.pastas.titulo': 'Pastas',
-  'jardim.pastas.legenda': 'As quatro partes do site',
+  'jardim.pastas.legenda': 'As partes do site',
   'jardim.col.pasta': 'Pasta',
   'jardim.col.comando': 'Comando',
   'jardim.col.oque': 'O que tem',
@@ -63,6 +63,7 @@ const pt = {
   'jardim.col.significa': 'O que quer dizer',
   'jardim.pastas.sobre': 'Quem planta: sobre mim.',
   'jardim.pastas.textos': 'Onde as notas crescem: os textos.',
+  'jardim.pastas.diario': 'O que mudou, do mais novo para o mais antigo: as atualizações.',
   'jardim.pastas.palestras': 'O que já foi colhido: palestras e eventos.',
   'jardim.pastas.contato': 'O que leva as ideias adiante: contato.',
   'jardim.galhos.titulo': 'Galhos',
@@ -74,6 +75,13 @@ const pt = {
   'jardim.datas.titulo': 'Datas',
   'jardim.datas.plantado': 'quando a nota nasceu. Nunca muda.',
   'jardim.datas.regado': 'a última revisão de verdade. Só aparece quando a nota já foi regada. As listas mostram primeiro as notas regadas por último.',
+  'jardim.gestos.titulo': 'Palavras do git log',
+  'jardim.gestos.texto': 'Toda mudança que importa numa nota entra no diário com uma destas palavras.',
+  'jardim.gestos.legenda': 'As palavras do git log',
+  'jardim.col.palavra': 'Palavra',
+  'diario.titulo': 'Atualizações',
+  'diario.lead': 'Tudo o que foi plantado, regado e podado por aqui, do mais novo para o mais antigo.',
+  'inicio.diarioTodas': 'Ver todas as atualizações',
   'jardim.conexoes.titulo': 'Conexões',
   'jardim.conexoes.texto': 'As notas citam umas às outras. No fim de cada nota, "citado por" mostra quais notas citam aquela. Quando aparece "nota ainda não publicada", a nota citada existe, mas ainda não está pronta para sair.',
   'jardim.outras.titulo': 'Outras formas de ler',
@@ -97,16 +105,16 @@ const pt = {
   'galho.tronco': 'Prática: o que leva a raiz até o galho.',
   'galho.broto': 'Vida: o que nasce daqui.',
   'sobre.titulo': 'Quem planta a árvore',
-  'sobre.lead': 'Ei, aqui é o Dan. Sou pai, da música, dos animais, sou do mundo, sou de Minas Gerais. Trabalho com arquitetura de soluções em integrações e APIs, inteligência artificial e agentes de IA.',
+  'sobre.lead': 'Ei, aqui é o Dan. Sou pai, da música, dos animais, sou do mundo, sou de Minas Gerais. Trabalho com arquitetura de soluções em integrações, APIs e IA.',
   'textos.titulo': 'Textos',
-  'textos.lead': 'Ensaios, manuais e pensamentos curtos, organizados como uma árvore.',
-  'textos.vazio': 'nenhuma folha aqui ainda.',
+  'textos.lead': 'Ensaios, manuais e pensamentos, organizados como um jardim.',
+  'textos.vazio': 'nenhuma muda aqui ainda.',
   'textos.voltar': 'Voltar para os textos',
   'textos.semTraducao': 'Este texto ainda não tem versão em espanhol.',
   'textos.traducao': 'Leia em espanhol',
   'textos.pilares': 'Pilares',
   'nota.citadoPor': 'Citado por',
-  'estagios.titulo': 'Estágios das notas',
+  'estagios.titulo': 'Estágios dos textos',
   'nota.plantado': 'plantado',
   'nota.regado': 'regado',
   'nota.naoPublicada': 'não publicado',
@@ -124,7 +132,7 @@ const pt = {
   'contato.titulo': 'Vamos conversar',
   'contato.lead': 'Convites para palestra, conversas sobre arquitetura ou só um oi.',
   'offline.titulo': 'Sem conexão',
-  'offline.lead': 'nenhuma folha aqui ainda. Os textos que você já abriu continuam disponíveis.',
+  'offline.lead': 'nenhuma muda aqui ainda. Os textos que você já abriu continuam disponíveis.',
   'erro404.titulo': 'Essa página não brotou',
   'erro404.voltar': 'Voltar ao início',
   'politica.atualizado': 'Atualizado em',
@@ -222,7 +230,7 @@ const es: Record<Chave, string> = {
   'jardim.titulo': 'Cómo leer el jardín',
   'jardim.lead': 'Este sitio es un jardín digital con cara de terminal. Las notas nacen en bruto, crecen con revisiones y se conectan entre sí. Este es el manual: qué quiere decir cada nombre.',
   'jardim.pastas.titulo': 'Carpetas',
-  'jardim.pastas.legenda': 'Las cuatro partes del sitio',
+  'jardim.pastas.legenda': 'Las partes del sitio',
   'jardim.col.pasta': 'Carpeta',
   'jardim.col.comando': 'Comando',
   'jardim.col.oque': 'Qué hay',
@@ -232,6 +240,7 @@ const es: Record<Chave, string> = {
   'jardim.col.significa': 'Qué quiere decir',
   'jardim.pastas.sobre': 'Quién planta: sobre mí.',
   'jardim.pastas.textos': 'Donde crecen las notas: los textos.',
+  'jardim.pastas.diario': 'Lo que cambió, de lo más nuevo a lo más antiguo: las novedades.',
   'jardim.pastas.palestras': 'Lo que ya se cosechó: charlas y eventos.',
   'jardim.pastas.contato': 'Lo que lleva las ideas más lejos: contacto.',
   'jardim.galhos.titulo': 'Ramas',
@@ -243,6 +252,13 @@ const es: Record<Chave, string> = {
   'jardim.datas.titulo': 'Fechas',
   'jardim.datas.plantado': 'cuándo nació la nota. Nunca cambia.',
   'jardim.datas.regado': 'la última revisión de verdad. Solo aparece cuando la nota ya fue regada. Las listas muestran primero las notas regadas más recientemente.',
+  'jardim.gestos.titulo': 'Palabras del git log',
+  'jardim.gestos.texto': 'Todo cambio que importa en una nota entra en el diario con una de estas palabras.',
+  'jardim.gestos.legenda': 'Las palabras del git log',
+  'jardim.col.palavra': 'Palabra',
+  'diario.titulo': 'Novedades',
+  'diario.lead': 'Todo lo que se plantó, se regó y se podó por aquí, de lo más nuevo a lo más antiguo.',
+  'inicio.diarioTodas': 'Ver todas las novedades',
   'jardim.conexoes.titulo': 'Conexiones',
   'jardim.conexoes.texto': 'Las notas se citan entre sí. Al final de cada nota, "citado por" muestra qué notas la citan. Cuando aparece "nota todavía no publicada", la nota citada existe, pero todavía no está lista para salir.',
   'jardim.outras.titulo': 'Otras formas de leer',
@@ -266,16 +282,16 @@ const es: Record<Chave, string> = {
   'galho.tronco': 'Práctica: lo que lleva la raíz hasta la rama.',
   'galho.broto': 'Vida: lo que nace de aquí.',
   'sobre.titulo': 'Quién planta el árbol',
-  'sobre.lead': 'Hola, aquí Dan. Soy papá, de la música, de los animales, soy del mundo, soy de Minas Gerais. Trabajo con arquitectura de soluciones en integraciones y APIs, inteligencia artificial y agentes de IA.',
+  'sobre.lead': 'Hola, aquí Dan. Soy papá, de la música, de los animales, soy del mundo, soy de Minas Gerais. Trabajo con arquitectura de soluciones en integraciones, APIs e IA.',
   'textos.titulo': 'Textos',
-  'textos.lead': 'Ensayos, manuales y pensamientos cortos, organizados como un árbol.',
-  'textos.vazio': 'todavía no hay ninguna hoja aquí.',
+  'textos.lead': 'Ensayos, manuales y pensamientos, organizados como un jardín.',
+  'textos.vazio': 'todavía no hay ninguna plántula aquí.',
   'textos.voltar': 'Volver a los textos',
   'textos.semTraducao': 'Este texto todavía no tiene versión en portugués.',
   'textos.traducao': 'Leer en portugués',
   'textos.pilares': 'Pilares',
   'nota.citadoPor': 'Citado por',
-  'estagios.titulo': 'Etapas de las notas',
+  'estagios.titulo': 'Etapas de los textos',
   'nota.plantado': 'plantado',
   'nota.regado': 'regado',
   'nota.naoPublicada': 'no publicado',
@@ -292,7 +308,7 @@ const es: Record<Chave, string> = {
   'contato.titulo': 'Conversemos',
   'contato.lead': 'Invitaciones a charlas, conversaciones sobre arquitectura o solo un hola.',
   'offline.titulo': 'Sin conexión',
-  'offline.lead': 'todavía no hay ninguna hoja aquí. Los textos que ya abriste siguen disponibles.',
+  'offline.lead': 'todavía no hay ninguna plántula aquí. Los textos que ya abriste siguen disponibles.',
   'erro404.titulo': 'Esta página no brotó',
   'erro404.voltar': 'Volver al inicio',
   'politica.atualizado': 'Actualizado el',
@@ -367,9 +383,13 @@ export const nomesRotas: Record<ChaveRota, Record<Idioma, { menu: string; pasta:
     pt: { menu: 'Textos', pasta: 'textos', nota: 'ensaios, manuais, pensamentos', cmd: 'ls', arg: 'canteiro/', jardim: 'canteiro' },
     es: { menu: 'Textos', pasta: 'textos', nota: 'ensayos, manuales, pensamientos', cmd: 'ls', arg: 'cantero/', jardim: 'cantero' },
   },
+  diario: {
+    pt: { menu: 'Atualizações', pasta: 'diario', nota: 'o que mudou no jardim', cmd: 'git log', arg: '--diario', jardim: 'diario' },
+    es: { menu: 'Novedades', pasta: 'diario', nota: 'lo que cambió en el jardín', cmd: 'git log', arg: '--diario', jardim: 'diario' },
+  },
   palestras: {
-    pt: { menu: 'Palestras', pasta: 'palestras', nota: 'eventos e slides', cmd: 'git log', arg: '--colheita', jardim: 'colheita' },
-    es: { menu: 'Charlas', pasta: 'charlas', nota: 'eventos y diapositivas', cmd: 'git log', arg: '--cosecha', jardim: 'cosecha' },
+    pt: { menu: 'Palestras', pasta: 'palestras', nota: 'eventos e slides', cmd: 'ls', arg: 'colheita/', jardim: 'colheita' },
+    es: { menu: 'Charlas', pasta: 'charlas', nota: 'eventos y diapositivas', cmd: 'ls', arg: 'cosecha/', jardim: 'cosecha' },
   },
   contato: {
     pt: { menu: 'Contato', pasta: 'contato', nota: 'ping', cmd: 'ping', arg: 'polen', jardim: 'polen' },
@@ -401,7 +421,7 @@ export const pilares = {
   lideranca: { pt: 'Liderança', es: 'Liderazgo', galho: 'tronco' },
   tendencias: { pt: 'Tendências', es: 'Tendencias', galho: 'tronco' },
   leituras: { pt: 'Leituras', es: 'Lecturas', galho: 'broto' },
-  musicas: { pt: 'Músicas', es: 'Músicas', galho: 'broto' },
+  filosofia: { pt: 'Filosofia', es: 'Filosofía', galho: 'broto' },
   reflexoes: { pt: 'Reflexões', es: 'Reflexiones', galho: 'broto' },
 } as const satisfies Record<string, { pt: string; es: string; galho: Galho }>;
 
@@ -418,6 +438,20 @@ export const estagios = {
 } as const satisfies Record<string, { pt: string; es: string; legenda: Record<Idioma, string> }>;
 
 export type Estagio = keyof typeof estagios;
+
+/**
+ * Palavras do `git log` do jardim (guia da marca, "O log do jardim"). `plantou` sai sozinho da data
+ * `plantado`; as outras vêm do campo `historico` da nota. `mv` entra quando a pasta arquivo/ existir.
+ */
+export const gestos = {
+  plantou: { pt: 'plantou', es: 'plantó', legenda: { pt: 'a nota nasceu', es: 'nació la nota' } },
+  regou: { pt: 'regou', es: 'regó', legenda: { pt: 'o sentido mudou ou ganhou algo', es: 'cambió el sentido o ganó algo' } },
+  podou: { pt: 'podou', es: 'podó', legenda: { pt: 'saiu o que sobrava ou envelheceu', es: 'salió lo que sobraba o envejeció' } },
+  merge: { pt: 'merge', es: 'merge', legenda: { pt: 'duas notas viraram uma', es: 'dos notas se volvieron una' } },
+  fix: { pt: 'fix', es: 'fix', legenda: { pt: 'link, vírgula ou acento', es: 'un enlace, una coma o una tilde' } },
+} as const;
+
+export type Gesto = keyof typeof gestos;
 
 export function pilaresDo(galho: Galho): Pilar[] {
   return (Object.keys(pilares) as Pilar[]).filter((p) => pilares[p].galho === galho);

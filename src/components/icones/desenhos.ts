@@ -9,8 +9,8 @@ export const desenhos = {
   // --- pilares (marca) ---
   arquitetura: '<circle cx="24" cy="12" r="5"/><circle cx="12" cy="36" r="5"/><circle cx="36" cy="36" r="5"/><path d="M24 17 Q24 26 14 32"/><path d="M24 17 Q24 26 34 32"/>',
   leituras: livro,
-  musicas: '<ellipse cx="23" cy="35" rx="7" ry="5.5"/><line x1="30" y1="35" x2="30" y2="8"/><path d="M30 8 Q42 10 41 22 Q33 17 30 8 Z"/>',
-  reflexoes: '<path d="M24 24 a2 2 0 0 1 4 0 a6 6 0 0 1 -12 0 a10 10 0 0 1 20 0 a14 14 0 0 1 -28 0"/>',
+  filosofia: '<path d="M24 24 a2 2 0 0 1 4 0 a6 6 0 0 1 -12 0 a10 10 0 0 1 20 0 a14 14 0 0 1 -28 0"/>',
+  reflexoes: '<path d="M10 38 Q10 14 38 10 Q34 36 10 38 Z"/><line x1="10" y1="38" x2="28" y2="20"/>', // a folha-pena da marca
   // --- pilares (novos, no mesmo grid) ---
   agentes: '<rect x="6" y="8" width="36" height="26" rx="5"/><path d="M13 17 L18 21 L13 25"/><line x1="22" y1="26" x2="30" y2="26"/><path d="M24 34 V41"/><path d="M24 38 Q24 42 18 43"/><path d="M24 38 Q24 42 30 43"/>',
   engenharia: '<path d="M15 13 L6 24 L15 35"/><path d="M33 13 L42 24 L33 35"/><path d="M19 36 Q22 22 29 12"/><path d="M29 12 Q31 18 26 22"/>',
@@ -20,6 +20,7 @@ export const desenhos = {
   // --- interface ---
   inicio: '<rect x="5" y="9" width="38" height="30" rx="5"/><path d="M13 19 L19 24 L13 29"/><line x1="23" y1="30" x2="33" y2="30"/>',
   textos: livro, // o mesmo livro do pilar leituras
+  diario: '<path d="M14 5 V10"/><circle cx="14" cy="14" r="4"/><path d="M14 18 V30"/><circle cx="14" cy="34" r="4"/><path d="M14 38 V43"/><path d="M14 27 Q25 27 30 20"/><path d="M30 20 Q31 10 42 9 Q41 19 30 20 Z"/>',
   palestras: '<rect x="17" y="5" width="14" height="23" rx="7"/><path d="M10 22 Q10 35 24 35 Q38 35 38 22"/><line x1="24" y1="35" x2="24" y2="43"/><path d="M24 43 Q20 43 16 44"/><path d="M24 43 Q28 43 32 44"/>',
   sobre: '<circle cx="24" cy="16" r="8"/><path d="M9 42 Q9 28 24 28 Q39 28 39 42"/>',
   contato: '<path d="M6 12 H42 V36 H6 Z"/><path d="M6 12 L24 26 L42 12"/>',

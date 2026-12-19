@@ -47,7 +47,7 @@ test.describe('CSP no build', () => {
       expect(diretiva(csp!, 'style-src'), arquivo).not.toContain("'unsafe-inline'");
       expect(diretiva(csp!, 'style-src-attr'), arquivo).toBe("style-src-attr 'unsafe-inline'");
 
-      for (const [, atributos, corpo] of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) {
+      for (const [, atributos, corpo] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi)) {
         if (/\bsrc=/.test(atributos) || atributos.includes('application/ld+json')) continue;
         const hash = `'sha256-${createHash('sha256').update(corpo).digest('base64')}'`;
         expect(script.includes(hash), `${arquivo}: script inline sem hash (${corpo.slice(0, 40)})`).toBe(true);
@@ -74,7 +74,7 @@ test('navegar, trocar tema e buscar não violam a CSP', async ({ page }, info) =
 
   await page.goto('/');
   await expect(page).toHaveURL(/\/(pt|es)\/$/);
-  for (const caminho of ['/pt/', '/pt/sobre/', '/pt/textos/', '/pt/textos/man-mcp/', '/pt/palestras/', '/pt/contato/', '/pt/jardim/', '/es/', '/es/textos/man-mcp/']) {
+  for (const caminho of ['/pt/', '/pt/sobre/', '/pt/textos/', '/pt/textos/man-mcp/', '/pt/palestras/', '/pt/diario/', '/pt/contato/', '/pt/jardim/', '/es/', '/es/textos/man-mcp/']) {
     await page.goto(caminho);
     await expect(page.locator('main')).toBeVisible();
   }

@@ -84,7 +84,7 @@ export const notasDeTeste: NotaPublica[] = [
   nota({ slug: 'so-no-corpo', titulo: 'Outra coisa', regado: '2026-12-05', pilar: 'reflexoes', galho: 'broto', estagio: 'semente', conteudo: 'Fala de ética só aqui, no corpo.', etiquetas: [] }),
   nota({ slug: 'carreira-longa', titulo: 'Carreira longa', regado: '2026-11-30', pilar: 'carreira', galho: 'tronco', comando: 'diff',
     audio: { url: 'https://audio.daniloamaral.me/pt/carreira-longa.mp3', duracao: 61.5, voz: 'pf_dora', sintetica: true } }),
-  nota({ idioma: 'es', slug: 'sin-traduccion', chave: 'sin-traduccion', titulo: 'Sin traducción', regado: '2026-11-15', pilar: 'musicas', galho: 'broto' }),
+  nota({ idioma: 'es', slug: 'sin-traduccion', chave: 'sin-traduccion', titulo: 'Sin traducción', regado: '2026-11-15', pilar: 'filosofia', galho: 'broto' }),
 ];
 
 export const conteudoDeTeste = (notas = notasDeTeste): ConteudoDoIndice => ({

@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ordemDoJardim, porPlantado } from '../src/lib/jardim/notas.mjs';
+import { diarioDe, ordemDoJardim, porPlantado, regaCoerente } from '../src/lib/jardim/notas.mjs';
 import { conexoes, resolverConexoesMd } from '../src/lib/jardim/conexoes.mjs';
 import { useTraducoes } from '../src/i18n/ui';
 
@@ -28,6 +28,26 @@ test('ordem das listagens: regado mais recente primeiro; empate decide por plant
   expect(notas.toSorted(porPlantado).map((n) => n.nome)).toEqual([
     'nova-sem-rega', 'empate-plantada-depois', 'empate-plantada-antes', 'antiga-regada-hoje',
   ]);
+});
+
+test('git log do jardim: do mais novo para o mais antigo, com o plantio embaixo no mesmo dia', () => {
+  const h = (data: string, gesto: string) => ({ data: d(data), gesto, resumo: gesto });
+  const linhas = diarioDe([
+    { nota: 'a', dados: { plantado: d('2026-12-01'), historico: [h('2026-12-01', 'fix'), h('2026-12-10', 'regou')] } },
+    { nota: 'b', dados: { plantado: d('2026-12-05') } },
+  ]);
+  expect(linhas.map((l) => `${l.nota}:${l.gesto}`)).toEqual(['a:regou', 'b:plantou', 'a:fix', 'a:plantou']);
+});
+
+test('"regado" só vale com a rega registrada no historico; fix não conta como rega', () => {
+  const com = (regado: string, ...historico: [string, string][]) =>
+    regaCoerente({ plantado: d('2026-12-01'), regado: d(regado), historico: historico.map(([data, gesto]) => ({ data: d(data), gesto, resumo: 'x' })) });
+  expect(com('2026-12-01')).toBe(true);
+  expect(com('2026-12-03')).toBe(false); // mudou a data sem dizer o que mudou
+  expect(com('2026-12-03', ['2026-12-03', 'podou'])).toBe(true);
+  expect(com('2026-12-03', ['2026-12-03', 'fix'])).toBe(false);
+  expect(com('2026-12-01', ['2026-12-03', 'fix'])).toBe(true);
+  expect(com('2026-12-03', ['2026-12-03', 'regou'], ['2026-12-05', 'merge'])).toBe(false); // ficou para trás
 });
 
 /** Roda o plugin [[slug]] sobre um texto, como se estivesse em tests/fixtures/notas/pt/citante.md. */

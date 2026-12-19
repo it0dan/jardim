@@ -33,6 +33,18 @@ test('home: a árvore de três partes só aparece quando cada parte tem nota', a
   }
 });
 
+test('git log: atualizações do mais novo para o mais antigo, cada uma com link para a nota', async ({ page, request }) => {
+  for (const url of ['/pt/diario/', '/es/diario/']) {
+    await page.goto(url);
+    const datas = await page.locator('.diario time').evaluateAll((els) => els.map((e) => e.getAttribute('datetime')!));
+    expect(datas.length, url).toBeGreaterThan(0);
+    expect([...datas].sort().reverse(), url).toEqual(datas);
+    const links = await page.locator('.diario a').evaluateAll((els) => els.map((e) => e.getAttribute('href')!));
+    expect(links).toHaveLength(datas.length);
+    for (const href of new Set(links)) expect((await request.get(href)).status(), href).toBe(200);
+  }
+});
+
 test('Textos (geral, galho e pilar) em ordem de regado', async ({ page }) => {
   for (const url of ['/pt/textos/', '/es/textos/', '/pt/textos/raiz/', '/es/textos/raiz/agentes/']) {
     await page.goto(url);

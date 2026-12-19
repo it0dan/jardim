@@ -1,5 +1,5 @@
 ---
-/** Linha do tempo das palestras (git log): usada na página de palestras e na home. */
+/** Linha do tempo das palestras (colheita/). */
 import type { CollectionEntry } from 'astro:content';
 import Broto from '@/components/icones/Broto.astro';
 import Icone from '@/components/icones/Icone.astro';
@@ -9,7 +9,7 @@ import { formatarData, useTraducoes } from '@/i18n/ui';
 interface Props {
   idioma: Idioma;
   palestras: CollectionEntry<'palestras'>[];
-  /** h2 na página de palestras; h3 na home, dentro da seção. */
+  /** h2 na página de palestras; h3 dentro de uma seção. */
   nivel?: 'h2' | 'h3';
 }
 const { idioma, palestras, nivel = 'h2' } = Astro.props;

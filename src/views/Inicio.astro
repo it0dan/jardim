@@ -9,13 +9,12 @@ import Galho from '@/components/icones/Galho.astro';
 import Broto from '@/components/icones/Broto.astro';
 import Icone from '@/components/icones/Icone.astro';
 import CabecaSecao from '@/components/CabecaSecao.astro';
-import LinhaPalestras from '@/components/LinhaPalestras.astro';
+import LinhaDiario from '@/components/LinhaDiario.astro';
 import Redes from '@/components/Redes.astro';
 import { infoIdioma, type Idioma } from '@/i18n/config';
-import { alternativasDe, menu, rota, rotaTextos } from '@/i18n/rotas';
+import { alternativasDe, pastasDoJardim, rota, rotaTextos } from '@/i18n/rotas';
 import { galhos, nomesRotas, pilares, pilaresDo, useTraducoes } from '@/i18n/ui';
-import { regadosPorUltimo, textosEm } from '@/lib/textos';
-import { palestrasRecentes } from '@/lib/palestras';
+import { atualizacoes, regadosPorUltimo, textosEm } from '@/lib/textos';
 import JsonLd from '@/components/JsonLd.astro';
 import { indicePublico } from '@/lib/indice-publico';
 import { pessoa } from '@/lib/jsonld';
@@ -26,7 +25,7 @@ const t = useTraducoes(idioma);
 const todos = await textosEm(idioma);
 const regados = await regadosPorUltimo(idioma, 3);
 const arvoreComNotas = galhos.every((g) => todos.some((nota) => pilares[nota.data.pilar].galho === g));
-const palestras = await palestrasRecentes(3);
+const linhas = await atualizacoes(idioma, 3);
 const indice = await indicePublico(Astro.site!);
 const compilado = new Date();
 // "Last login": dia e hora separados (no celular só a hora aparece). O script no fim troca pela hora de quem visita.
@@ -34,8 +33,8 @@ const fmtLogin = (opcoes: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat
 const loginDia = fmtLogin({ weekday: 'short', month: 'short', day: '2-digit' });
 const loginHora = fmtLogin({ hour: '2-digit', minute: '2-digit', hour12: false });
 /** Rótulo do jardim de uma rota ("whoami --jardineiro"), o mesmo do menu. */
-const rotulo = (chave: 'sobre' | 'textos' | 'palestras' | 'contato') => `${nomesRotas[chave][idioma].cmd} ${nomesRotas[chave][idioma].arg}`;
-const mapa = menu.map((chave) => ({
+const rotulo = (chave: 'sobre' | 'textos' | 'diario' | 'contato') => `${nomesRotas[chave][idioma].cmd} ${nomesRotas[chave][idioma].arg}`;
+const mapa = pastasDoJardim.map((chave) => ({
   nome: nomesRotas[chave][idioma].jardim,
   nota: nomesRotas[chave][idioma].cmd,
   href: rota(chave, idioma),
@@ -113,12 +112,12 @@ const mapa = menu.map((chave) => ({
     <ListaTextos idioma={idioma} textos={regados} />
   </section>
 
-  <section class="container--largo secao" data-secao="palestras" aria-labelledby="palestras-titulo">
-    <CabecaSecao id="palestras-titulo" comando="git log --oneline -3">
-      {t('palestras.titulo')}
-      <BotaoLink slot="acao" href={rota('palestras', idioma)} variante="terminal">{rotulo('palestras')}<span class="sr-only"> · {t('inicio.palestrasTodas')}</span></BotaoLink>
+  <section class="container--largo secao" data-secao="diario" aria-labelledby="diario-titulo">
+    <CabecaSecao id="diario-titulo" comando="git log --oneline -3">
+      {t('diario.titulo')}
+      <BotaoLink slot="acao" href={rota('diario', idioma)} variante="terminal">{rotulo('diario')}<span class="sr-only"> · {t('inicio.diarioTodas')}</span></BotaoLink>
     </CabecaSecao>
-    <LinhaPalestras idioma={idioma} palestras={palestras} nivel="h3" />
+    <LinhaDiario idioma={idioma} linhas={linhas} />
   </section>
 
   <section class="container--largo secao" data-secao="contato" aria-labelledby="contato-titulo">
@@ -175,7 +174,7 @@ const mapa = menu.map((chave) => ({
   }
 
 
-  /* Seções na ordem do menu (sobre → textos → palestras → contato), com ritmo uniforme. */
+  /* Seções na ordem do menu (sobre → textos → diário → contato), com ritmo uniforme. */
   .secao + .secao { margin-block-start: var(--espaco-xl); }
   .secao:last-child { padding-block-end: var(--espaco-xl); }
   .secao__lead { max-inline-size: var(--largura-texto); margin-block-end: var(--espaco-m); }

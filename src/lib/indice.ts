@@ -1,5 +1,5 @@
 import type { Idioma } from '@/i18n/config';
-import { menu, rota, rotaTextos, type ChaveRota } from '@/i18n/rotas';
+import { pastasDoJardim, rota, rotaTextos, type ChaveRota } from '@/i18n/rotas';
 import { galhos, nomesRotas, pilares, pilaresDo } from '@/i18n/ui';
 import { textosEm, urlDo, slugDo } from './textos';
 
@@ -11,7 +11,7 @@ export interface Indice { paginas: ItemPagina[]; textos: ItemTexto[] }
 export async function montaIndice(idioma: Idioma): Promise<Indice> {
   const paginas: ItemPagina[] = [
     { nome: '~', titulo: nomesRotas.inicio[idioma].menu, url: rota('inicio', idioma) },
-    ...([...menu, 'jardim', 'privacidade', 'acessibilidade'] as ChaveRota[]).map((chave) => ({ nome: nomesRotas[chave][idioma].pasta, titulo: nomesRotas[chave][idioma].menu, url: rota(chave, idioma) })),
+    ...([...pastasDoJardim, 'jardim', 'privacidade', 'acessibilidade'] as ChaveRota[]).map((chave) => ({ nome: nomesRotas[chave][idioma].pasta, titulo: nomesRotas[chave][idioma].menu, url: rota(chave, idioma) })),
     ...galhos.map((g) => ({ nome: `textos/${g}`, titulo: g, url: rotaTextos(idioma, g) })),
     ...galhos.flatMap((g) => pilaresDo(g).map((p) => ({ nome: `textos/${g}/${p}`, titulo: pilares[p][idioma], url: rotaTextos(idioma, g, p) }))),
   ];

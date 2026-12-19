@@ -61,7 +61,7 @@ test('qualquer If-None-Match: 200 ou 304, nunca erro', async () => {
 test('paginação: com qualquer limite e filtro, as páginas juntas são a lista inteira, em ordem, sem repetir', async () => {
   const { pede } = apiDeTeste();
   const filtro = fc.record({
-    idioma: fc.constantFrom('pt', 'es'), pilar: fc.constantFrom('agentes', 'reflexoes', 'carreira', 'musicas', 'arquitetura'),
+    idioma: fc.constantFrom('pt', 'es'), pilar: fc.constantFrom('agentes', 'reflexoes', 'carreira', 'filosofia', 'arquitetura'),
     galho: fc.constantFrom('raiz', 'tronco', 'broto'), estagio: fc.constantFrom('semente', 'muda', 'perene'),
   }, { requiredKeys: [] });
   await fc.assert(fc.asyncProperty(fc.integer({ min: 1, max: 7 }), filtro, async (limite, f) => {

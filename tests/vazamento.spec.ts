@@ -97,6 +97,9 @@ test('nenhuma nota com publicar: false vaza na saída do build (notas de teste, 
     }
   }
 
+  // O `git log` mostra a rega da nota pública; a da privada traz o título dela, coberto pela busca acima.
+  expect(tudo('Rega de teste: Nota que cita'), 'rega pública no diário').toContain('pt/diario/index.html');
+
   // Comentário HTML de nota pública (rascunho) não sai em nenhum arquivo.
   expect.soft(tudo(COMENTARIO), 'comentário HTML da nota pública').toEqual([]);
 

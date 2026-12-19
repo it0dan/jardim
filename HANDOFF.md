@@ -17,7 +17,11 @@ Os passos 0 a 9 de `spdd/prompt/servidor-jardim.md` estão feitos. Depois deles 
 **Textos da home (decisão do Dan, 13/12/2026, commit `b4a408f`):**
 - Linha do `whoami` (decisão do Dan, 19/12/2026): "Arquitetura de Soluções · Arquitetura Agêntica" (es: "Arquitectura de Soluciones · Arquitectura Agéntica"). O texto está fixo em `tests/jardim.spec.ts`: mudou um, mude o outro.
 - Título (decisão do Dan, 19/12/2026): "Reflexões e conteúdos sobre tecnologia, filosofia e vida." (es: "Reflexiones y contenidos sobre tecnología, filosofía y vida.").
-- Pilares (decisão do Dan, 19/12/2026): raiz = arquitetura, agentes, engenharia; tronco = carreira, liderança, tendências; broto = leituras, músicas, reflexões. Filosofia, finanças e poesia deixaram de ser pasta e entram em `reflexoes/`. Mudou o `enum` `ChavePilar` do OpenAPI antes de a API ir ao ar, por isso segue v1.
+- Pilares (decisão do Dan, 19/12/2026): raiz = arquitetura, agentes, engenharia; tronco = carreira, liderança, tendências; broto = leituras, filosofia, reflexões. Música, finanças e poesia deixaram de ser pasta e entram em `reflexoes/`. Mudou o `enum` `ChavePilar` do OpenAPI antes de a API ir ao ar, por isso segue v1.
+- **`git log` virou o diário de atualizações** (decisão do Dan, 19/12/2026): `/pt/diario/` e `/es/diario/`, no menu no lugar das palestras. Linhas do campo `historico` da nota (`data`, `gesto`: regou, podou, merge ou fix, `resumo`), mais o plantio automático. `regado` precisa bater com a última linha regou, podou ou merge, senão o build falha (`regaCoerente`). `mv` entra quando a pasta `arquivo/` existir.
+- Palestras (`colheita/`) saíram do menu e da home; seguem no mapa `tree`, na paleta e no `man jardim`, agora com `ls colheita/`.
+- **Pendente:** a CLI ainda usa `git log --colheita` para palestras, e API, MCP, CLI e feed não trazem o `historico`. Alinhar antes de pôr o servidor no ar.
+- Redes reais em `src/lib/redes.ts` (19/12/2026). O Instagram `@jardimdodan` **ainda não existe**: criar antes de abrir o site ao público.
 - Datas (19/12/2026): `regado` só aparece quando é diferente de `plantado`.
 - "Uma árvore, três partes" (19/12/2026): fica fora da home até raiz, tronco e broto terem uma nota cada; volta sozinha.
 - Subtítulo: "Cultivando aprendizados no meu jardim digital." (es: "Cultivando aprendizajes en mi jardín digital.").
@@ -41,7 +45,7 @@ Os passos 0 a 9 de `spdd/prompt/servidor-jardim.md` estão feitos. Depois deles 
 - Erros do console corrigidos:
   - o manifest sem cookie caía no login do Access: agora o `<link rel="manifest">` tem `crossorigin="use-credentials"`;
   - o Cloudflare Web Analytics (*automatic setup* do site `daniloamaral.me` na conta) injetava um beacon que a CSP bloqueava: desligado (*Disable*), com o ok do Dan, para a zona toda, inclusive o `arq-em-breve`. Tinha 6 visualizações, provavelmente do `arq-em-breve`.
-- **Decisão do Dan:** a ofuscação de e-mail da Cloudflare (Scrape Shield) fica ligada. Ela troca o `mailto:` por `/cdn-cgi/l/email-protection#…` e carrega o `email-decode.min.js` (mesma origem, aceito pela CSP). O HTML servido difere do gerado só nesse ponto. Hoje ela esconde o `TODO@daniloamaral.me`.
+- **Decisão do Dan:** a ofuscação de e-mail da Cloudflare (Scrape Shield) fica ligada. Ela troca o `mailto:` por `/cdn-cgi/l/email-protection#…` e carrega o `email-decode.min.js` (mesma origem, aceito pela CSP). O HTML servido difere do gerado só nesse ponto. Hoje ela esconde o `jardim@daniloamaral.me`.
 - Os avisos `MaxListenersExceededWarning` e `ObjectMultiplex` no console são de uma extensão do Chrome do Dan, não do site.
 
 **Próximos passos opcionais (do Dan):** ligar a proteção do `main` (`docs/seguranca/configuracao-github.md`, seção 1; com "Require a pull request", cada mudança passa a precisar de PR para chegar à prévia) e apagar o backup `/home/daniloamaral/backup-jardim-antes-da-identidade.bundle`.
@@ -182,7 +186,7 @@ Spec: `spdd/prompt/servidor-jardim.md` (REASONS Canvas). Um passo de Operations 
 - Passo 9: HSTS está sem `preload` (entrar na lista de preload é difícil de desfazer); decidir com o Dan. O runbook detalha `deploy/README.md` (VM, túnel, Access, rotação da credencial do túnel, volta de versão) e a página de privacidade precisa citar o log de acesso do Caddy (IP mascarado /24 e /48, sem cookie nem token).
 - Passo 9 (pedido do Dan, 12/12/2026): hoje a API, o MCP e a CLI não aparecem em nenhuma página do site. Só o `llms.txt` (em código inline) e os `/.well-known/*` os citam. Quando o servidor estiver no ar (passo 7) e a CLI publicada, acrescentar à seção "Outras formas de ler" do `man jardim` (`src/views/Jardim.astro`, chaves `jardim.outras.*` em `src/i18n/ui.ts`), em pt e es: `api/v1` (link para `/api/v1/openapi.yaml`), `mcp` (endereço `https://daniloamaral.me/mcp` para configurar em cliente de IA) e `arq` (`npx @daniloamaral/arq man jardim`, só depois de publicar). Nesse momento, trocar no `llms.txt` o código inline por links e ajustar `tests/descoberta.spec.ts`. **Mostrar o texto ao Dan antes**, como no `man jardim`.
 - Shell desta máquina: `grep` é o `ugrep`; padrão que começa com `-` precisa de `--`. Não encadeie `pnpm build | grep`: se o grep falhar, o build morre no meio.
-- O `whoami.links` do índice está vazio enquanto `src/lib/redes.ts` tiver `TODO`; o mesmo vale para `rel="me"` e o JSON-LD `Person` no passo 2.
+- O `whoami.links` do índice só traz links reais (preenchido em 19/12/2026); fica vazio se `src/lib/redes.ts` voltar a ter `TODO`; o mesmo vale para `rel="me"` e o JSON-LD `Person` no passo 2.
 - No passo 2, `.md`, `llms-full.txt` e feeds devem partir do índice ou de `resolverConexoesMd`, nunca do corpo cru.
 - Dependências novas entram no passo em que forem usadas, sempre perguntando antes (tabela na ADR 0008).
 
@@ -221,7 +225,7 @@ Spec: `spdd/prompt/servidor-jardim.md` (REASONS Canvas). Um passo de Operations 
 
 ## Pendências (do Dan)
 
-- [ ] `src/lib/redes.ts`: links reais de LinkedIn, GitHub, Instagram e e-mail (hoje `TODO`). O contato de segurança já está definido. As páginas de contato, privacidade e acessibilidade dependem disso para o "Falar comigo".
+- [x] `src/lib/redes.ts`: links reais (19/12/2026). Falta criar o Instagram `@jardimdodan`.
 - [x] Bio real em pt (texto do Dan, 19/12/2026, em `sobre.lead` e `src/pages/pt/sobre.astro`).
 - [ ] Revisar a tradução da bio em es (`sobre.lead` e `src/pages/es/sobre-mi.astro`).
 - [ ] Revisar os textos de privacidade e acessibilidade (`privacidade.*` e `acessibilidade.*` em `src/i18n/ui.ts`). São um rascunho, não um parecer jurídico.

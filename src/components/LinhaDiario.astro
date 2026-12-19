@@ -1,0 +1,47 @@
+---
+/** O `git log` do jardim: linha do tempo das atualizações, com link para cada nota. Usada em /diario/ e na home. */
+import Broto from '@/components/icones/Broto.astro';
+import type { Idioma } from '@/i18n/config';
+import { formatarDataNota, gestos, useTraducoes, type Gesto } from '@/i18n/ui';
+import { urlDo, type atualizacoes } from '@/lib/textos';
+
+interface Props { idioma: Idioma; linhas: Awaited<ReturnType<typeof atualizacoes>> }
+const { idioma, linhas } = Astro.props;
+const t = useTraducoes(idioma);
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+---
+{linhas.length === 0
+  ? <div class="vazio"><Broto /><p class="mono mudo">{t('textos.vazio')}</p></div>
+  : (
+    <ol role="list" class="diario">
+      {linhas.map((l) => (
+        <li class:list={['mudanca', { 'mudanca--plantou': l.gesto === 'plantou' }]}>
+          <p class="mono mudanca__topo">
+            <time class="mudo" datetime={iso(l.data)}>{formatarDataNota(l.data)}</time> <span class="acento">{gestos[l.gesto as Gesto][idioma]}</span>
+          </p>
+          <a class="mudanca__nota" href={urlDo(l.nota)}>{l.nota.data.titulo}</a>
+          {l.resumo && <p class="mudo mudanca__resumo">{l.resumo}</p>}
+        </li>
+      ))}
+    </ol>
+  )}
+
+<style>
+  /* Um galho na vertical: semente onde a nota nasceu, folha onde ela mudou. */
+  .diario { position: relative; margin: 0; padding-inline-start: var(--espaco-l); }
+  .diario::before {
+    content: ''; position: absolute; inset-block: 0.5rem 0; inset-inline-start: 6px; inline-size: var(--stroke-galho);
+    background: var(--branch); border-radius: var(--radius-pilula);
+  }
+  .mudanca { position: relative; padding-block-end: var(--espaco-m); }
+  .mudanca:last-child { padding-block-end: 0; }
+  .mudanca::before {
+    content: ''; position: absolute; inset-inline-start: calc(-1 * var(--espaco-l) - 1px); inset-block-start: 0.35rem;
+    inline-size: 16px; block-size: 16px; background: var(--leaf); border-radius: 0 100% 0 100%;
+  }
+  .mudanca--plantou::before { background: var(--root); border-radius: 50%; scale: 0.75; }
+  .mudanca__topo { font-size: var(--passo--1); }
+  .mudanca__nota { display: inline-flex; align-items: center; min-block-size: var(--alvo); font-size: var(--passo-1); font-weight: 600; }
+  .mudanca__resumo { font-size: var(--passo--1); max-inline-size: var(--largura-texto); }
+  .vazio { display: grid; justify-items: start; gap: var(--espaco-xs); }
+</style>

@@ -109,7 +109,7 @@ test('comandos em pt e es (humano e --json): whoami, tree, ls, cat, grep, log, m
   const lsGalho = await roda(['ls', 'tronco']);
   expect(lsGalho.stdout).toContain('carreira-longa');
   expect(JSON.parse((await roda(['ls', 'reflexoes', '--lang', 'es', '--json'])).stdout).dados).toEqual([]);
-  expect((await roda(['ls', 'reflexoes', '--lang', 'es'])).stdout).toContain('todavía no hay hojas aquí.');
+  expect((await roda(['ls', 'reflexoes', '--lang', 'es'])).stdout).toContain('todavía no hay plántulas aquí.');
 
   // cat: slug simples e com .md, conexões, áudio sintético e --json.
   const catPt = await roda(['cat', 'etica-dos-agentes.md']);

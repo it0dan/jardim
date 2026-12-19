@@ -11,14 +11,14 @@ import RotuloComando from '@/components/RotuloComando.astro';
 import SeletorIdioma from '@/components/SeletorIdioma.astro';
 import SeletorTema from './SeletorTema.astro';
 import type { Idioma } from '@/i18n/config';
-import { menu, rota, type Alternativas, type ChaveRota } from '@/i18n/rotas';
+import { pastasDoJardim, rota, type Alternativas, type ChaveRota } from '@/i18n/rotas';
 import { nomesRotas, useTraducoes } from '@/i18n/ui';
 
 interface Props { idioma: Idioma; alternativas: Alternativas; atual?: ChaveRota; caminhoAtual: string }
 const { idioma, alternativas, atual, caminhoAtual } = Astro.props;
 const t = useTraducoes(idioma);
 
-const mapa: NoDaArvore[] = menu.map((chave) => ({
+const mapa: NoDaArvore[] = pastasDoJardim.map((chave) => ({
   nome: nomesRotas[chave][idioma].jardim,
   href: rota(chave, idioma),
   atual: chave === atual && caminhoAtual === rota(chave, idioma),
@@ -34,7 +34,7 @@ const mapa: NoDaArvore[] = menu.map((chave) => ({
     </button>
   </div>
   <nav class="gaveta__atalhos" aria-label={t('menu.atalhos')}>
-    {(['inicio', 'palestras'] as const).map((chave) => (
+    {(['inicio', 'diario'] as const).map((chave) => (
       <a href={rota(chave, idioma)} aria-current={chave === atual ? 'page' : undefined}>
         <Icone nome={chave} tamanho={20} />
         <RotuloComando cmd={nomesRotas[chave][idioma].cmd} nome={nomesRotas[chave][idioma].menu} />
@@ -84,7 +84,7 @@ const mapa: NoDaArvore[] = menu.map((chave) => ({
   .gaveta__topo h2 { font-family: var(--font-mono); font-size: var(--passo-0); font-weight: 400; color: var(--ink); margin-inline-end: auto; letter-spacing: 0; }
   .gaveta__fechar { display: grid; place-items: center; inline-size: var(--alvo); block-size: var(--alvo); border-radius: var(--radius-pilula); color: var(--ink-muted); }
   .gaveta__fechar:hover { background: var(--surface); color: var(--ink); }
-  /* flex-wrap: lado a lado quando cabem; "git log --colheita" desce para a própria linha em vez de quebrar no meio */
+  /* flex-wrap: lado a lado quando cabem; "git log --diario" desce para a própria linha em vez de quebrar no meio */
   .gaveta__atalhos { display: flex; flex-wrap: wrap; gap: var(--espaco-2xs); }
   .gaveta__atalhos a {
     flex: 1 1 auto; white-space: nowrap; padding-inline: var(--espaco-s);

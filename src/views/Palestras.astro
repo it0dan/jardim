@@ -10,12 +10,13 @@ import { palestrasRecentes } from '@/lib/palestras';
 interface Props { idioma: Idioma }
 const { idioma } = Astro.props;
 const t = useTraducoes(idioma);
-const pasta = nomesRotas.palestras[idioma].pasta;
+const nome = nomesRotas.palestras[idioma];
+const pasta = nome.pasta;
 const palestras = await palestrasRecentes();
 ---
 <Base idioma={idioma} titulo={t('palestras.titulo')} descricao={t('palestras.lead')} alternativas={alternativasDe('palestras')} atual="palestras" caminho={`~/arq/${pasta}`}>
   <section class="container pagina">
-    <Prompt comando="git log --oneline" caminho={`~/${pasta}`} />
+    <Prompt comando={`${nome.cmd} ${nome.arg}`} caminho="~" />
     <h1>{t('palestras.titulo')}</h1>
     <p class="lead">{t('palestras.lead')}</p>
     <LinhaPalestras idioma={idioma} palestras={palestras} />

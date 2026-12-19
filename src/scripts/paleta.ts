@@ -11,7 +11,22 @@ type Rotulos = Record<string, string>;
 type Pagefind = { search: (q: string) => Promise<{ results: { data: () => Promise<{ url: string; meta: { title?: string }; excerpt: string }> }[] }> };
 
 const normaliza = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
-const limpaTrecho = (html: string) => html.replace(/<(?!\/?mark>)[^>]*>/g, '');
+
+/**
+ * Trecho do Pagefind (HTML com <mark>) em nós seguros: só texto e <mark>, criados um a um.
+ * O DOMParser monta um documento inerte (não roda script nem carrega nada), e nenhum HTML
+ * do trecho chega à página.
+ */
+function nosDoTrecho(html: string): Node[] {
+  const { body } = new DOMParser().parseFromString(html, 'text/html');
+  return [...body.childNodes].map((no) => {
+    const texto = no.textContent ?? '';
+    if (no.nodeName !== 'MARK') return document.createTextNode(texto);
+    const marca = document.createElement('mark');
+    marca.textContent = texto;
+    return marca;
+  });
+}
 
 export function instalaPaleta() {
   const dialogo = document.getElementById('paleta') as HTMLDialogElement | null;
@@ -104,11 +119,11 @@ export function instalaPaleta() {
     const vistos = new Set(base.map((i) => i.url?.replace(/\/$/, '')));
     const novos: Item[] = dados
       .filter((d) => !vistos.has(d.url.replace(/(index\.html)?$/, '').replace(/\/$/, '')))
-      .map((d) => ({ id: `pf-${d.url}`, grupo: r.textos, titulo: d.meta.title ?? d.url, trecho: limpaTrecho(d.excerpt), url: d.url }));
+      .map((d) => ({ id: `pf-${d.url}`, grupo: r.textos, titulo: d.meta.title ?? d.url, trecho: d.excerpt, url: d.url }));
     // Também enriquece com trecho os textos que já estavam na lista.
     for (const d of dados) {
       const item = base.find((i) => i.url?.replace(/\/$/, '') === d.url.replace(/(index\.html)?$/, '').replace(/\/$/, ''));
-      if (item) item.trecho = limpaTrecho(d.excerpt);
+      if (item) item.trecho = d.excerpt;
     }
     desenha([...base, ...novos]);
   }
@@ -145,8 +160,8 @@ export function instalaPaleta() {
       if (item.trecho) {
         const tr = document.createElement('span');
         tr.className = 'paleta__trecho';
-        tr.innerHTML = item.trecho.includes('<mark>') ? item.trecho : '';
-        if (!tr.innerHTML) tr.textContent = item.trecho;
+        // Descrição da nota é texto puro; só o trecho do Pagefind traz <mark>.
+        tr.append(...(item.trecho.includes('<mark>') ? nosDoTrecho(item.trecho) : [item.trecho]));
         li.append(tr);
       }
       li.addEventListener('click', () => executa(i));

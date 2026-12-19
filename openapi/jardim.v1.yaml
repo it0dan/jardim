@@ -542,7 +542,7 @@ components:
       pattern: '^https://'
     ChavePilar:
       type: string
-      enum: [arquitetura, agentes, engenharia, carreira, lideranca, tendencias, leituras, musicas, reflexoes]
+      enum: [arquitetura, agentes, engenharia, carreira, lideranca, tendencias, leituras, filosofia, reflexoes]
     Galho:
       type: string
       enum: [raiz, tronco, broto]

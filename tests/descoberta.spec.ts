@@ -136,7 +136,7 @@ test('man jardim: página nos dois idiomas, ligada no rodapé e no help da palet
   await page.getByRole('contentinfo').getByRole('link', { name: /Como ler o jardim/ }).click();
   await expect(page).toHaveURL(/\/pt\/jardim\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Como ler o jardim');
-  await expect(page.getByRole('table')).toHaveCount(3);
+  await expect(page.getByRole('table')).toHaveCount(4); // pastas, galhos, estágios e palavras do git log
   await expect(page.getByRole('rowheader', { name: 'canteiro/' })).toBeVisible();
 
   await page.locator('a[hreflang^="es"]').first().click();

@@ -93,7 +93,7 @@ test('desktop: sidebar à esquerda, título e texto à direita', async ({ page }
 test('celular: links e botões fora do texto corrido com alvo de toque ≥ 44px', async ({ page }, info) => {
   test.skip(info.project.name !== 'celular');
   await page.setViewportSize({ width: 360, height: 740 });
-  for (const url of ['/pt/', '/es/textos/', '/pt/textos/man-mcp/', '/es/textos/man-mcp/', '/pt/sobre/', '/es/charlas/', '/pt/contato/', '/pt/jardim/', '/404.html']) {
+  for (const url of ['/pt/', '/es/textos/', '/pt/textos/man-mcp/', '/es/textos/man-mcp/', '/pt/sobre/', '/es/charlas/', '/pt/diario/', '/pt/contato/', '/pt/jardim/', '/404.html']) {
     await page.goto(url);
     const pequenos = await page.evaluate(() =>
       [...document.querySelectorAll('a, button, summary')]

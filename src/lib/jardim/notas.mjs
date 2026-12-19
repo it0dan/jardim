@@ -43,6 +43,31 @@ export function ordemDoJardim(a, b) {
   return porRegado(a, b) || porPlantado(a, b);
 }
 
+/** Só estes contam como rega; `fix` arruma a nota sem mudar o sentido. */
+const REGAS = ['regou', 'podou', 'merge'];
+
+/** `regado` é a data da última rega registrada no `historico`; sem rega, é a do plantio. */
+export function regaCoerente(dados) {
+  const regas = (dados.historico ?? []).filter((h) => REGAS.includes(h.gesto)).map((h) => h.data.valueOf());
+  return dados.regado.valueOf() === (regas.length ? Math.max(...regas) : dados.plantado.valueOf());
+}
+
+/**
+ * O `git log` do jardim: o plantio e cada linha do `historico`, da mudança mais nova para a mais antiga.
+ * No mesmo dia, a linha escrita por último vem primeiro, e o plantio fica embaixo.
+ * Recebe só notas visíveis (quem chama filtra), então nada de nota privada entra aqui.
+ * @template T
+ * @param {{ nota: T, dados: { plantado: Date, historico?: { data: Date, gesto: string, resumo: string }[] } }[]} notas
+ */
+export function diarioDe(notas) {
+  return notas
+    .flatMap(({ nota, dados }) => [
+      { nota, data: dados.plantado, gesto: 'plantou', resumo: undefined, ordem: 0 },
+      ...(dados.historico ?? []).map((h, i) => ({ nota, ...h, ordem: i + 1 })),
+    ])
+    .sort((a, b) => b.data.valueOf() - a.data.valueOf() || b.ordem - a.ordem);
+}
+
 /** `[[slug]]` ou `[[slug|texto do link]]`. Grupo 1 = slug, grupo 2 = texto. */
 export const CONEXAO = /\[\[([^\]|\n]+?)(?:\|([^\]\n]+?))?\]\]/g;
 
