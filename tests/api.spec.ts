@@ -141,11 +141,11 @@ test('lista: ordem do jardim, filtros, resumo sem corpo e links de navegação',
   ]);
   expect(todas.every((n) => !('conteudo' in n))).toBe(true);
   expect((await lista('?idioma=es')).map((n) => n.slug)).toEqual(['etica-de-los-agentes', 'sin-traduccion']);
-  expect((await lista('?pilar=poesia')).map((n) => n.slug)).toEqual(['so-no-corpo']);
+  expect((await lista('?pilar=reflexoes')).map((n) => n.slug)).toEqual(['so-no-corpo']);
   expect((await lista('?galho=tronco')).map((n) => n.slug)).toEqual(['carreira-longa']);
   expect((await lista('?estagio=perene')).map((n) => n.slug)).toEqual(['raiz-funda']);
   expect((await lista('?etiqueta=%C3%89TICA')).map((n) => n.slug)).toEqual(['etica-dos-agentes']);
-  expect(await lista('?idioma=es&pilar=poesia')).toEqual([]);
+  expect(await lista('?idioma=es&pilar=reflexoes')).toEqual([]);
 
   const etica = todas.find((n) => n.slug === 'etica-dos-agentes')!;
   expect(etica.links).toEqual({
@@ -243,7 +243,7 @@ test('busca: sem acento e sem maiúscula, título antes do corpo, sem regex', as
 test('rotas fixas: palestras da mais recente, pilares na ordem do índice, whoami', async () => {
   const { pede } = apiDeTeste();
   expect((await (await pede('/api/v1/palestras')).json()).dados.map((p: { titulo: string }) => p.titulo)).toEqual(['Recente', 'Antiga']);
-  expect((await (await pede('/api/v1/pilares')).json()).dados.map((p: { chave: string }) => p.chave)).toEqual(['agentes', 'poesia']);
+  expect((await (await pede('/api/v1/pilares')).json()).dados.map((p: { chave: string }) => p.chave)).toEqual(['agentes', 'reflexoes']);
   expect((await (await pede('/api/v1/whoami')).json()).apelido).toBe('Dan');
   // Barra no fim ou segmento a mais não é rota.
   for (const c of ['/api/v1/notas/', '/api/v1/notas/pt', '/api/v1/notas/pt/raiz-funda/extra', '/api/v2/notas']) expect((await pede(c)).status, c).toBe(404);

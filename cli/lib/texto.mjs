@@ -10,9 +10,9 @@
 export const IDIOMAS = ['pt', 'es'];
 export const GALHOS = ['raiz', 'tronco', 'broto'];
 export const PILARES = [
-  'arquitetura', 'agentes', 'engenharia', 'filosofia',
+  'arquitetura', 'agentes', 'engenharia',
   'carreira', 'lideranca', 'tendencias',
-  'leitura', 'financas', 'musica', 'poesia',
+  'leituras', 'musicas', 'reflexoes',
 ];
 
 const ESTAGIOS = {

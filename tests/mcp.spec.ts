@@ -220,7 +220,7 @@ test('buscar_notas, ler_nota, conexoes_da_nota e listar_palestras seguem exatame
   expect((await dados('buscar_notas', { q: 'ETICA' })).dados.map((n: any) => n.slug)).toEqual([
     'etica-dos-agentes', 'etica-de-los-agentes', 'so-no-corpo',
   ]);
-  expect((await dados('buscar_notas', { q: 'ética', idioma: 'pt', pilar: 'poesia' })).dados.map((n: any) => n.slug)).toEqual([
+  expect((await dados('buscar_notas', { q: 'ética', idioma: 'pt', pilar: 'reflexoes' })).dados.map((n: any) => n.slug)).toEqual([
     'so-no-corpo',
   ]);
   expect((await dados('buscar_notas', { etiqueta: 'ÉTICA' })).dados.map((n: any) => n.slug)).toEqual(['etica-dos-agentes']);

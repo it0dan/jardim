@@ -85,8 +85,8 @@ test('comandos em pt e es (humano e --json): whoami, tree, ls, cat, grep, log, m
   expect(treePt.stdout).toContain('~/arq/');
   expect(treePt.stdout).toContain('├── raiz/');
   expect(treePt.stdout).toContain('agentes/');
-  expect(treePt.stdout).toContain('# Poesia (1)');
-  expect((await roda(['tree', '--lang=es'])).stdout).toContain('# Poesía (0)');
+  expect(treePt.stdout).toContain('# Reflexões (1)');
+  expect((await roda(['tree', '--lang=es'])).stdout).toContain('# Reflexiones (0)');
   expect(JSON.parse((await roda(['tree', '--json'])).stdout).dados).toHaveLength(2);
 
   // ls: sem filtro, por pilar (com e sem barra final), por galho e vazio.
@@ -101,15 +101,15 @@ test('comandos em pt e es (humano e --json): whoami, tree, ls, cat, grep, log, m
   expect(lsEs.stdout).toContain('[plántula]');
   expect(lsEs.stdout).toContain('etica-de-los-agentes — Ética de los agentes');
 
-  const lsPilar = await roda(['ls', 'poesia/']);
-  expect(lsPilar.stdout).toContain('$ ls canteiro/broto/poesia/');
+  const lsPilar = await roda(['ls', 'reflexoes/']);
+  expect(lsPilar.stdout).toContain('$ ls canteiro/broto/reflexoes/');
   expect(lsPilar.stdout).toContain('so-no-corpo');
   expect(lsPilar.stdout).not.toContain('raiz-funda');
 
   const lsGalho = await roda(['ls', 'tronco']);
   expect(lsGalho.stdout).toContain('carreira-longa');
-  expect(JSON.parse((await roda(['ls', 'poesia', '--lang', 'es', '--json'])).stdout).dados).toEqual([]);
-  expect((await roda(['ls', 'poesia', '--lang', 'es'])).stdout).toContain('todavía no hay hojas aquí.');
+  expect(JSON.parse((await roda(['ls', 'reflexoes', '--lang', 'es', '--json'])).stdout).dados).toEqual([]);
+  expect((await roda(['ls', 'reflexoes', '--lang', 'es'])).stdout).toContain('todavía no hay hojas aquí.');
 
   // cat: slug simples e com .md, conexões, áudio sintético e --json.
   const catPt = await roda(['cat', 'etica-dos-agentes.md']);

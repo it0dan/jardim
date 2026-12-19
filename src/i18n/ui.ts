@@ -397,14 +397,12 @@ export const pilares = {
   arquitetura: { pt: 'Arquitetura', es: 'Arquitectura', galho: 'raiz' },
   agentes: { pt: 'Agentes', es: 'Agentes', galho: 'raiz' },
   engenharia: { pt: 'Engenharia', es: 'Ingeniería', galho: 'raiz' },
-  filosofia: { pt: 'Filosofia', es: 'Filosofía', galho: 'raiz' },
   carreira: { pt: 'Carreira', es: 'Carrera', galho: 'tronco' },
   lideranca: { pt: 'Liderança', es: 'Liderazgo', galho: 'tronco' },
   tendencias: { pt: 'Tendências', es: 'Tendencias', galho: 'tronco' },
-  leitura: { pt: 'Leitura', es: 'Lectura', galho: 'broto' },
-  financas: { pt: 'Finanças', es: 'Finanzas', galho: 'broto' },
-  musica: { pt: 'Música', es: 'Música', galho: 'broto' },
-  poesia: { pt: 'Poesia', es: 'Poesía', galho: 'broto' },
+  leituras: { pt: 'Leituras', es: 'Lecturas', galho: 'broto' },
+  musicas: { pt: 'Músicas', es: 'Músicas', galho: 'broto' },
+  reflexoes: { pt: 'Reflexões', es: 'Reflexiones', galho: 'broto' },
 } as const satisfies Record<string, { pt: string; es: string; galho: Galho }>;
 
 export type Pilar = keyof typeof pilares;

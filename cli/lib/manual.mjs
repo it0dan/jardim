@@ -16,9 +16,9 @@ const MANUAL = {
       { pasta: 'polen/', comando: 'ping polen', oQueTem: 'O que leva as ideias adiante: contato.' },
     ],
     galhos: [
-      { galho: 'raiz/', significa: 'Fundamentos: o que sustenta tudo.', pilares: ['arquitetura', 'agentes', 'engenharia', 'filosofia'] },
+      { galho: 'raiz/', significa: 'Fundamentos: o que sustenta tudo.', pilares: ['arquitetura', 'agentes', 'engenharia'] },
       { galho: 'tronco/', significa: 'Prática: o que leva a raiz até o galho.', pilares: ['carreira', 'lideranca', 'tendencias'] },
-      { galho: 'broto/', significa: 'Vida: o que nasce daqui.', pilares: ['leitura', 'financas', 'musica', 'poesia'] },
+      { galho: 'broto/', significa: 'Vida: o que nasce daqui.', pilares: ['leituras', 'musicas', 'reflexoes'] },
     ],
     estagios: [
       { estagio: 'semente', significa: 'ideia bruta, pode mudar muito' },
@@ -49,9 +49,9 @@ const MANUAL = {
       { pasta: 'polen/', comando: 'ping polen', oQueTem: 'Lo que lleva las ideas más lejos: contacto.' },
     ],
     galhos: [
-      { galho: 'raiz/', significa: 'Fundamentos: lo que sostiene todo.', pilares: ['arquitetura', 'agentes', 'engenharia', 'filosofia'] },
+      { galho: 'raiz/', significa: 'Fundamentos: lo que sostiene todo.', pilares: ['arquitetura', 'agentes', 'engenharia'] },
       { galho: 'tronco/', significa: 'Práctica: lo que lleva la raíz hasta la rama.', pilares: ['carreira', 'lideranca', 'tendencias'] },
-      { galho: 'broto/', significa: 'Vida: lo que nace de aquí.', pilares: ['leitura', 'financas', 'musica', 'poesia'] },
+      { galho: 'broto/', significa: 'Vida: lo que nace de aquí.', pilares: ['leituras', 'musicas', 'reflexoes'] },
     ],
     estagios: [
       { estagio: 'semilla', significa: 'idea en bruto, puede cambiar mucho' },

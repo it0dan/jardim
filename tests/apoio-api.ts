@@ -81,10 +81,10 @@ export const notasDeTeste: NotaPublica[] = [
   nota({ slug: 'etica-dos-agentes', chave: 'etica', titulo: 'Ética dos agentes', regado: '2026-12-10', plantado: '2026-12-01', etiquetas: ['Ética', 'agentes'], conexoes: ['raiz-funda'] }),
   nota({ idioma: 'es', slug: 'etica-de-los-agentes', chave: 'etica', titulo: 'Ética de los agentes', regado: '2026-12-10', plantado: '2026-12-01' }),
   nota({ slug: 'raiz-funda', titulo: 'Raiz funda', regado: '2026-12-10', plantado: '2026-11-20', pilar: 'arquitetura', estagio: 'perene', citadoPor: ['etica-dos-agentes'] }),
-  nota({ slug: 'so-no-corpo', titulo: 'Outra coisa', regado: '2026-12-05', pilar: 'poesia', galho: 'broto', estagio: 'semente', conteudo: 'Fala de ética só aqui, no corpo.', etiquetas: [] }),
+  nota({ slug: 'so-no-corpo', titulo: 'Outra coisa', regado: '2026-12-05', pilar: 'reflexoes', galho: 'broto', estagio: 'semente', conteudo: 'Fala de ética só aqui, no corpo.', etiquetas: [] }),
   nota({ slug: 'carreira-longa', titulo: 'Carreira longa', regado: '2026-11-30', pilar: 'carreira', galho: 'tronco', comando: 'diff',
     audio: { url: 'https://audio.daniloamaral.me/pt/carreira-longa.mp3', duracao: 61.5, voz: 'pf_dora', sintetica: true } }),
-  nota({ idioma: 'es', slug: 'sin-traduccion', chave: 'sin-traduccion', titulo: 'Sin traducción', regado: '2026-11-15', pilar: 'musica', galho: 'broto' }),
+  nota({ idioma: 'es', slug: 'sin-traduccion', chave: 'sin-traduccion', titulo: 'Sin traducción', regado: '2026-11-15', pilar: 'musicas', galho: 'broto' }),
 ];
 
 export const conteudoDeTeste = (notas = notasDeTeste): ConteudoDoIndice => ({
@@ -99,7 +99,7 @@ export const conteudoDeTeste = (notas = notasDeTeste): ConteudoDoIndice => ({
   },
   pilares: [
     { chave: 'agentes', galho: 'raiz', nome: { pt: 'Agentes', es: 'Agentes' }, notas: { pt: 2, es: 1 } },
-    { chave: 'poesia', galho: 'broto', nome: { pt: 'Poesia', es: 'Poesía' }, notas: { pt: 1, es: 0 } },
+    { chave: 'reflexoes', galho: 'broto', nome: { pt: 'Reflexões', es: 'Reflexiones' }, notas: { pt: 1, es: 0 } },
   ],
   notas,
   palestras: [

@@ -17,6 +17,7 @@ Os passos 0 a 9 de `spdd/prompt/servidor-jardim.md` estão feitos. Depois deles 
 **Textos da home (decisão do Dan, 13/12/2026, commit `b4a408f`):**
 - Linha do `whoami` (decisão do Dan, 19/12/2026): "Arquitetura de Soluções · Arquitetura Agêntica" (es: "Arquitectura de Soluciones · Arquitectura Agéntica"). O texto está fixo em `tests/jardim.spec.ts`: mudou um, mude o outro.
 - Título (decisão do Dan, 19/12/2026): "Reflexões e conteúdos sobre tecnologia, filosofia e vida." (es: "Reflexiones y contenidos sobre tecnología, filosofía y vida.").
+- Pilares (decisão do Dan, 19/12/2026): raiz = arquitetura, agentes, engenharia; tronco = carreira, liderança, tendências; broto = leituras, músicas, reflexões. Filosofia, finanças e poesia deixaram de ser pasta e entram em `reflexoes/`. Mudou o `enum` `ChavePilar` do OpenAPI antes de a API ir ao ar, por isso segue v1.
 - Datas (19/12/2026): `regado` só aparece quando é diferente de `plantado`.
 - "Uma árvore, três partes" (19/12/2026): fica fora da home até raiz, tronco e broto terem uma nota cada; volta sozinha.
 - Subtítulo: "Cultivando aprendizados no meu jardim digital." (es: "Cultivando aprendizajes en mi jardín digital.").
