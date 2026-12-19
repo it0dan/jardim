@@ -27,7 +27,7 @@ const MANUAL = {
     ],
     datas: {
       plantado: 'quando a nota nasceu. Nunca muda.',
-      regado: 'a última revisão de verdade. As listas mostram primeiro as notas regadas por último.',
+      regado: 'a última revisão de verdade. Só aparece quando a nota já foi regada. As listas mostram primeiro as notas regadas por último.',
     },
     portas: {
       site: 'https://daniloamaral.me/pt/',
@@ -60,7 +60,7 @@ const MANUAL = {
     ],
     datas: {
       plantado: 'cuándo nació la nota. Nunca cambia.',
-      regado: 'la última revisión de verdad. Las listas muestran primero las notas regadas hace menos tiempo.',
+      regado: 'la última revisión de verdad. Solo aparece cuando la nota ya fue regada. Las listas muestran primero las notas regadas hace menos tiempo.',
     },
     portas: {
       site: 'https://daniloamaral.me/es/',

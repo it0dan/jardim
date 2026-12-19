@@ -1,6 +1,7 @@
 ---
 /**
  * Linha de metadados de uma nota: estágio · plantado dd/mm · regado dd/mm · ~N min.
+ * "regado" só aparece depois da primeira rega (data diferente de "plantado").
  * O ano só aparece quando não é o ano atual (do build). Datas em <time datetime>.
  * O slot entra no fim (ex.: link para a tradução).
  */
@@ -14,14 +15,17 @@ const { idioma, texto, class: classe } = Astro.props;
 const t = useTraducoes(idioma);
 const { estagio, plantado, regado, publicar } = texto.data;
 const iso = (d: Date) => d.toISOString().slice(0, 10);
+const foiRegada = iso(regado) !== iso(plantado);
 ---
 <span class:list={['meta-nota', classe]}>
   {!publicar && <span class="meta-nota__privada">{t('nota.naoPublicada')}</span>}
   <Estagio estagio={estagio} idioma={idioma} />
   <span aria-hidden="true">·</span>
   <span>{t('nota.plantado')} <time datetime={iso(plantado)}>{formatarDataNota(plantado)}</time></span>
-  <span aria-hidden="true">·</span>
-  <span>{t('nota.regado')} <time datetime={iso(regado)}>{formatarDataNota(regado)}</time></span>
+  {foiRegada && <>
+    <span aria-hidden="true">·</span>
+    <span>{t('nota.regado')} <time datetime={iso(regado)}>{formatarDataNota(regado)}</time></span>
+  </>}
   <span aria-hidden="true">·</span>
   <span>~{minutosDeLeitura(texto)} {t('textos.leitura')}</span>
   <slot />

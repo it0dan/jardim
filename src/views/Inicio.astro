@@ -25,6 +25,7 @@ const { idioma } = Astro.props;
 const t = useTraducoes(idioma);
 const todos = await textosEm(idioma);
 const regados = await regadosPorUltimo(idioma, 3);
+const arvoreComNotas = galhos.every((g) => todos.some((nota) => pilares[nota.data.pilar].galho === g));
 const palestras = await palestrasRecentes(3);
 const indice = await indicePublico(Astro.site!);
 const compilado = new Date();
@@ -82,24 +83,27 @@ const mapa = menu.map((chave) => ({
     <p class="lead secao__lead">{t('sobre.lead')}</p>
   </section>
 
-  <section class="container--largo secao" data-secao="textos" aria-labelledby="galhos-titulo">
-    <CabecaSecao id="galhos-titulo" comando="tree -d -L 1 textos/">{t('inicio.galhos')}</CabecaSecao>
-    <ul role="list" class="galhos">
-      {galhos.map((g) => (
-        <li class="galho-cartao surge desenha-no-hover">
-          <a href={rotaTextos(idioma, g)} class="galho-cartao__link">
-            <span class="mono acento">cd {g}/</span>
-          </a>
-          <p class="mudo">{t(`galho.${g}`)}</p>
-          <ul role="list" class="galho-cartao__pilares">
-            {pilaresDo(g).map((p) => (
-              <li><Icone nome={p} tamanho={22} /><span>{pilares[p][idioma]}</span></li>
-            ))}
-          </ul>
-        </li>
-      ))}
-    </ul>
-  </section>
+  {/* A árvore volta sozinha quando raiz, tronco e broto tiverem pelo menos uma nota cada. */}
+  {arvoreComNotas && (
+    <section class="container--largo secao" data-secao="textos" aria-labelledby="galhos-titulo">
+      <CabecaSecao id="galhos-titulo" comando="tree -d -L 1 textos/">{t('inicio.galhos')}</CabecaSecao>
+      <ul role="list" class="galhos">
+        {galhos.map((g) => (
+          <li class="galho-cartao surge desenha-no-hover">
+            <a href={rotaTextos(idioma, g)} class="galho-cartao__link">
+              <span class="mono acento">cd {g}/</span>
+            </a>
+            <p class="mudo">{t(`galho.${g}`)}</p>
+            <ul role="list" class="galho-cartao__pilares">
+              {pilaresDo(g).map((p) => (
+                <li><Icone nome={p} tamanho={22} /><span>{pilares[p][idioma]}</span></li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
 
   <section class="container--largo secao" data-secao="textos" aria-labelledby="recentes-titulo">
     <CabecaSecao id="recentes-titulo" comando="ls -lt textos/ | head -3">
