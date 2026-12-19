@@ -219,7 +219,8 @@ Spec: `spdd/prompt/servidor-jardim.md` (REASONS Canvas). Um passo de Operations 
 ## Pendências (do Dan)
 
 - [ ] `src/lib/redes.ts`: links reais de LinkedIn, GitHub, Instagram e e-mail (hoje `TODO`). O contato de segurança já está definido. As páginas de contato, privacidade e acessibilidade dependem disso para o "Falar comigo".
-- [ ] Bio real em `src/pages/pt/sobre.astro` e `src/pages/es/sobre-mi.astro` (TODO no arquivo).
+- [x] Bio real em pt (texto do Dan, 19/12/2026, em `sobre.lead` e `src/pages/pt/sobre.astro`).
+- [ ] Revisar a tradução da bio em es (`sobre.lead` e `src/pages/es/sobre-mi.astro`).
 - [ ] Revisar os textos de privacidade e acessibilidade (`privacidade.*` e `acessibilidade.*` em `src/i18n/ui.ts`). São um rascunho, não um parecer jurídico.
 - [ ] Ao revisar as políticas, atualizar a data fixa `atualizado` nas duas views (privacidade em 13/12/2026, acessibilidade em 11/12/2026).
 - [ ] As notas de exemplo (`man-mcp`, `toda-arquitetura-e-uma-decisao`) e a palestra de exemplo ainda estão no ar; trocar pelo conteúdo real.
