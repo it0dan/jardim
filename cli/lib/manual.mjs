@@ -17,7 +17,7 @@ const MANUAL = {
     ],
     galhos: [
       { galho: 'raiz/', significa: 'Fundamentos: o que sustenta tudo.', pilares: ['arquitetura', 'agentes', 'engenharia'] },
-      { galho: 'tronco/', significa: 'Prática: o que leva a raiz até o galho.', pilares: ['carreira', 'lideranca', 'tendencias'] },
+      { galho: 'tronco/', significa: 'Prática: o que liga a raiz ao broto.', pilares: ['carreira', 'lideranca', 'tendencias'] },
       { galho: 'broto/', significa: 'Vida: o que nasce daqui.', pilares: ['leituras', 'filosofia', 'reflexoes'] },
     ],
     estagios: [
@@ -50,7 +50,7 @@ const MANUAL = {
     ],
     galhos: [
       { galho: 'raiz/', significa: 'Fundamentos: lo que sostiene todo.', pilares: ['arquitetura', 'agentes', 'engenharia'] },
-      { galho: 'tronco/', significa: 'Práctica: lo que lleva la raíz hasta la rama.', pilares: ['carreira', 'lideranca', 'tendencias'] },
+      { galho: 'tronco/', significa: 'Práctica: lo que une la raíz con el brote.', pilares: ['carreira', 'lideranca', 'tendencias'] },
       { galho: 'broto/', significa: 'Vida: lo que nace de aquí.', pilares: ['leituras', 'filosofia', 'reflexoes'] },
     ],
     estagios: [
@@ -81,8 +81,8 @@ export function dadosManual(idioma) {
 export function formataManual(idioma) {
   const m = MANUAL[idioma];
   const rotulos = idioma === 'pt'
-    ? { pastas: 'Pastas', galhos: 'Galhos e pilares', estagios: 'Estágios', datas: 'Datas', portas: 'Portas públicas' }
-    : { pastas: 'Carpetas', galhos: 'Ramas y pilares', estagios: 'Etapas', datas: 'Fechas', portas: 'Puertas públicas' };
+    ? { pastas: 'Pastas', galhos: 'Partes e pilares', estagios: 'Estágios', datas: 'Datas', portas: 'Portas públicas' }
+    : { pastas: 'Carpetas', galhos: 'Partes y pilares', estagios: 'Etapas', datas: 'Fechas', portas: 'Puertas públicas' };
 
   const linhas = [
     `$ ${m.comando}`,

@@ -34,7 +34,7 @@ const mapa: NoDaArvore[] = pastasDoJardim.map((chave) => ({
     </button>
   </div>
   <nav class="gaveta__atalhos" aria-label={t('menu.atalhos')}>
-    {(['inicio', 'diario'] as const).map((chave) => (
+    {(['inicio', 'history'] as const).map((chave) => (
       <a href={rota(chave, idioma)} aria-current={chave === atual ? 'page' : undefined}>
         <Icone nome={chave} tamanho={20} />
         <RotuloComando cmd={nomesRotas[chave][idioma].cmd} nome={nomesRotas[chave][idioma].menu} />
@@ -84,7 +84,7 @@ const mapa: NoDaArvore[] = pastasDoJardim.map((chave) => ({
   .gaveta__topo h2 { font-family: var(--font-mono); font-size: var(--passo-0); font-weight: 400; color: var(--ink); margin-inline-end: auto; letter-spacing: 0; }
   .gaveta__fechar { display: grid; place-items: center; inline-size: var(--alvo); block-size: var(--alvo); border-radius: var(--radius-pilula); color: var(--ink-muted); }
   .gaveta__fechar:hover { background: var(--surface); color: var(--ink); }
-  /* flex-wrap: lado a lado quando cabem; "git log --diario" desce para a própria linha em vez de quebrar no meio */
+  /* flex-wrap: lado a lado quando cabem; o rótulo comprido desce para a própria linha em vez de quebrar no meio */
   .gaveta__atalhos { display: flex; flex-wrap: wrap; gap: var(--espaco-2xs); }
   .gaveta__atalhos a {
     flex: 1 1 auto; white-space: nowrap; padding-inline: var(--espaco-s);

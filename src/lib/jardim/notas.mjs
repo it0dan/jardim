@@ -59,7 +59,7 @@ export function regaCoerente(dados) {
  * @template T
  * @param {{ nota: T, dados: { plantado: Date, historico?: { data: Date, gesto: string, resumo: string }[] } }[]} notas
  */
-export function diarioDe(notas) {
+export function historicoDe(notas) {
   return notas
     .flatMap(({ nota, dados }) => [
       { nota, data: dados.plantado, gesto: 'plantou', resumo: undefined, ordem: 0 },

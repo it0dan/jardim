@@ -1,6 +1,6 @@
 ---
 /**
- * `man jardim`: o manual do site. Explica as pastas do jardim, os galhos da árvore de textos,
+ * `man jardim`: o manual do site. Explica as pastas do jardim, as partes do jardim (raiz, tronco, broto),
  * os estágios e as datas das notas, as conexões e as outras formas de ler (feed, .md, llms, JSON).
  * Tudo vem dos nomes que o site já usa (nomesRotas, galhos, pilares, estagios): nada repetido à mão.
  */
@@ -17,7 +17,7 @@ const nome = nomesRotas.jardim[idioma];
 const pastas = pastasDoJardim.map((chave) => ({
   chave,
   pasta: `${nomesRotas[chave][idioma].jardim}/`,
-  comando: `${nomesRotas[chave][idioma].cmd} ${nomesRotas[chave][idioma].arg}`,
+  comando: `${nomesRotas[chave][idioma].cmd} ${nomesRotas[chave][idioma].arg}`.trim(),
   url: rota(chave, idioma),
 }));
 const ordemEstagios = Object.keys(estagios) as Estagio[];
@@ -106,6 +106,16 @@ const ordemEstagios = Object.keys(estagios) as Estagio[];
             ))}
           </tbody>
         </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="autoria">
+      <h2 id="autoria">{t('jardim.autoria.titulo')}</h2>
+      <p>{t('jardim.autoria.texto')}</p>
+      {/* O mesmo HTML que o plugin `autoria` gera para `> [!ia]` numa nota. */}
+      <div class="trecho-ia" role="note">
+        <p class="trecho-ia__rotulo">{t('autoria.ia')}</p>
+        <p>{t('jardim.autoria.exemplo')}</p>
       </div>
     </section>
 

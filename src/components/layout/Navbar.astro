@@ -29,7 +29,7 @@ const t = useTraducoes(idioma);
       <ul role="list">
         {menu.map((chave) => (
           <li>
-            <a href={rota(chave, idioma)} aria-current={chave === atual ? 'page' : undefined} title={`$ ${nomesRotas[chave][idioma].cmd} ${nomesRotas[chave][idioma].arg}`} data-chave={chave}>
+            <a href={rota(chave, idioma)} aria-current={chave === atual ? 'page' : undefined} title={`$ ${nomesRotas[chave][idioma].cmd} ${nomesRotas[chave][idioma].arg}`.trim()} data-chave={chave}>
               <Folha tamanho={10} animacao="brota" class="navbar__folha" />
               <RotuloComando cmd={nomesRotas[chave][idioma].cmd} nome={nomesRotas[chave][idioma].menu} />
             </a>

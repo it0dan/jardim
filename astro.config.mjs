@@ -2,7 +2,9 @@
 import { defineConfig, fontProviders } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { satteri } from '@astrojs/markdown-satteri';
+import { autoria } from './src/lib/jardim/autoria.mjs';
 import { conexoes } from './src/lib/jardim/conexoes.mjs';
+import { PASTA_NOTAS } from './src/lib/jardim/notas.mjs';
 import { rota } from './src/i18n/rotas.ts';
 import { useTraducoes } from './src/i18n/ui.ts';
 import { HASHES_INLINE } from './src/lib/scripts-inline.mjs';
@@ -34,7 +36,11 @@ export default defineConfig({
   markdown: {
     // [[slug]] entre notas do jardim, resolvido no build (sem JS no cliente).
     processor: satteri({
-      mdastPlugins: [conexoes({
+      mdastPlugins: [autoria({
+        pasta: PASTA_NOTAS,
+        rotulo: (idioma) => useTraducoes(/** @type {'pt'|'es'} */ (idioma))('autoria.ia'),
+        urlExplica: (idioma) => `${rota('jardim', /** @type {'pt'|'es'} */ (idioma))}#autoria`,
+      }), conexoes({
         dev,
         urlDaNota: (idioma, slug) => `${rota('textos', /** @type {'pt'|'es'} */ (idioma))}${slug}/`,
         textoNaoPublicada: (idioma) => useTraducoes(/** @type {'pt'|'es'} */ (idioma))('conexao.naoPublicada'),

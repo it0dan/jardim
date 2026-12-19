@@ -34,12 +34,12 @@ test('home: a árvore de três partes só aparece quando cada parte tem nota', a
 });
 
 test('git log: atualizações do mais novo para o mais antigo, cada uma com link para a nota', async ({ page, request }) => {
-  for (const url of ['/pt/diario/', '/es/diario/']) {
+  for (const url of ['/pt/history/', '/es/history/']) {
     await page.goto(url);
-    const datas = await page.locator('.diario time').evaluateAll((els) => els.map((e) => e.getAttribute('datetime')!));
+    const datas = await page.locator('.history time').evaluateAll((els) => els.map((e) => e.getAttribute('datetime')!));
     expect(datas.length, url).toBeGreaterThan(0);
     expect([...datas].sort().reverse(), url).toEqual(datas);
-    const links = await page.locator('.diario a').evaluateAll((els) => els.map((e) => e.getAttribute('href')!));
+    const links = await page.locator('.history a').evaluateAll((els) => els.map((e) => e.getAttribute('href')!));
     expect(links).toHaveLength(datas.length);
     for (const href of new Set(links)) expect((await request.get(href)).status(), href).toBe(200);
   }

@@ -1,5 +1,5 @@
 ---
-/** O `git log` do jardim: linha do tempo das atualizações, com link para cada nota. Usada em /diario/ e na home. */
+/** O `git log` do jardim: linha do tempo das atualizações, com link para cada nota. Usada em /history/ e na home. */
 import Broto from '@/components/icones/Broto.astro';
 import type { Idioma } from '@/i18n/config';
 import { formatarDataNota, gestos, useTraducoes, type Gesto } from '@/i18n/ui';
@@ -13,7 +13,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 {linhas.length === 0
   ? <div class="vazio"><Broto /><p class="mono mudo">{t('textos.vazio')}</p></div>
   : (
-    <ol role="list" class="diario">
+    <ol role="list" class="history">
       {linhas.map((l) => (
         <li class:list={['mudanca', { 'mudanca--plantou': l.gesto === 'plantou' }]}>
           <p class="mono mudanca__topo">
@@ -28,8 +28,8 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 
 <style>
   /* Um galho na vertical: semente onde a nota nasceu, folha onde ela mudou. */
-  .diario { position: relative; margin: 0; padding-inline-start: var(--espaco-l); }
-  .diario::before {
+  .history { position: relative; margin: 0; padding-inline-start: var(--espaco-l); }
+  .history::before {
     content: ''; position: absolute; inset-block: 0.5rem 0; inset-inline-start: 6px; inline-size: var(--stroke-galho);
     background: var(--branch); border-radius: var(--radius-pilula);
   }

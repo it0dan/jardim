@@ -98,7 +98,17 @@ test('nenhuma nota com publicar: false vaza na saída do build (notas de teste, 
   }
 
   // O `git log` mostra a rega da nota pública; a da privada traz o título dela, coberto pela busca acima.
-  expect(tudo('Rega de teste: Nota que cita'), 'rega pública no diário').toContain('pt/diario/index.html');
+  expect(tudo('Rega de teste: Nota que cita'), 'rega pública no diário').toContain('pt/history/index.html');
+
+  // Trecho escrito por IA (`> [!ia]`) sai marcado no HTML e no Markdown público, e a marca crua não sai.
+  const citante = readFileSync(join(SAIDA, 'pt/textos/citante/index.html'), 'utf8');
+  const trecho = citante.match(/<div class="trecho-ia" role="note">[\s\S]*?<\/div>/)?.[0] ?? '';
+  expect(trecho).toMatch(/href="\/pt\/jardim\/#autoria">escrito por IA</);
+  expect(trecho).toContain('<strong>destaque</strong>');
+  expect(trecho).toContain('class="conexao"');
+  expect(trecho).toContain('Segundo parágrafo da máquina.');
+  expect(readFileSync(join(SAIDA, 'pt/textos/citante.md'), 'utf8')).toContain('> **Escrito por IA:**\n> Trecho da máquina');
+  expect(tudo('[!ia]'), 'marca crua').toEqual([]);
 
   // Comentário HTML de nota pública (rascunho) não sai em nenhum arquivo.
   expect.soft(tudo(COMENTARIO), 'comentário HTML da nota pública').toEqual([]);
@@ -149,7 +159,7 @@ test('índice público (jardim.v1.json) das notas de teste: só notas públicas,
   const aberta = indice.notas.find((n) => chave(n) === 'pt/aberta')!;
   expect(aberta.conteudo).toContain('Cita nota ainda não publicada e apelido livre.');
   expect(aberta.conteudo).toContain('`[[codigo-literal]]`');
-  expect(indice.notas.find((n) => chave(n) === 'pt/citante')!.conteudo).toBe('Cita [Título da Aberta: com dois-pontos](https://daniloamaral.me/pt/textos/aberta/).');
+  expect(indice.notas.find((n) => chave(n) === 'pt/citante')!.conteudo.split('\n\n')[0]).toBe('Cita [Título da Aberta: com dois-pontos](https://daniloamaral.me/pt/textos/aberta/).');
   expect(indice.notas.find((n) => chave(n) === 'es/abierta')!.conteudo).toBe('Cita nota todavía no publicada y alias propio.');
   // Backlink público aparece; o da nota privada que também cita, não.
   expect(aberta.citadoPor).toEqual(['citante']);

@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { diarioDe, ordemDoJardim, porPlantado, regaCoerente } from '../src/lib/jardim/notas.mjs';
+import { historicoDe, ordemDoJardim, porPlantado, regaCoerente } from '../src/lib/jardim/notas.mjs';
+import { autoria, marcarAutoriaMd } from '../src/lib/jardim/autoria.mjs';
 import { conexoes, resolverConexoesMd } from '../src/lib/jardim/conexoes.mjs';
 import { useTraducoes } from '../src/i18n/ui';
 
@@ -32,7 +33,7 @@ test('ordem das listagens: regado mais recente primeiro; empate decide por plant
 
 test('git log do jardim: do mais novo para o mais antigo, com o plantio embaixo no mesmo dia', () => {
   const h = (data: string, gesto: string) => ({ data: d(data), gesto, resumo: gesto });
-  const linhas = diarioDe([
+  const linhas = historicoDe([
     { nota: 'a', dados: { plantado: d('2026-12-01'), historico: [h('2026-12-01', 'fix'), h('2026-12-10', 'regou')] } },
     { nota: 'b', dados: { plantado: d('2026-12-05') } },
   ]);
@@ -48,6 +49,21 @@ test('"regado" só vale com a rega registrada no historico; fix não conta como 
   expect(com('2026-12-03', ['2026-12-03', 'fix'])).toBe(false);
   expect(com('2026-12-01', ['2026-12-03', 'fix'])).toBe(true);
   expect(com('2026-12-03', ['2026-12-03', 'regou'], ['2026-12-05', 'merge'])).toBe(false); // ficou para trás
+});
+
+test('autoria: `[!ia]` marca o trecho da IA; marca desconhecida para o build; citação comum não muda', () => {
+  const plugin = autoria({ pasta: 'notas', rotulo: () => 'escrito por IA', urlExplica: (i) => `/${i}/jardim/#autoria` })({
+    fileURL: pathToFileURL(resolve('notas/pt/a.md')),
+  })!;
+  const roda = (value: string) => {
+    let novo: any;
+    plugin.blockquote({ children: [{ type: 'paragraph', children: [{ type: 'text', value }] }] }, { replaceNode: (_: unknown, n: any) => (novo = n) });
+    return novo;
+  };
+  expect(roda('[!ia]\nTexto da IA.').children[1].children).toEqual([{ type: 'text', value: 'Texto da IA.' }]);
+  expect(roda('Frase do Dan sobre [!ia].')).toBeUndefined();
+  expect(() => roda('[!iaa]\nTexto da IA.')).toThrow('marca desconhecida');
+  expect(marcarAutoriaMd('> [!IA]\n> Texto.\n\n> Outra.', 'escrito por IA')).toBe('> **Escrito por IA:**\n> Texto.\n\n> Outra.');
 });
 
 /** Roda o plugin [[slug]] sobre um texto, como se estivesse em tests/fixtures/notas/pt/citante.md. */

@@ -15,3 +15,8 @@ etiquetas: []
 ---
 
 Cita [[aberta]].
+
+> [!ia]
+> Trecho da máquina, com **destaque** e conexão para [[aberta]].
+>
+> Segundo parágrafo da máquina.

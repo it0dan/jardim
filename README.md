@@ -24,7 +24,7 @@ pnpm sync:marca  # recopia tokens e SVGs de ../arq/00-marca e gera os ícones PN
 | Sobre     | `/pt/sobre/`     | `/es/sobre-mi/` |
 | Textos    | `/pt/textos/`    | `/es/textos/`   |
 | Pilar     | `/pt/textos/raiz/agentes/` | `/es/textos/raiz/agentes/` |
-| Atualizações (`git log`) | `/pt/diario/` | `/es/diario/` |
+| Atualizações (`git log`) | `/pt/history/` | `/es/history/` |
 | Palestras | `/pt/palestras/` | `/es/charlas/`  |
 | Contato   | `/pt/contato/`   | `/es/contacto/` |
 

@@ -54,3 +54,10 @@ hr { border: 0; block-size: 1px; background: var(--line); }
 @media (forced-colors: active) {
   .arq-folha, .folha-svg { forced-color-adjust: none; }
 }
+
+/* Trecho escrito inteiramente por IA (plugin em src/lib/jardim/autoria.mjs): moldura tracejada e rótulo em mono, para ninguém confundir com texto do Dan. */
+.trecho-ia { padding: var(--espaco-s) var(--espaco-m); border: 2px dashed var(--line); border-radius: var(--radius-cartao); }
+.trecho-ia > * + * { margin-block-start: var(--espaco-2xs); }
+.trecho-ia__rotulo { font-family: var(--font-mono); font-size: var(--passo--1); color: var(--ink-muted); }
+.trecho-ia__rotulo::before { content: '# '; color: var(--accent); }
+.trecho-ia__rotulo a { color: inherit; padding-block: calc((var(--alvo) - 1lh) / 2); }

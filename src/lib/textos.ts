@@ -2,7 +2,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import { idiomas, type Idioma } from '@/i18n/config';
 import { rota, type Alternativas } from '@/i18n/rotas';
 import { galhos, pilares, pilaresDo, type Galho, type Pilar } from '@/i18n/ui';
-import { conexoesDe, diarioDe, ordemDoJardim, porPlantado, porRegado, visivel } from './jardim/notas.mjs';
+import { conexoesDe, historicoDe, ordemDoJardim, porPlantado, porRegado, visivel } from './jardim/notas.mjs';
 
 export type Texto = CollectionEntry<'textos'>;
 
@@ -80,8 +80,8 @@ export async function citadoPor(texto: Texto): Promise<Texto[]> {
 
 /** Atualizações do jardim (`git log`), da mais nova para a mais antiga. Parte de textosEm: só notas visíveis. */
 export async function atualizacoes(idioma: Idioma, limite?: number) {
-  const diario = diarioDe((await textosEm(idioma)).map((nota) => ({ nota, dados: nota.data })));
-  return limite ? diario.slice(0, limite) : diario;
+  const history = historicoDe((await textosEm(idioma)).map((nota) => ({ nota, dados: nota.data })));
+  return limite ? history.slice(0, limite) : history;
 }
 
 /** Quantos textos há em cada pilar (para a árvore da sidebar). */

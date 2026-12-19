@@ -74,7 +74,7 @@ test('navegar, trocar tema e buscar não violam a CSP', async ({ page }, info) =
 
   await page.goto('/');
   await expect(page).toHaveURL(/\/(pt|es)\/$/);
-  for (const caminho of ['/pt/', '/pt/sobre/', '/pt/textos/', '/pt/textos/man-mcp/', '/pt/palestras/', '/pt/diario/', '/pt/contato/', '/pt/jardim/', '/es/', '/es/textos/man-mcp/']) {
+  for (const caminho of ['/pt/', '/pt/sobre/', '/pt/textos/', '/pt/textos/man-mcp/', '/pt/palestras/', '/pt/history/', '/pt/contato/', '/pt/jardim/', '/es/', '/es/textos/man-mcp/']) {
     await page.goto(caminho);
     await expect(page.locator('main')).toBeVisible();
   }

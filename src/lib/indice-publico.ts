@@ -6,6 +6,7 @@
 import { idiomas, type Idioma } from '@/i18n/config';
 import { rota } from '@/i18n/rotas';
 import { pilares, useTraducoes, type Pilar } from '@/i18n/ui';
+import { marcarAutoriaMd } from './jardim/autoria.mjs';
 import { resolverConexoesMd } from './jardim/conexoes.mjs';
 import { conexoesDe } from './jardim/notas.mjs';
 import { audioDa, carregaManifesto, type ManifestoAudio } from './jardim/audio';
@@ -33,7 +34,7 @@ async function notaPublica(texto: Texto, idioma: Idioma, publicos: Set<string>, 
     comando: d.comando,
     etiquetas: d.etiquetas,
     url: absoluta(urlDo(texto)),
-    conteudo: resolverConexoesMd(texto.body ?? '', {
+    conteudo: resolverConexoesMd(marcarAutoriaMd(texto.body, useTraducoes(idioma)('autoria.ia')), {
       idioma,
       urlDaNota: (i, slug) => absoluta(`${rota('textos', i as Idioma)}${slug}/`),
       textoNaoPublicada: (i) => useTraducoes(i as Idioma)('conexao.naoPublicada'),

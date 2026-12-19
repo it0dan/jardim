@@ -9,7 +9,7 @@ import Galho from '@/components/icones/Galho.astro';
 import Broto from '@/components/icones/Broto.astro';
 import Icone from '@/components/icones/Icone.astro';
 import CabecaSecao from '@/components/CabecaSecao.astro';
-import LinhaDiario from '@/components/LinhaDiario.astro';
+import LinhaHistorico from '@/components/LinhaHistorico.astro';
 import Redes from '@/components/Redes.astro';
 import { infoIdioma, type Idioma } from '@/i18n/config';
 import { alternativasDe, pastasDoJardim, rota, rotaTextos } from '@/i18n/rotas';
@@ -33,7 +33,7 @@ const fmtLogin = (opcoes: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat
 const loginDia = fmtLogin({ weekday: 'short', month: 'short', day: '2-digit' });
 const loginHora = fmtLogin({ hour: '2-digit', minute: '2-digit', hour12: false });
 /** Rótulo do jardim de uma rota ("whoami --jardineiro"), o mesmo do menu. */
-const rotulo = (chave: 'sobre' | 'textos' | 'diario' | 'contato') => `${nomesRotas[chave][idioma].cmd} ${nomesRotas[chave][idioma].arg}`;
+const rotulo = (chave: 'sobre' | 'textos' | 'history' | 'contato') => `${nomesRotas[chave][idioma].cmd} ${nomesRotas[chave][idioma].arg}`.trim();
 const mapa = pastasDoJardim.map((chave) => ({
   nome: nomesRotas[chave][idioma].jardim,
   nota: nomesRotas[chave][idioma].cmd,
@@ -112,12 +112,12 @@ const mapa = pastasDoJardim.map((chave) => ({
     <ListaTextos idioma={idioma} textos={regados} />
   </section>
 
-  <section class="container--largo secao" data-secao="diario" aria-labelledby="diario-titulo">
-    <CabecaSecao id="diario-titulo" comando="git log --oneline -3">
-      {t('diario.titulo')}
-      <BotaoLink slot="acao" href={rota('diario', idioma)} variante="terminal">{rotulo('diario')}<span class="sr-only"> · {t('inicio.diarioTodas')}</span></BotaoLink>
+  <section class="container--largo secao" data-secao="history" aria-labelledby="history-titulo">
+    <CabecaSecao id="history-titulo" comando="git log --oneline -3">
+      {t('history.titulo')}
+      <BotaoLink slot="acao" href={rota('history', idioma)} variante="terminal">{rotulo('history')}<span class="sr-only"> · {t('inicio.historyTodas')}</span></BotaoLink>
     </CabecaSecao>
-    <LinhaDiario idioma={idioma} linhas={linhas} />
+    <LinhaHistorico idioma={idioma} linhas={linhas} />
   </section>
 
   <section class="container--largo secao" data-secao="contato" aria-labelledby="contato-titulo">
@@ -174,7 +174,7 @@ const mapa = pastasDoJardim.map((chave) => ({
   }
 
 
-  /* Seções na ordem do menu (sobre → textos → diário → contato), com ritmo uniforme. */
+  /* Seções na ordem do menu (sobre → textos → histórico → contato), com ritmo uniforme. */
   .secao + .secao { margin-block-start: var(--espaco-xl); }
   .secao:last-child { padding-block-end: var(--espaco-xl); }
   .secao__lead { max-inline-size: var(--largura-texto); margin-block-end: var(--espaco-m); }
