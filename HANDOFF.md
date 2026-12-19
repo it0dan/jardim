@@ -16,7 +16,7 @@ Os passos 0 a 9 de `spdd/prompt/servidor-jardim.md` estão feitos. Depois deles 
 
 **Textos da home (decisão do Dan, 13/12/2026, commit `b4a408f`):**
 - Linha do `whoami`: "Arquitetura de Soluções · APIs e Integrações · Arquitetura Agêntica · Filosofia e Vida" (es: "Arquitectura de Soluciones · APIs e Integraciones · Arquitectura Agéntica · Filosofía y Vida"). O texto está fixo em `tests/jardim.spec.ts`: mudou um, mude o outro.
-- Título: "Reflexões e conteúdos sobre arquitetura, IA, liderança, filosofia e mais." (es: "Reflexiones y contenidos sobre arquitectura, IA, liderazgo, filosofía y más.").
+- Título (decisão do Dan, 19/12/2026): "Reflexões e conteúdos sobre tecnologia, filosofia e vida." (es: "Reflexiones y contenidos sobre tecnología, filosofía y vida.").
 - Subtítulo: "Cultivando aprendizados no meu jardim digital." (es: "Cultivando aprendizajes en mi jardín digital.").
 - Layout: com o título longo, o `h1` do herói ficou em `--passo-4` no celular (base, mobile-first) e em até 20ch a partir de 64rem, para "Ler os textos" seguir na primeira tela (`tests/mobile.spec.ts` a 360×740 e 390×844; conferido também a 768, 1366×768 e 1440). Título mais longo que isso: confira de novo nesses tamanhos.
 
