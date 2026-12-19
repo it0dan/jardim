@@ -11,7 +11,6 @@ import { resolverConexoesMd } from './jardim/conexoes.mjs';
 import { conexoesDe } from './jardim/notas.mjs';
 import { audioDa, carregaManifesto, type ManifestoAudio } from './jardim/audio';
 import { fechaIndice, VERSAO_INDICE, type IndicePublico, type NotaPublica } from './jardim/esquema-indice';
-import { palestrasRecentes } from './palestras';
 import { ehReal, redes } from './redes';
 import { citadoPor, contagemPorPilar, galhoDo, slugDo, textosEm, urlDo, type Texto } from './textos';
 
@@ -34,7 +33,7 @@ async function notaPublica(texto: Texto, idioma: Idioma, publicos: Set<string>, 
     comando: d.comando,
     etiquetas: d.etiquetas,
     url: absoluta(urlDo(texto)),
-    conteudo: resolverConexoesMd(marcarAutoriaMd(texto.body, useTraducoes(idioma)('autoria.ia')), {
+    conteudo: resolverConexoesMd(marcarAutoriaMd(texto.body, useTraducoes(idioma)('autoria.rotulo')), {
       idioma,
       urlDaNota: (i, slug) => absoluta(`${rota('textos', i as Idioma)}${slug}/`),
       textoNaoPublicada: (i) => useTraducoes(i as Idioma)('conexao.naoPublicada'),
@@ -99,14 +98,5 @@ export async function montaIndicePublico(site: URL): Promise<IndicePublico> {
       notas: { pt: contagens.pt[chave], es: contagens.es[chave] },
     })),
     notas,
-    palestras: (await palestrasRecentes()).map(({ data: p }) => ({
-      titulo: p.titulo,
-      evento: p.evento,
-      local: p.local,
-      data: dia(p.data),
-      idioma: p.idioma,
-      ...(p.slides && { slides: p.slides }),
-      ...(p.video && { video: p.video }),
-    })),
   });
 }

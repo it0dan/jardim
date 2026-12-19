@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
-const principais = ['/pt/', '/es/', '/pt/sobre/', '/pt/textos/', '/es/textos/', '/pt/textos/man-mcp/', '/es/charlas/', '/pt/contato/', '/404.html'];
+const principais = ['/pt/', '/es/', '/pt/sobre/', '/pt/textos/', '/es/textos/', '/pt/textos/man-mcp/', '/pt/contato/', '/404.html'];
 
 test('árvores sem barra de rolagem sobrando (desktop e 390px)', async ({ page }, info) => {
   test.skip(info.project.name === 'tablet');

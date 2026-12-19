@@ -109,6 +109,11 @@ test('nenhuma nota com publicar: false vaza na saída do build (notas de teste, 
   expect(trecho).toContain('Segundo parágrafo da máquina.');
   expect(readFileSync(join(SAIDA, 'pt/textos/citante.md'), 'utf8')).toContain('> **Escrito por IA:**\n> Trecho da máquina');
   expect(tudo('[!ia]'), 'marca crua').toEqual([]);
+  // A legenda abre toda nota e só mostra a IA quando há trecho dela.
+  const amostras = (html: string) => [...html.matchAll(/legenda__amostra--(\w+)/g)].map((m) => m[1]).filter((a, i, l) => l.indexOf(a) === i);
+  expect(amostras(citante.slice(citante.indexOf('<main')))).toEqual(['dan', 'ia']);
+  const semIa = readFileSync(join(SAIDA, 'pt/textos/aberta/index.html'), 'utf8');
+  expect(amostras(semIa.slice(semIa.indexOf('<main')))).toEqual(['dan']);
 
   // Comentário HTML de nota pública (rascunho) não sai em nenhum arquivo.
   expect.soft(tudo(COMENTARIO), 'comentário HTML da nota pública').toEqual([]);
@@ -207,7 +212,7 @@ test('API sobre o índice das notas de teste: nenhuma rota, busca, erro ou log r
   expect(listadas.sort()).toEqual(publicas.map(chave).sort());
 
   for (const n of publicas) expect((await pede(`/api/v1/notas/${n.idioma}/${n.slug}`)).status).toBe(200);
-  for (const rota of ['/api/v1/pilares', '/api/v1/palestras', '/api/v1/whoami']) await pede(rota);
+  for (const rota of ['/api/v1/pilares', '/api/v1/whoami']) await pede(rota);
 
   // Nota privada: o mesmo 404, byte a byte, de um slug que nunca existiu (sem oráculo de existência).
   const nunca = await pede('/api/v1/notas/pt/nunca-existiu-sonda');
@@ -292,7 +297,6 @@ test('MCP sobre o índice das notas de teste: nenhuma ferramenta, busca, conexã
   await rpc('server/discover');
   await rpc('tools/list');
   await chama('listar_pilares');
-  await chama('listar_palestras');
   await chama('quem_sou');
 
   // Listagem completa e por idioma: só aparecem as notas públicas.
@@ -396,7 +400,6 @@ test('CLI arq (cli/bin/arq.mjs) contra o servidor das notas de teste: nenhum com
     for (const lang of ['pt', 'es'] as const) {
       expect((await arq('whoami', '--lang', lang)).codigo).toBe(0);
       expect((await arq('tree', '--lang', lang)).codigo).toBe(0);
-      expect((await arq('log', '--lang', lang)).codigo).toBe(0);
       expect((await arq('man', 'jardim', '--lang', lang)).codigo).toBe(0);
       expect((await arq('ls', '--lang', lang)).codigo).toBe(0);
 

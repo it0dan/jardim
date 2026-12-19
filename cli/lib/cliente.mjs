@@ -177,7 +177,6 @@ export function criaCliente({
   return {
     whoami: () => buscaJson('/api/v1/whoami'),
     pilares: () => buscaJson('/api/v1/pilares'),
-    palestras: () => buscaJson('/api/v1/palestras'),
     notas: (/** @type {Record<string, string>} */ filtros) => listaTodasNotas(filtros),
     nota: (/** @type {string} */ idioma, /** @type {string} */ slug) =>
       buscaJson(`/api/v1/notas/${encodeURIComponent(idioma)}/${encodeURIComponent(slug)}`),

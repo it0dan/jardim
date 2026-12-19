@@ -3,7 +3,7 @@ $self: https://daniloamaral.me/api/v1/openapi.yaml
 info:
   title: API do jardim · daniloamaral.me
   version: 1.0.0
-  summary: Leitura pública das notas, pilares, palestras e quem sou do jardim digital de Danilo Amaral.
+  summary: Leitura pública das notas, pilares e quem sou do jardim digital de Danilo Amaral.
   description: |
     API **somente leitura** do jardim digital de Danilo Amaral. Entrega o mesmo conteúdo público
     do site (https://daniloamaral.me), em português (`pt`) e espanhol (`es`). As convenções estão
@@ -68,7 +68,7 @@ tags:
     kind: nav
   - name: jardim
     summary: Jardim
-    description: Pilares, palestras e quem escreve.
+    description: Pilares e quem escreve.
     kind: nav
   - name: contrato
     summary: Contrato
@@ -249,39 +249,6 @@ paths:
                   dados:
                     type: array
                     items: { $ref: '#/components/schemas/Pilar' }
-        '304': { $ref: '#/components/responses/NaoModificado' }
-        '400': { $ref: '#/components/responses/ParametroInvalido' }
-        '405': { $ref: '#/components/responses/MetodoNaoPermitido' }
-        '429': { $ref: '#/components/responses/MuitasRequisicoes' }
-        '500': { $ref: '#/components/responses/ErroInterno' }
-
-  /api/v1/palestras:
-    get:
-      tags: [jardim]
-      operationId: listarPalestras
-      summary: Lista as palestras.
-      description: Todas as palestras, da mais recente para a mais antiga.
-      parameters:
-        - $ref: '#/components/parameters/IfNoneMatch'
-      responses:
-        '200':
-          summary: Todas as palestras.
-          headers:
-            ETag: { $ref: '#/components/headers/ETag' }
-            Cache-Control: { $ref: '#/components/headers/CacheControl' }
-            Link: { $ref: '#/components/headers/Link' }
-            RateLimit-Policy: { $ref: '#/components/headers/RateLimitPolicy' }
-            RateLimit: { $ref: '#/components/headers/RateLimit' }
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: false
-                required: [dados]
-                properties:
-                  dados:
-                    type: array
-                    items: { $ref: '#/components/schemas/Palestra' }
         '304': { $ref: '#/components/responses/NaoModificado' }
         '400': { $ref: '#/components/responses/ParametroInvalido' }
         '405': { $ref: '#/components/responses/MetodoNaoPermitido' }
@@ -693,22 +660,6 @@ components:
           properties:
             pt: { type: integer, minimum: 0 }
             es: { type: integer, minimum: 0 }
-
-    Palestra:
-      type: object
-      additionalProperties: false
-      required: [titulo, evento, local, data, idioma]
-      properties:
-        titulo: { type: string }
-        evento: { type: string }
-        local: { type: string }
-        data: { $ref: '#/components/schemas/Data' }
-        idioma:
-          type: string
-          enum: [pt, es, en]
-          description: Idioma em que a palestra foi dada.
-        slides: { $ref: '#/components/schemas/Url' }
-        video: { $ref: '#/components/schemas/Url' }
 
     Whoami:
       type: object

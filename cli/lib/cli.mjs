@@ -2,18 +2,17 @@
  * Roteador de comandos e flags da CLI `arq`.
  *
  * Os comandos são os mesmos que o site mostra nas pastas do jardim (src/views/Jardim.astro):
- * - jardineiro/: `whoami [--jardineiro]`
- * - canteiro/:   `ls [canteiro/][galho|pilar]`, `cat [canteiro/]<slug>[.md]`, `grep <termo>`, `tree`
- * - colheita/:   `git log --colheita` (atalho: `log`)
- * - polen/:      `ping polen`
- * - o manual:    `man jardim`
- * Em espanhol valem também `--jardinero`, `cantero/` e `--cosecha`.
+ * - dan/:      `whoami`
+ * - textos/:   `ls [textos/][raiz|tronco|broto|pilar]`, `cat [textos/]<slug>[.md]`, `grep <termo>`, `tree`
+ * - contato/:  `ping dan`
+ * - o manual:  `man jardim`
+ * Falta history/ (`git log`): depende de o índice público trazer o `historico` das notas.
  * Opções globais: `--lang <pt|es>`, `--json`, `-h`/`--help`, `-v`/`--version`.
  */
 import { criaCliente, ErroCli, ORIGEM_FIXA, TIMEOUT_PADRAO_MS } from './cliente.mjs';
 import { dadosManual, formataAjuda, formataManual } from './manual.mjs';
 import {
-  formataListaNotas, formataNota, formataPalestras, formataPolen, formataTree, formataWhoami,
+  formataListaNotas, formataNota, formataPing, formataTree, formataWhoami,
   GALHOS, IDIOMAS, msg, PILARES,
 } from './texto.mjs';
 
@@ -22,20 +21,14 @@ export const VERSAO_CLI = '0.1.0';
 
 const SLUG_VALIDO = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-/** Flags que só nomeiam a pasta do jardim, como no site (`whoami --jardineiro`, `git log --colheita`). */
-const MARCAS = {
-  '--jardineiro': 'jardineiro', '--jardinero': 'jardineiro',
-  '--colheita': 'colheita', '--cosecha': 'colheita',
-};
-
 /**
- * Tira o caminho do canteiro (`canteiro/`, `cantero/`, `galho/`) e devolve o último pedaço:
- * `canteiro/raiz/agentes/` → `agentes`; `canteiro/man-mcp.md` → `man-mcp.md`; `canteiro/` → ``.
+ * Tira o caminho dos textos (`textos/`, `raiz/`) e devolve o último pedaço:
+ * `textos/raiz/agentes/` → `agentes`; `textos/man-mcp.md` → `man-mcp.md`; `textos/` → ``.
  * @param {string} arg
  */
-function semCanteiro(arg) {
+function semPasta(arg) {
   const partes = arg.split('/').filter(Boolean);
-  if (partes[0] === 'canteiro' || partes[0] === 'cantero') partes.shift();
+  if (partes[0] === 'textos') partes.shift();
   return (partes.at(-1) ?? '').toLowerCase();
 }
 
@@ -51,8 +44,6 @@ export function analisaArgs(argv) {
   let versao = false;
   /** @type {string[]} */
   const posicionais = [];
-  /** @type {Set<string>} */
-  const marcas = new Set();
 
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -75,8 +66,6 @@ export function analisaArgs(argv) {
         return { ok: /** @type {const} */ (false), erro: 'erroIdioma', idioma };
       }
       idioma = /** @type {'pt' | 'es'} */ (valor);
-    } else if (Object.hasOwn(MARCAS, arg)) {
-      marcas.add(MARCAS[/** @type {keyof typeof MARCAS} */ (arg)]);
     } else if (arg.startsWith('-')) {
       return { ok: /** @type {const} */ (false), erro: 'erroUso', idioma };
     } else {
@@ -84,7 +73,7 @@ export function analisaArgs(argv) {
     }
   }
 
-  return { ok: /** @type {const} */ (true), idioma, json, ajuda, versao, posicionais, marcas };
+  return { ok: /** @type {const} */ (true), idioma, json, ajuda, versao, posicionais };
 }
 
 /**
@@ -112,7 +101,7 @@ export async function executarCli(argv, opcoes = {}) {
     return 2;
   }
 
-  const { idioma, json, ajuda, versao, posicionais, marcas } = parsed;
+  const { idioma, json, ajuda, versao, posicionais } = parsed;
   const imprimeJson = (/** @type {unknown} */ dados) => escreve(`${JSON.stringify(dados, null, 2)}\n`);
 
   if (versao) {
@@ -121,20 +110,10 @@ export async function executarCli(argv, opcoes = {}) {
     return 0;
   }
 
-  let [comando, ...resto] = posicionais;
+  const [comando, ...resto] = posicionais;
   if (ajuda || !comando || comando === 'help') {
     escreve(formataAjuda(idioma));
     return 0;
-  }
-
-  // `git log --colheita`, como no site, é o mesmo que `log`.
-  if (comando === 'git' && resto[0] === 'log') [comando, ...resto] = ['log', ...resto.slice(1)];
-
-  // Marca de pasta só vale no comando da própria pasta.
-  const marcasAceitas = { whoami: ['jardineiro'], log: ['colheita'] }[comando] ?? [];
-  if ([...marcas].some((m) => !marcasAceitas.includes(m))) {
-    escreveErro(`${msg(idioma, 'erroUso')}\n`);
-    return 2;
   }
 
   if (comando === 'man') {
@@ -204,11 +183,11 @@ export async function executarCli(argv, opcoes = {}) {
       /** @type {Record<string, string>} */
       const filtros = { idioma };
       let sufixo = '';
-      const alvo = resto.length === 1 ? semCanteiro(resto[0]) : '';
+      const alvo = resto.length === 1 ? semPasta(resto[0]) : '';
       if (alvo) {
         if (PILARES.includes(alvo)) {
           filtros.pilar = alvo;
-          // Caminho inteiro da árvore, como no site: canteiro/raiz/agentes/.
+          // Caminho inteiro, como no site: textos/raiz/agentes/.
           const galho = dadosManual('pt').galhos.find((g) => g.pilares.includes(alvo))?.galho ?? '';
           sufixo = `${galho}${alvo}/`;
         } else if (GALHOS.includes(alvo)) {
@@ -223,7 +202,7 @@ export async function executarCli(argv, opcoes = {}) {
       if (json) imprimeJson(res);
       else {
         escreve(formataListaNotas(res.dados, idioma, {
-          cabecalho: `$ ls ${msg(idioma, 'canteiro')}${sufixo}`,
+          cabecalho: `$ ls ${msg(idioma, 'textos')}${sufixo}`,
           vazio: msg(idioma, 'vazioLista'),
         }));
       }
@@ -235,7 +214,7 @@ export async function executarCli(argv, opcoes = {}) {
         escreveErro(`${msg(idioma, 'erroSlug')}\n`);
         return 2;
       }
-      const slug = semCanteiro(resto[0]).replace(/\.md$/, '');
+      const slug = semPasta(resto[0]).replace(/\.md$/, '');
       if (slug.length > 120 || !SLUG_VALIDO.test(slug)) {
         escreveErro(`${msg(idioma, 'erroSlug')}\n`);
         return 2;
@@ -247,8 +226,8 @@ export async function executarCli(argv, opcoes = {}) {
     }
 
     if (comando === 'grep') {
-      // `grep <termo> canteiro/` também vale: o diretório no fim não entra no termo.
-      const partes = resto.length > 1 && ['canteiro', 'cantero'].includes(resto.at(-1)?.replace(/\/+$/, '') ?? '') ? resto.slice(0, -1) : resto;
+      // `grep <termo> textos/` também vale: o diretório no fim não entra no termo.
+      const partes = resto.length > 1 && resto.at(-1)?.replace(/\/+$/, '') === 'textos' ? resto.slice(0, -1) : resto;
       const termo = partes.join(' ').trim();
       const tamanho = [...termo].length;
       if (tamanho < 2 || tamanho > 100) {
@@ -259,26 +238,15 @@ export async function executarCli(argv, opcoes = {}) {
       if (json) imprimeJson(res);
       else {
         escreve(formataListaNotas(Array.isArray(res?.dados) ? res.dados : [], idioma, {
-          cabecalho: `$ grep ${msg(idioma, 'canteiro')}`,
+          cabecalho: `$ grep ${msg(idioma, 'textos')}`,
           vazio: msg(idioma, 'vazioBusca'),
         }));
       }
       return 0;
     }
 
-    if (comando === 'log') {
-      if (resto.length > 0) {
-        escreveErro(`${msg(idioma, 'erroUso')}\n`);
-        return 2;
-      }
-      const res = await cliente.palestras();
-      if (json) imprimeJson(res);
-      else escreve(formataPalestras(Array.isArray(res?.dados) ? res.dados : [], idioma));
-      return 0;
-    }
-
     if (comando === 'ping') {
-      if (resto.length > 1 || (resto.length === 1 && resto[0].replace(/\/+$/, '') !== 'polen')) {
+      if (resto.length > 1 || (resto.length === 1 && resto[0].replace(/\/+$/, '') !== 'dan')) {
         escreveErro(`${msg(idioma, 'erroUso')}\n`);
         return 2;
       }
@@ -288,7 +256,7 @@ export async function executarCli(argv, opcoes = {}) {
         links: Array.isArray(w?.links) ? w.links : [],
       };
       if (json) imprimeJson(dados);
-      else escreve(formataPolen(dados, idioma));
+      else escreve(formataPing(dados, idioma));
       return 0;
     }
 

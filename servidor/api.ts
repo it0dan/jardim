@@ -214,7 +214,6 @@ export function criaApi({ indice, contrato, nucleo = criaNucleo(indice), limitad
   });
 
   app.get('/api/v1/pilares', (c) => semConsulta(c) ?? json(c, { dados: nucleo.pilares() }));
-  app.get('/api/v1/palestras', (c) => semConsulta(c) ?? json(c, { dados: nucleo.palestras() }));
   app.get('/api/v1/whoami', (c) => semConsulta(c) ?? json(c, nucleo.whoami()));
   app.get('/api/v1/openapi.yaml', (c) => semConsulta(c) ?? representa(c, contrato, 'application/yaml; charset=utf-8'));
   app.get('/api/v1/problemas/parametro-invalido', (c) =>

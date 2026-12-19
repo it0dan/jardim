@@ -137,12 +137,12 @@ test('man jardim: página nos dois idiomas, ligada no rodapé e no help da palet
   await expect(page).toHaveURL(/\/pt\/jardim\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Como ler o jardim');
   await expect(page.getByRole('table')).toHaveCount(4); // pastas, galhos, estágios e palavras do git log
-  await expect(page.getByRole('rowheader', { name: 'canteiro/' })).toBeVisible();
+  await expect(page.getByRole('rowheader', { name: 'textos/' })).toBeVisible();
 
   await page.locator('a[hreflang^="es"]').first().click();
   await expect(page).toHaveURL(/\/es\/jardin\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Cómo leer el jardín');
-  await expect(page.getByRole('rowheader', { name: 'cantero/' })).toBeVisible();
+  await expect(page.getByRole('rowheader', { name: 'contacto/' })).toBeVisible();
 
   await page.keyboard.press('Control+k');
   await page.getByRole('combobox').fill('help');

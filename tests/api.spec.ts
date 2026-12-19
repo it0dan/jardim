@@ -43,7 +43,6 @@ test('cada rota, no índice real do build, responde o que o contrato diz', async
   for (const n of indice.notas) await confere('/api/v1/notas/{idioma}/{slug}', await pede(`/api/v1/notas/${n.idioma}/${n.slug}`));
   await confere('/api/v1/busca', await pede('/api/v1/busca?q=texto'));
   await confere('/api/v1/pilares', await pede('/api/v1/pilares'));
-  await confere('/api/v1/palestras', await pede('/api/v1/palestras'));
   await confere('/api/v1/whoami', await pede('/api/v1/whoami'));
   expect(await confere('/api/v1/openapi.yaml', await pede('/api/v1/openapi.yaml'))).toBe(TEXTO_DO_CONTRATO);
   await confere('/api/v1/problemas/parametro-invalido', await pede('/api/v1/problemas/parametro-invalido'));
@@ -240,9 +239,8 @@ test('busca: sem acento e sem maiúscula, título antes do corpo, sem regex', as
   expect((await (await pede('/api/v1/busca?q=etica&limite=1')).json()).dados).toHaveLength(1);
 });
 
-test('rotas fixas: palestras da mais recente, pilares na ordem do índice, whoami', async () => {
+test('rotas fixas: pilares na ordem do índice, whoami', async () => {
   const { pede } = apiDeTeste();
-  expect((await (await pede('/api/v1/palestras')).json()).dados.map((p: { titulo: string }) => p.titulo)).toEqual(['Recente', 'Antiga']);
   expect((await (await pede('/api/v1/pilares')).json()).dados.map((p: { chave: string }) => p.chave)).toEqual(['agentes', 'reflexoes']);
   expect((await (await pede('/api/v1/whoami')).json()).apelido).toBe('Dan');
   // Barra no fim ou segmento a mais não é rota.

@@ -51,17 +51,4 @@ const textos = defineCollection({
     .refine(regaCoerente, { path: ['regado'], message: '"regado" precisa ser a data da última linha regou, podou ou merge do "historico" (ou igual a "plantado", se não houver nenhuma).' })),
 });
 
-const palestras = defineCollection({
-  loader: glob({ pattern: '**/*.{md,yaml,json}', base: './src/content/palestras' }),
-  schema: z.object({
-    titulo: z.string(),
-    evento: z.string(),
-    local: z.string(),
-    data: z.coerce.date(),
-    idioma: z.enum(['pt', 'es', 'en']),
-    slides: z.url().optional(),
-    video: z.url().optional(),
-  }),
-});
-
-export const collections = { textos, palestras };
+export const collections = { textos };

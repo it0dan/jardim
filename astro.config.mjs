@@ -38,7 +38,7 @@ export default defineConfig({
     processor: satteri({
       mdastPlugins: [autoria({
         pasta: PASTA_NOTAS,
-        rotulo: (idioma) => useTraducoes(/** @type {'pt'|'es'} */ (idioma))('autoria.ia'),
+        rotulo: (idioma) => useTraducoes(/** @type {'pt'|'es'} */ (idioma))('autoria.rotulo'),
         urlExplica: (idioma) => `${rota('jardim', /** @type {'pt'|'es'} */ (idioma))}#autoria`,
       }), conexoes({
         dev,

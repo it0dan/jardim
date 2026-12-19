@@ -107,7 +107,7 @@ test('tools/list: exatamente as 6 ferramentas documentadas, todas somente leitur
   const lista = validaProtocolo(ListToolsResultSchema, (await r.json()).result);
 
   expect(lista.tools.map((t) => t.name)).toEqual([
-    'buscar_notas', 'ler_nota', 'conexoes_da_nota', 'listar_pilares', 'listar_palestras', 'quem_sou',
+    'buscar_notas', 'ler_nota', 'conexoes_da_nota', 'listar_pilares', 'quem_sou',
   ]);
 
   // Snapshot exato de títulos, descrições e anotações: qualquer alteração em descrição (MCP-T2) aparece na revisão.
@@ -135,11 +135,6 @@ test('tools/list: exatamente as 6 ferramentas documentadas, todas somente leitur
     listar_pilares: {
       title: 'Listar pilares',
       description: 'Lista os pilares temáticos do jardim, o galho de cada um (raiz, tronco ou broto) e a contagem de notas públicas em pt e es. / Lista los pilares temáticos y el conteo de notas públicas.',
-      annotations: ANOTACOES_LEITURA,
-    },
-    listar_palestras: {
-      title: 'Listar palestras',
-      description: 'Lista as palestras (charlas) públicas, da mais recente para a mais antiga, com evento, local, data, idioma e links opcionais de slides e vídeo.',
       annotations: ANOTACOES_LEITURA,
     },
     quem_sou: {
@@ -202,13 +197,11 @@ test('cada ferramenta, no índice real do build e no de teste, valida no outputS
         );
       }
     }
-    await validaChamada('listar_palestras');
-    await validaChamada('listar_palestras', { idioma: 'pt' });
     expect((await validaChamada('quem_sou')).apelido).toBe('Dan');
   }
 });
 
-test('buscar_notas, ler_nota, conexoes_da_nota e listar_palestras seguem exatamente as regras do núcleo', async () => {
+test('buscar_notas, ler_nota e conexoes_da_nota seguem exatamente as regras do núcleo', async () => {
   const { chama } = servidorDeTeste();
   const dados = async (nome: string, args: Record<string, unknown> = {}) =>
     ((await (await chama(nome, args)).json()).result.structuredContent as Record<string, any>);
@@ -244,10 +237,6 @@ test('buscar_notas, ler_nota, conexoes_da_nota e listar_palestras seguem exatame
     expect(r.result.isError).toBe(true);
     expect(r.result.content).toEqual([{ type: 'text', text: NAO_ENCONTRADA }]);
   }
-
-  // Palestras da mais recente para a mais antiga e filtráveis por idioma.
-  expect((await dados('listar_palestras')).dados.map((p: any) => p.titulo)).toEqual(['Recente', 'Antiga']);
-  expect((await dados('listar_palestras', { idioma: 'es' })).dados.map((p: any) => p.titulo)).toEqual(['Recente']);
 });
 
 test('protocolo 2026-07-28 estrito: recusa legado 2025-11-25 (-32022), divergência de cabeçalhos (-32020) e métodos desconhecidos (-32601)', async () => {
@@ -385,7 +374,6 @@ test('entrada estrita nas ferramentas: chaves e valores inválidos nunca são ec
     ['ler_nota', { idioma: 'pt', slug: 'Slug_Invalido_XYZ' }],
     ['conexoes_da_nota', { idioma: 'pt', slug: '../segredo-xyz' }],
     ['listar_pilares', { extra_secreto_xyz: 1 }],
-    ['listar_palestras', { idioma: 'fr' }],
     ['quem_sou', { extra_secreto_xyz: true }],
     ['ferramenta_secreta_xyz', {}],
   ];

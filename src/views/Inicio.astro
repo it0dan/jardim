@@ -32,7 +32,7 @@ const compilado = new Date();
 const fmtLogin = (opcoes: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', { ...opcoes, timeZone: 'America/Sao_Paulo' }).format(compilado).replace(',', '');
 const loginDia = fmtLogin({ weekday: 'short', month: 'short', day: '2-digit' });
 const loginHora = fmtLogin({ hour: '2-digit', minute: '2-digit', hour12: false });
-/** Rótulo do jardim de uma rota ("whoami --jardineiro"), o mesmo do menu. */
+/** Rótulo do jardim de uma rota ("ls textos/"), o mesmo do menu. */
 const rotulo = (chave: 'sobre' | 'textos' | 'history' | 'contato') => `${nomesRotas[chave][idioma].cmd} ${nomesRotas[chave][idioma].arg}`.trim();
 const mapa = pastasDoJardim.map((chave) => ({
   nome: nomesRotas[chave][idioma].jardim,

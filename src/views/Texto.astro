@@ -11,11 +11,13 @@ import { rota, rotaTextos } from '@/i18n/rotas';
 import { pilares, useTraducoes } from '@/i18n/ui';
 import MetaNota from '@/components/jardim/MetaNota.astro';
 import CitadoPor from '@/components/jardim/CitadoPor.astro';
+import Legenda from '@/components/jardim/Legenda.astro';
 import AudioNota from '@/components/jardim/AudioNota.astro';
 import { alternativasDo, citadoPor, galhoDo, idiomaDo, slugDo, urlDo, vizinhosDo, type Texto } from '@/lib/textos';
 import JsonLd from '@/components/JsonLd.astro';
 import { indicePublico } from '@/lib/indice-publico';
 import { artigo } from '@/lib/jsonld';
+import { temTrechoDaIa } from '@/lib/jardim/autoria.mjs';
 import { urlMd } from '@/lib/saidas';
 
 interface Props { texto: Texto }
@@ -73,7 +75,8 @@ const publica = indice.notas.find((n) => n.idioma === idioma && n.slug === slug)
         {publica?.audio && <AudioNota idioma={idioma} slug={slug} titulo={texto.data.titulo} audio={publica.audio} />}
     </header>
 
-    <div class="artigo prosa" data-pagefind-body data-pagefind-meta={`title:${texto.data.titulo}`}>
+    <div class="artigo legenda-da-nota"><Legenda idioma={idioma} ia={temTrechoDaIa(texto.body)} /></div>
+    <div class="artigo prosa trecho-dan" data-pagefind-body data-pagefind-meta={`title:${texto.data.titulo}`}>
       <Content />
     </div>
 
@@ -109,13 +112,15 @@ const publica = indice.notas.find((n) => n.idioma === idioma && n.slug === slug)
   .meta { display: flex; flex-wrap: wrap; gap: var(--espaco-3xs) var(--espaco-2xs); font-size: var(--passo--1); color: var(--ink-muted); }
   .etiquetas { display: flex; gap: var(--espaco-2xs); flex-wrap: wrap; margin-block-start: var(--espaco-s); }
 
-  .prosa { font-size: var(--passo-0); line-height: 1.75; @media (width >= 64rem) { margin-block-start: var(--espaco-l); } }
+  .legenda-da-nota { margin-block: var(--espaco-m) var(--espaco-s); @media (width >= 64rem) { margin-block-start: var(--espaco-l); } }
+  .prosa { font-size: var(--passo-0); line-height: 1.75; }
+  .prosa > :global(h2:first-child) { margin-block-start: 0; }
   .prosa > :global(* + *) { margin-block-start: var(--espaco-s); }
   .prosa :global(h2) { font-size: var(--passo-3); margin-block-start: var(--espaco-xl); }
   .prosa :global(h3) { font-size: var(--passo-2); margin-block-start: var(--espaco-l); }
   .prosa :global(:is(h2, h3) + *) { margin-block-start: var(--espaco-xs); }
   .prosa :global(blockquote) {
-    padding: var(--espaco-s) var(--espaco-m); border-inline-start: 4px solid var(--leaf);
+    padding: var(--espaco-s) var(--espaco-m); border-inline-start: 4px solid var(--autoria-dan);
     background: var(--surface); border-radius: 0 var(--radius-cartao) var(--radius-cartao) 0;
     font-family: var(--font-titulo); font-size: var(--passo-2); line-height: 1.3; color: var(--ink);
   }

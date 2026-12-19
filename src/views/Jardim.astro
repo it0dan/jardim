@@ -6,6 +6,7 @@
  */
 import Base from '@/layouts/Base.astro';
 import Prompt from '@/components/Prompt.astro';
+import Legenda from '@/components/jardim/Legenda.astro';
 import type { Idioma } from '@/i18n/config';
 import { alternativasDe, pastasDoJardim, rota, rotaTextos } from '@/i18n/rotas';
 import { estagios, galhos, gestos, nomesRotas, pilares, pilaresDo, useTraducoes, type Estagio } from '@/i18n/ui';
@@ -113,9 +114,13 @@ const ordemEstagios = Object.keys(estagios) as Estagio[];
       <h2 id="autoria">{t('jardim.autoria.titulo')}</h2>
       <p>{t('jardim.autoria.texto')}</p>
       {/* O mesmo HTML que o plugin `autoria` gera para `> [!ia]` numa nota. */}
-      <div class="trecho-ia" role="note">
-        <p class="trecho-ia__rotulo">{t('autoria.ia')}</p>
-        <p>{t('jardim.autoria.exemplo')}</p>
+      <Legenda idioma={idioma} ia />
+      <div class="trecho-dan">
+        <p>{t('jardim.autoria.exemploDan')}</p>
+        <div class="trecho-ia" role="note">
+          <p class="trecho-ia__rotulo">{t('autoria.rotulo')}</p>
+          <p>{t('jardim.autoria.exemplo')}</p>
+        </div>
       </div>
     </section>
 
@@ -140,6 +145,8 @@ const ordemEstagios = Object.keys(estagios) as Estagio[];
   .manual > :global(* + *) { margin-block-start: var(--espaco-s); }
   .manual section { margin-block-start: var(--espaco-l); }
   .manual section > * + * { margin-block-start: var(--espaco-xs); }
+  .manual .trecho-dan > * + * { margin-block-start: var(--espaco-xs); }
+  .manual section > :global(.legenda), .manual section > .trecho-dan { margin-block-start: var(--espaco-s); }
   .manual h2 { font-size: var(--passo-2); }
   .manual ul { padding-inline-start: var(--espaco-m); }
   .manual li + li { margin-block-start: var(--espaco-3xs); }

@@ -59,8 +59,8 @@ test('tema escolhido persiste entre páginas', async ({ page }) => {
 test('menu do topo: só o comando, com o rótulo do jardim na dica (pt e es)', async ({ page }, info) => {
   test.skip(info.project.name === 'celular', 'menu do topo é do tablet em diante');
   const casos = [
-    { url: '/pt/', rotulo: 'Navegação principal', dicas: ['whoami --jardineiro', 'ls canteiro/', 'git log', 'ping polen'], textos: '/pt/textos/' },
-    { url: '/es/', rotulo: 'Navegación principal', dicas: ['whoami --jardinero', 'ls cantero/', 'git log', 'ping polen'], textos: '/es/textos/' },
+    { url: '/pt/', rotulo: 'Navegação principal', dicas: ['whoami', 'ls textos/', 'git log', 'ping dan'], textos: '/pt/textos/' },
+    { url: '/es/', rotulo: 'Navegación principal', dicas: ['whoami', 'ls textos/', 'git log', 'ping dan'], textos: '/es/textos/' },
   ];
   for (const c of casos) {
     await page.goto(c.url);

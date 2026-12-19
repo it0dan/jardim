@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { historicoDe, ordemDoJardim, porPlantado, regaCoerente } from '../src/lib/jardim/notas.mjs';
-import { autoria, marcarAutoriaMd } from '../src/lib/jardim/autoria.mjs';
+import { autoria, marcarAutoriaMd, temTrechoDaIa } from '../src/lib/jardim/autoria.mjs';
 import { conexoes, resolverConexoesMd } from '../src/lib/jardim/conexoes.mjs';
 import { useTraducoes } from '../src/i18n/ui';
 
@@ -63,6 +63,8 @@ test('autoria: `[!ia]` marca o trecho da IA; marca desconhecida para o build; ci
   expect(roda('[!ia]\nTexto da IA.').children[1].children).toEqual([{ type: 'text', value: 'Texto da IA.' }]);
   expect(roda('Frase do Dan sobre [!ia].')).toBeUndefined();
   expect(() => roda('[!iaa]\nTexto da IA.')).toThrow('marca desconhecida');
+  expect(temTrechoDaIa('Texto.\n\n> [!ia]\n> Da IA.')).toBe(true);
+  expect(temTrechoDaIa('Falo de `[!ia]` no meio.')).toBe(false);
   expect(marcarAutoriaMd('> [!IA]\n> Texto.\n\n> Outra.', 'escrito por IA')).toBe('> **Escrito por IA:**\n> Texto.\n\n> Outra.');
 });
 

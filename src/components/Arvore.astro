@@ -50,7 +50,11 @@ percorre(itens, '', 0);
     text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em;
     text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
   }
-  @media (pointer: coarse) { .arvore__linha { line-height: 2.2; } }
+  @media (pointer: coarse) {
+    .arvore__linha { line-height: 2.2; }
+    /* Nome curto (dan/) também tem largura de toque. */
+    .arvore__linha > a { display: inline-block; min-inline-size: var(--alvo); }
+  }
   @media (hover: hover) { a:hover { text-decoration-color: var(--leaf); } }
   a[aria-current='page'] { color: var(--accent); }
   .arvore__folha { inline-size: 9px; block-size: 9px; margin-inline-start: 6px; vertical-align: 0.05em; }

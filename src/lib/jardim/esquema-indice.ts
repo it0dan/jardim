@@ -61,16 +61,6 @@ export const PilarPublico = z.strictObject({
   notas: PorIdioma(z.number().int().nonnegative()),
 });
 
-export const PalestraPublica = z.strictObject({
-  titulo: z.string(),
-  evento: z.string(),
-  local: z.string(),
-  data: Data,
-  idioma: z.enum(['pt', 'es', 'en']),
-  slides: Url.optional(),
-  video: Url.optional(),
-});
-
 export const Whoami = z.strictObject({
   nome: z.string(),
   apelido: z.string(),
@@ -98,7 +88,6 @@ export const IndicePublico = z.strictObject({
   whoami: Whoami,
   pilares: z.array(PilarPublico),
   notas: z.array(NotaPublica),
-  palestras: z.array(PalestraPublica),
 });
 
 export type NotaPublica = z.infer<typeof NotaPublica>;

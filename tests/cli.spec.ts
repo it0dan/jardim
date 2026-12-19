@@ -59,23 +59,23 @@ function todosMjs(pasta: string): string[] {
   });
 }
 
-test('comandos em pt e es (humano e --json): whoami, tree, ls, cat, grep, log, man jardim, help e version', async () => {
+test('comandos em pt e es (humano e --json): whoami, tree, ls, cat, grep, man jardim, help e version', async () => {
   const { roda } = cliEmMemoria();
 
   // version e help (pt e es).
   expect(await roda(['--version'])).toEqual({ codigo: 0, stdout: '@daniloamaral/arq 0.1.0\n', stderr: '' });
   expect(JSON.parse((await roda(['-v', '--json'])).stdout)).toEqual({ nome: '@daniloamaral/arq', versao: '0.1.0' });
   expect((await roda(['--help'])).stdout).toContain('arq whoami');
-  expect((await roda(['--help', '--lang', 'es'])).stdout).toContain('arq whoami --jardinero');
+  expect((await roda(['--help', '--lang', 'es'])).stdout).toContain('arq whoami');
 
   // whoami (pt e es, texto e --json).
   const whoPt = await roda(['whoami']);
   expect(whoPt.codigo).toBe(0);
-  expect(whoPt.stdout).toContain('$ whoami --jardineiro');
+  expect(whoPt.stdout).toContain('$ whoami\n');
   expect(whoPt.stdout).toContain('Danilo Amaral (Dan)');
   expect(whoPt.stdout).toContain('Bio pt.');
   const whoEs = await roda(['whoami', '--lang', 'es']);
-  expect(whoEs.stdout).toContain('$ whoami --jardinero');
+  expect(whoEs.stdout).toContain('$ whoami\n');
   expect(whoEs.stdout).toContain('Bio es.');
   expect(JSON.parse((await roda(['whoami', '--json'])).stdout).apelido).toBe('Dan');
 
@@ -92,17 +92,17 @@ test('comandos em pt e es (humano e --json): whoami, tree, ls, cat, grep, log, m
   // ls: sem filtro, por pilar (com e sem barra final), por galho e vazio.
   const lsPt = await roda(['ls']);
   expect(lsPt.codigo).toBe(0);
-  expect(lsPt.stdout).toContain('$ ls canteiro/');
+  expect(lsPt.stdout).toContain('$ ls textos/');
   expect(lsPt.stdout).toContain('etica-dos-agentes — Ética dos agentes');
   expect(lsPt.stdout).not.toContain('etica-de-los-agentes');
 
   const lsEs = await roda(['--lang', 'es', 'ls']);
-  expect(lsEs.stdout).toContain('$ ls cantero/');
+  expect(lsEs.stdout).toContain('$ ls textos/');
   expect(lsEs.stdout).toContain('[plántula]');
   expect(lsEs.stdout).toContain('etica-de-los-agentes — Ética de los agentes');
 
   const lsPilar = await roda(['ls', 'reflexoes/']);
-  expect(lsPilar.stdout).toContain('$ ls canteiro/broto/reflexoes/');
+  expect(lsPilar.stdout).toContain('$ ls textos/broto/reflexoes/');
   expect(lsPilar.stdout).toContain('so-no-corpo');
   expect(lsPilar.stdout).not.toContain('raiz-funda');
 
@@ -126,7 +126,7 @@ test('comandos em pt e es (humano e --json): whoami, tree, ls, cat, grep, log, m
   // grep: sem acento, vazio no tom da marca e --json.
   const grepPt = await roda(['grep', 'ETICA']);
   expect(grepPt.codigo).toBe(0);
-  expect(grepPt.stdout).toContain('$ grep canteiro/');
+  expect(grepPt.stdout).toContain('$ grep textos/');
   expect(grepPt.stdout).toContain('etica-dos-agentes');
   expect(grepPt.stdout).toContain('so-no-corpo');
   expect((await roda(['grep', 'inexistente-termo'])).stdout).toContain('nenhuma folha encontrada.');
@@ -134,24 +134,18 @@ test('comandos em pt e es (humano e --json): whoami, tree, ls, cat, grep, log, m
     'etica-de-los-agentes',
   ]);
 
-  // log (palestras) e man jardim (offline, pt e es).
-  const logPt = await roda(['log']);
-  expect(logPt.codigo).toBe(0);
-  expect(logPt.stdout).toContain('$ git log --colheita');
-  expect(logPt.stdout).toContain('Recente — Evento B');
-  expect((await roda(['log', '--lang', 'es'])).stdout).toContain('$ git log --cosecha');
-
+  // man jardim (offline, pt e es).
   const manPt = await roda(['man', 'jardim']);
   expect(manPt.codigo).toBe(0);
-  expect(manPt.stdout).toContain('jardineiro/');
-  expect(manPt.stdout).toContain('canteiro/');
+  expect(manPt.stdout).toContain('dan/');
+  expect(manPt.stdout).toContain('textos/');
   expect(manPt.stdout).toContain('semente');
   const manEs = await roda(['man', 'jardín', '--lang', 'es']);
   expect(manEs.codigo).toBe(0);
-  expect(manEs.stdout).toContain('jardinero/');
-  expect(manEs.stdout).toContain('cantero/');
+  expect(manEs.stdout).toContain('contacto/');
+  expect(manEs.stdout).toContain('textos/');
   expect(manEs.stdout).toContain('semilla');
-  expect(JSON.parse((await roda(['man', 'jardim', '--json'])).stdout).pastas).toHaveLength(4);
+  expect(JSON.parse((await roda(['man', 'jardim', '--json'])).stdout).pastas).toHaveLength(3);
 });
 
 test('ls percorre todas as páginas seguindo paginacao.proximo quando há mais de 50 notas', async () => {
@@ -163,39 +157,34 @@ test('ls percorre todas as páginas seguindo paginacao.proximo quando há mais d
   expect(JSON.parse(res.stdout).dados).toHaveLength(65);
 });
 
-test('comandos do jardim como o site mostra: pastas jardineiro/, canteiro/, colheita/ e polen/ (pt e es)', async () => {
+test('comandos do jardim como o site mostra: pastas dan/, textos/ e contato/ (pt e es)', async () => {
   const { roda } = cliEmMemoria();
   const ajuda = (await roda(['--help'])).stdout;
-  for (const t of ['arq whoami --jardineiro', 'arq ls canteiro/', 'arq git log --colheita', 'arq ping polen', 'arq man jardim']) expect(ajuda).toContain(t);
+  for (const t of ['arq whoami', 'arq ls textos/', 'arq ping dan', 'arq man jardim']) expect(ajuda).toContain(t);
   const ayuda = (await roda(['--help', '--lang', 'es'])).stdout;
-  for (const t of ['arq whoami --jardinero', 'arq ls cantero/', 'arq git log --cosecha', 'arq ping polen', 'arq man jardín']) expect(ayuda).toContain(t);
+  for (const t of ['arq whoami', 'arq ls textos/', 'arq ping dan', 'arq man jardín']) expect(ayuda).toContain(t);
 
-  // jardineiro/
-  expect((await roda(['whoami', '--jardineiro'])).stdout).toContain('Danilo Amaral (Dan)');
-  expect((await roda(['whoami', '--jardinero', '--lang', 'es'])).stdout).toContain('$ whoami --jardinero');
-  // canteiro/: caminho da árvore aceito e mostrado inteiro.
-  expect((await roda(['ls', 'canteiro/'])).stdout).toBe((await roda(['ls'])).stdout);
-  const agentes = await roda(['ls', 'canteiro/raiz/agentes/']);
-  expect(agentes.stdout).toContain('$ ls canteiro/raiz/agentes/');
+  // dan/
+  expect((await roda(['whoami'])).stdout).toContain('Danilo Amaral (Dan)');
+  expect((await roda(['whoami', '--lang', 'es'])).stdout).toContain('$ whoami\n');
+  // textos/: caminho inteiro aceito e mostrado inteiro.
+  expect((await roda(['ls', 'textos/'])).stdout).toBe((await roda(['ls'])).stdout);
+  const agentes = await roda(['ls', 'textos/raiz/agentes/']);
+  expect(agentes.stdout).toContain('$ ls textos/raiz/agentes/');
   expect(agentes.stdout).toBe((await roda(['ls', 'agentes'])).stdout);
-  expect((await roda(['ls', 'cantero/broto/', '--lang', 'es'])).stdout).toContain('$ ls cantero/broto/');
-  expect((await roda(['cat', 'canteiro/raiz-funda.md'])).stdout).toBe((await roda(['cat', 'raiz-funda'])).stdout);
-  expect((await roda(['grep', 'etica', 'canteiro/', '--json'])).stdout).toBe((await roda(['grep', 'etica', '--json'])).stdout);
-  // colheita/
-  const colheita = await roda(['git', 'log', '--colheita']);
-  expect(colheita.stdout).toContain('$ git log --colheita');
-  expect(colheita.stdout).toBe((await roda(['log'])).stdout);
-  expect((await roda(['git', 'log', '--cosecha', '--lang', 'es'])).stdout).toContain('$ git log --cosecha');
-  // polen/
-  const polen = await roda(['ping', 'polen']);
-  expect(polen.codigo).toBe(0);
-  expect(polen.stdout).toContain('$ ping polen');
-  expect(polen.stdout).toContain('contato: https://daniloamaral.me/pt/contato/');
-  expect((await roda(['ping', 'polen', '--lang', 'es'])).stdout).toContain('contacto: https://daniloamaral.me/es/contacto/');
-  expect(JSON.parse((await roda(['ping', 'polen', '--json'])).stdout)).toEqual({ contato: 'https://daniloamaral.me/pt/contato/', links: [] });
+  expect((await roda(['ls', 'textos/broto/', '--lang', 'es'])).stdout).toContain('$ ls textos/broto/');
+  expect((await roda(['cat', 'textos/raiz-funda.md'])).stdout).toBe((await roda(['cat', 'raiz-funda'])).stdout);
+  expect((await roda(['grep', 'etica', 'textos/', '--json'])).stdout).toBe((await roda(['grep', 'etica', '--json'])).stdout);
+  // contato/
+  const ping = await roda(['ping', 'dan']);
+  expect(ping.codigo).toBe(0);
+  expect(ping.stdout).toContain('$ ping dan');
+  expect(ping.stdout).toContain('contato: https://daniloamaral.me/pt/contato/');
+  expect((await roda(['ping', 'dan', '--lang', 'es'])).stdout).toContain('contacto: https://daniloamaral.me/es/contacto/');
+  expect(JSON.parse((await roda(['ping', 'dan', '--json'])).stdout)).toEqual({ contato: 'https://daniloamaral.me/pt/contato/', links: [] });
 
-  // Marca de pasta fora do lugar, comando git que não é log e ping para outro alvo: erro de uso, sem eco.
-  for (const argv of [['ls', '--colheita'], ['whoami', '--colheita'], ['git', 'status'], ['ping', 'sonda-xyz'], ['ls', 'canteiro/sonda-xyz/']]) {
+  // Opção ou comando que não existe e ping para outro alvo: erro de uso, sem eco.
+  for (const argv of [['ls', '--colheita'], ['log'], ['git', 'log'], ['ping', 'sonda-xyz'], ['ls', 'textos/sonda-xyz/']]) {
     const r = await roda(argv);
     expect(r.codigo, argv.join(' ')).toBe(2);
     expect(r.stderr + r.stdout, argv.join(' ')).not.toContain('sonda-xyz');
@@ -391,7 +380,7 @@ test('binário real cli/bin/arq.mjs contra o servidor HTTP real com o índice do
     expect(await exec('ls', '--lang', 'es')).toContain('toda-arquitectura-es-una-decision');
     expect(await exec('cat', 'man-mcp')).toContain('# O que é MCP, explicado do zero');
     expect(JSON.parse(await exec('grep', 'arquitetura', '--json')).dados.length).toBeGreaterThan(0);
-    expect(await exec('man', 'jardim')).toContain('jardineiro/');
+    expect(await exec('man', 'jardim')).toContain('dan/');
   } finally {
     await new Promise<void>((resolve) => srv.close(() => resolve()));
   }

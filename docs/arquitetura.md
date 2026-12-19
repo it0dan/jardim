@@ -16,7 +16,7 @@ A ideia que segura todo o resto cabe numa frase: **o servidor só conhece o que 
 ## Glossário curto
 
 - **Build:** a etapa que transforma as notas em Markdown em site pronto (`pnpm build`). Roda antes do deploy, nunca no servidor.
-- **Índice público (`jardim.v1.json`):** arquivo JSON gerado no build com todas as notas publicadas, pilares, palestras e o `whoami`. É a única fonte de dados da API, do MCP e da CLI ([ADR 0005](adr/0005-indice-publico-como-unica-fonte.md)).
+- **Índice público (`jardim.v1.json`):** arquivo JSON gerado no build com todas as notas publicadas, pilares e o `whoami`. É a única fonte de dados da API, do MCP e da CLI ([ADR 0005](adr/0005-indice-publico-como-unica-fonte.md)).
 - **Borda:** a Cloudflare, que fica entre a internet e a minha VM. Absorve tráfego, aplica rate limit e cache.
 - **Origem:** a VM onde rodam o Caddy (servidor web) e o processo da API/MCP.
 - **Túnel:** conexão que a VM abre *para fora*, até a Cloudflare (`cloudflared`). O tráfego volta por ela; a VM não precisa de porta de entrada aberta ([ADR 0003](adr/0003-tunel-sem-porta-de-entrada.md)).
@@ -166,7 +166,7 @@ A fronteira **F5** é a mais importante do desenho. Antes dela existe nota priva
 
 | Classe | O que é | Onde pode existir |
 |---|---|---|
-| Público | nota com `publicar: true`, palestras, bio | build, servidor, CDN, clientes |
+| Público | nota com `publicar: true`, bio | build, servidor, CDN, clientes |
 | Privado | nota com `publicar: false` | só no repositório e no `pnpm dev` |
 | Segredo | chaves, tokens, credenciais | só no cofre do provedor (GitHub, Cloudflare) ou numa variável de ambiente local. Nunca no repositório, na imagem ou em log |
 

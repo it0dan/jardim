@@ -21,7 +21,6 @@ export const desenhos = {
   inicio: '<rect x="5" y="9" width="38" height="30" rx="5"/><path d="M13 19 L19 24 L13 29"/><line x1="23" y1="30" x2="33" y2="30"/>',
   textos: livro, // o mesmo livro do pilar leituras
   history: '<path d="M14 5 V10"/><circle cx="14" cy="14" r="4"/><path d="M14 18 V30"/><circle cx="14" cy="34" r="4"/><path d="M14 38 V43"/><path d="M14 27 Q25 27 30 20"/><path d="M30 20 Q31 10 42 9 Q41 19 30 20 Z"/>',
-  palestras: '<rect x="17" y="5" width="14" height="23" rx="7"/><path d="M10 22 Q10 35 24 35 Q38 35 38 22"/><line x1="24" y1="35" x2="24" y2="43"/><path d="M24 43 Q20 43 16 44"/><path d="M24 43 Q28 43 32 44"/>',
   sobre: '<circle cx="24" cy="16" r="8"/><path d="M9 42 Q9 28 24 28 Q39 28 39 42"/>',
   contato: '<path d="M6 12 H42 V36 H6 Z"/><path d="M6 12 L24 26 L42 12"/>',
   menu: '<line x1="10" y1="8" x2="10" y2="40"/><path d="M10 16 H22"/><path d="M10 28 H22"/><path d="M10 40 H22"/><line x1="28" y1="16" x2="40" y2="16"/><line x1="28" y1="28" x2="38" y2="28"/><line x1="28" y1="40" x2="34" y2="40"/>',

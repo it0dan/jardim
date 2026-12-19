@@ -1,0 +1,38 @@
+---
+/**
+ * Legenda de autoria, como a de um desenho de arquitetura: cor, traço e tipo de quem escreveu.
+ * Dan é marrom com traço cheio; a IA é verde com traço tracejado (nunca só a cor: WCAG 1.4.1).
+ * `ia` só quando a nota tem trecho escrito por IA: legenda não mostra o que não está no desenho.
+ */
+import type { Idioma } from '@/i18n/config';
+import { useTraducoes } from '@/i18n/ui';
+
+interface Props { idioma: Idioma; ia?: boolean }
+const { idioma, ia = false } = Astro.props;
+const t = useTraducoes(idioma);
+const itens = (['dan', ...(ia ? ['ia'] as const : [])] as const);
+---
+<aside class="legenda" aria-label={t('autoria.legendaRotulo')}>
+  <p class="legenda__titulo mono" aria-hidden="true">{t('autoria.legenda')}</p>
+  <ul role="list">
+    {itens.map((autor) => (
+      <li>
+        <span class:list={['legenda__amostra', `legenda__amostra--${autor}`]} aria-hidden="true"></span>
+        <span><strong>{t(`autoria.${autor}.nome`)}</strong> <span class="mono legenda__tipo">[{t(`autoria.${autor}.tipo`)}]</span><br />{t(`autoria.${autor}.texto`)}</span>
+      </li>
+    ))}
+  </ul>
+</aside>
+
+<style>
+  .legenda { position: relative; padding: var(--espaco-s); border: 1px solid var(--line); border-radius: var(--radius-bloco); font-size: var(--passo--1); line-height: 1.5; }
+  .legenda__titulo { position: absolute; inset-block-start: 0; inset-inline-start: var(--espaco-xs); translate: 0 -50%; padding-inline: 0.5em; background: var(--bg); color: var(--ink-muted); }
+  .legenda ul { display: grid; gap: var(--espaco-2xs) var(--espaco-m); margin: 0; padding: 0; }
+  @media (width >= 40rem) { .legenda ul { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); } }
+  .legenda li { display: grid; grid-template-columns: auto 1fr; gap: var(--espaco-xs); }
+  .legenda li + li { margin: 0; }
+  .legenda__tipo { color: var(--ink-muted); }
+  .legenda__amostra { inline-size: 1.75rem; block-size: 1.25rem; margin-block-start: 0.1rem; border-radius: var(--radius-bloco); }
+  .legenda__amostra--dan { background: var(--autoria-dan-fundo); border-inline-start: 4px solid var(--autoria-dan); }
+  .legenda__amostra--ia { background: var(--autoria-ia-fundo); border: 2px dashed var(--autoria-ia); }
+</style>

@@ -9,19 +9,18 @@ Somente leitura, sem credenciais, zero dependências, em português (`pt`, padr�
 Os comandos são os mesmos que o site mostra nas pastas do jardim:
 
 ```sh
-arq whoami --jardineiro          # jardineiro/: quem planta
-arq ls canteiro/                 # canteiro/: as notas, regadas por último primeiro
-arq ls canteiro/raiz/agentes/    # um galho (raiz, tronco, broto) ou um pilar
-arq git log --colheita           # colheita/: palestras e eventos
-arq ping polen                   # polen/: contato
+arq whoami                       # dan/: quem cuida do jardim
+arq ls textos/                   # textos/: as notas, regadas por último primeiro
+arq ls textos/raiz/agentes/      # uma parte (raiz, tronco, broto) ou um pilar
+arq ping dan                     # contato/: para trocar uma ideia
 
-arq tree                         # galhos e pilares, com quantas notas há em cada um
+arq tree                         # partes e pilares, com quantas notas há em cada um
 arq cat man-mcp                  # uma nota em Markdown, com conexões e "citado por"
 arq grep arquitetura             # busca em título, descrição, etiquetas e corpo
-arq man jardim                   # o manual: pastas, galhos, estágios e datas
+arq man jardim                   # o manual: pastas, partes, estágios e datas
 ```
 
-Atalhos: `arq whoami`, `arq ls agentes`, `arq cat canteiro/man-mcp.md` e `arq log` também valem. Em espanhol (`--lang es`): `--jardinero`, `cantero/`, `--cosecha` e `man jardín`.
+Atalhos: `arq ls agentes` e `arq cat textos/man-mcp.md` também valem. Em espanhol (`--lang es`), `man jardín`.
 
 ## Opções
 

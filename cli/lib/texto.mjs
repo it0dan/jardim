@@ -23,10 +23,8 @@ const ESTAGIOS = {
 
 const MENSAGENS = {
   pt: {
-    jardineiro: '--jardineiro',
-    canteiro: 'canteiro/',
-    colheita: '--colheita',
-    polen: 'o que leva as ideias adiante.',
+    textos: 'textos/',
+    ping: 'bora trocar uma ideia.',
     contato: 'contato',
     vazioLista: 'nenhuma muda aqui ainda.',
     vazioBusca: 'nenhuma folha encontrada.',
@@ -50,10 +48,8 @@ const MENSAGENS = {
     erroManual: 'man: tópico desconhecido. tente: arq man jardim',
   },
   es: {
-    jardineiro: '--jardinero',
-    canteiro: 'cantero/',
-    colheita: '--cosecha',
-    polen: 'lo que lleva las ideas más lejos.',
+    textos: 'textos/',
+    ping: 'conversemos.',
     contato: 'contacto',
     vazioLista: 'todavía no hay plántulas aquí.',
     vazioBusca: 'ninguna hoja encontrada.',
@@ -137,7 +133,7 @@ export function nomeEstagio(estagio, idioma) {
 export function formataWhoami(w, idioma) {
   const info = w.textos?.[idioma] ?? w.textos?.pt ?? {};
   const linhas = [
-    `$ whoami ${msg(idioma, 'jardineiro')}`,
+    '$ whoami',
     `${limpaTerminal(w.nome)} (${limpaTerminal(w.apelido)})`,
     limpaTerminal(info.profissao),
     '',
@@ -234,34 +230,15 @@ export function formataNota(n, idioma) {
 }
 
 /**
- * @param {Array<Record<string, any>>} palestras
- * @param {'pt' | 'es'} idioma
- */
-export function formataPalestras(palestras, idioma) {
-  const cabecalho = `$ git log ${msg(idioma, 'colheita')}`;
-  if (palestras.length === 0) return `${cabecalho}\n${msg(idioma, 'vazioLista')}\n`;
-  const linhas = [cabecalho];
-  for (const p of palestras) {
-    const base = `${limpaTerminal(p.data)}  [${limpaTerminal(p.idioma)}]  ${limpaTerminal(p.titulo)} — ${limpaTerminal(p.evento)} (${limpaTerminal(p.local)})`;
-    const extras = [
-      ...(p.slides ? [`slides: ${limpaTerminal(p.slides)}`] : []),
-      ...(p.video ? [`video: ${limpaTerminal(p.video)}`] : []),
-    ];
-    linhas.push(extras.length ? `${base} · ${extras.join(' · ')}` : base);
-  }
-  return `${linhas.join('\n')}\n`;
-}
-
-/**
- * `ping polen`: o que leva as ideias adiante (contato). A página de contato e, quando houver,
+ * `ping dan`: contato. A página de contato e, quando houver,
  * os links públicos do `whoami`.
  * @param {{ contato: string; links: Array<Record<string, any>> }} dados
  * @param {'pt' | 'es'} idioma
  */
-export function formataPolen(dados, idioma) {
+export function formataPing(dados, idioma) {
   const linhas = [
-    '$ ping polen',
-    `PING polen (daniloamaral.me): ${msg(idioma, 'polen')}`,
+    '$ ping dan',
+    `PING dan (daniloamaral.me): ${msg(idioma, 'ping')}`,
     `${msg(idioma, 'contato')}: ${limpaTerminal(dados.contato)}`,
   ];
   for (const link of dados.links) linhas.push(`${limpaTerminal(link.rotulo)}: ${limpaTerminal(link.href)}`);

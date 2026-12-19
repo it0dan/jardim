@@ -4,7 +4,8 @@
  *     > [!ia]
  *     > Texto que a IA escreveu e o Dan aprovou.
  *
- * O resto da nota é do Dan (inclusive o que a IA só organizou ou corrigiu) e não leva marca.
+ * O resto da nota é do Dan, inclusive o que a IA revisou ou complementou. No site, cada autoria tem
+ * a sua cor e a nota começa com uma legenda (components/jardim/Legenda.astro).
  * O plugin `autoria` troca a citação por um bloco rotulado no HTML; `marcarAutoriaMd` faz o mesmo no
  * Markdown público (índice, `.md`, llms-full, API e MCP), para a marca não se perder fora do site.
  */
@@ -45,6 +46,11 @@ export function autoria({ rotulo, urlExplica, pasta }) {
       },
     };
   };
+}
+
+/** A nota tem algum trecho escrito por IA? (decide o que a legenda mostra) */
+export function temTrechoDaIa(corpo) {
+  return /^[ \t]*>[ \t]*\[!ia\][ \t]*$/im.test(corpo ?? '');
 }
 
 /** A mesma marca no Markdown público: `> [!ia]` vira `> **Escrito por IA:**`. */

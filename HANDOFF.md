@@ -18,12 +18,12 @@ Os passos 0 a 9 de `spdd/prompt/servidor-jardim.md` estão feitos. Depois deles 
 - Linha do `whoami` (decisão do Dan, 19/12/2026): "Arquitetura de Soluções · Arquitetura Agêntica" (es: "Arquitectura de Soluciones · Arquitectura Agéntica"). O texto está fixo em `tests/jardim.spec.ts`: mudou um, mude o outro.
 - Título (decisão do Dan, 19/12/2026): "Reflexões e conteúdos sobre tecnologia, filosofia e vida." (es: "Reflexiones y contenidos sobre tecnología, filosofía y vida.").
 - Pilares (decisão do Dan, 19/12/2026): raiz = arquitetura, agentes, engenharia; tronco = carreira, liderança, tendências; broto = leituras, filosofia, reflexões. Música, finanças e poesia deixaram de ser pasta e entram em `reflexoes/`. Mudou o `enum` `ChavePilar` do OpenAPI antes de a API ir ao ar, por isso segue v1.
-- **`git log` virou a página de atualizações** (decisão do Dan, 19/12/2026): `/pt/history/` e `/es/history/` (pasta `history/`, comando `git log`), no menu no lugar das palestras. Linhas do campo `historico` da nota (`data`, `gesto`: regou, podou, merge ou fix, `resumo`), mais o plantio automático. `regado` precisa bater com a última linha regou, podou ou merge, senão o build falha (`regaCoerente`). `mv` entra quando a pasta `arquivo/` existir.
+- **`git log` virou a página de atualizações** (decisão do Dan, 19/12/2026): `/pt/history/` e `/es/history/` (pasta `history/`, comando `git log`), no menu. Linhas do campo `historico` da nota (`data`, `gesto`: regou, podou, merge ou fix, `resumo`), mais o plantio automático. `regado` precisa bater com a última linha regou, podou ou merge, senão o build falha (`regaCoerente`). `mv` entra quando a pasta `arquivo/` existir.
 - **Metáfora (decisão do Dan, 19/12/2026): é jardim, não árvore.** Textos, títulos e `man jardim` falam de jardim e das suas três partes (raiz, tronco, broto). "Árvore" só em nome interno de código (`Arvore.astro`, saída do `tree`).
-- **Autoria (19/12/2026, visual aguardando o ok do Dan):** trecho escrito inteiramente por IA vai numa citação `> [!ia]`. Vira um bloco tracejado "escrito por IA" no HTML (`src/lib/jardim/autoria.mjs`, estilo `.trecho-ia`) e `> **Escrito por IA:**` no Markdown público. O que é do Dan, mesmo organizado pela IA, não leva marca. Marca errada (`[!xx]`) para o build.
-- **Em revisão:** nomes das pastas `jardineiro/`, `canteiro/`, `colheita/` e `polen/` (o Dan não está confortável com eles). Estão em `nomesRotas`, `jardim.pastas.*`, CLI e testes.
-- Palestras (`colheita/`) saíram do menu e da home; seguem no mapa `tree`, na paleta e no `man jardim`, agora com `ls colheita/`.
-- **Pendente:** a CLI ainda usa `git log --colheita` para palestras, e API, MCP, CLI e feed não trazem o `historico`. Alinhar antes de pôr o servidor no ar.
+- **Autoria (pedido do Dan, 19/12/2026; visual aguardando o ok dele):** cada autoria tem cor e traço, como num desenho de arquitetura, e toda nota abre com uma legenda (`components/jardim/Legenda.astro`). Dan [pessoa]: fundo marrom e traço cheio, inclusive o que a IA revisou ou complementou. IA [sistema]: fundo verde e caixa tracejada, para o que só ela escreveu. Na nota, o trecho da IA vai em `> [!ia]` (`src/lib/jardim/autoria.mjs`, cores em `styles/base.css`); no Markdown público vira `> **Escrito por IA:**`. Marca errada (`[!xx]`) para o build.
+- **Nomes das pastas (19/12/2026):** `dan/` (`whoami`), `textos/` (`ls textos/`), `history/` (`git log`) e `contato/` (`ping dan`), no site e na CLI. A mistura foi montada pelo Claude a pedido do Dan e aguarda o ok dele. Saíram jardineiro, canteiro, colheita e pólen. O endereço do Sobre segue `/pt/sobre/`.
+- **Palestras saíram do projeto (decisão do Dan, 19/12/2026):** site, índice público, API (`/api/v1/palestras`), MCP (`listar_palestras`), CLI (`git log --colheita`) e testes. Mudou o contrato v1 antes de ir ao ar. Trechos mais antigos deste arquivo e das ADRs que citam palestras são histórico.
+- **Pendente:** CLI, API, MCP e feed não trazem o `historico` (o `git log` da CLI depende disso). Alinhar antes de pôr o servidor no ar.
 - Redes reais em `src/lib/redes.ts` (19/12/2026). O Instagram `@jardimdodan` **ainda não existe**: criar antes de abrir o site ao público.
 - Datas (19/12/2026): `regado` só aparece quando é diferente de `plantado`.
 - "Uma árvore, três partes" (19/12/2026): fica fora da home até raiz, tronco e broto terem uma nota cada; volta sozinha.
@@ -233,7 +233,7 @@ Spec: `spdd/prompt/servidor-jardim.md` (REASONS Canvas). Um passo de Operations 
 - [ ] Revisar a tradução da bio em es (`sobre.lead` e `src/pages/es/sobre-mi.astro`).
 - [ ] Revisar os textos de privacidade e acessibilidade (`privacidade.*` e `acessibilidade.*` em `src/i18n/ui.ts`). São um rascunho, não um parecer jurídico.
 - [ ] Ao revisar as políticas, atualizar a data fixa `atualizado` nas duas views (privacidade em 13/12/2026, acessibilidade em 11/12/2026).
-- [ ] As notas de exemplo (`man-mcp`, `toda-arquitetura-e-uma-decisao`) e a palestra de exemplo ainda estão no ar; trocar pelo conteúdo real.
+- [ ] As notas de exemplo (`man-mcp`, `toda-arquitetura-e-uma-decisao`) ainda estão no ar; trocar pelo conteúdo real.
 - [ ] Configurar o remote dos dois repositórios e fazer o push.
 
 ## Como retomar

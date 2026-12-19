@@ -135,14 +135,6 @@ export function criaNucleo(indice: IndicePublico) {
       notas: { pt: p.notas.pt, es: p.notas.es },
     })),
 
-    palestras: () => [...indice.palestras]
-      .sort((a, b) => b.data.localeCompare(a.data))
-      .map((p) => ({
-        titulo: p.titulo, evento: p.evento, local: p.local, data: p.data, idioma: p.idioma,
-        ...(p.slides ? { slides: p.slides } : {}),
-        ...(p.video ? { video: p.video } : {}),
-      })),
-
     whoami: () => {
       const w = indice.whoami;
       const textos = (i: Idioma) => ({ profissao: w.textos[i].profissao, bio: w.textos[i].bio, url: w.textos[i].url });

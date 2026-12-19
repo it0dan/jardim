@@ -25,7 +25,6 @@ const base = (): ConteudoDoIndice => structuredClone<ConteudoDoIndice>({
   },
   pilares: [{ chave: 'agentes', galho: 'raiz', nome: { pt: 'Agentes', es: 'Agentes' }, notas: { pt: 1, es: 0 } }],
   notas: [nota],
-  palestras: [{ titulo: 't', evento: 'e', local: 'l', data: '2026-11-20', idioma: 'pt' }],
 });
 
 test('índice válido fecha com data e hash e passa no esquema', () => {

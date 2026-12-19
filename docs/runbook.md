@@ -38,7 +38,7 @@ A VM não guarda estado que importe. Tudo nela sai do repositório, do GHCR ou d
 2. Juntar. O `publicar` constrói, assina, atesta e move a tag `main`.
 3. Em até ~15 minutos, o timer da VM baixa a imagem, confere assinatura e proveniência e troca. Acompanhar com `journalctl -t jardim-atualizar -f`, que mostra `no ar: servidor … site …`.
 
-Notas, palestras e o manifesto do áudio seguem o mesmo caminho: é tudo commit.
+Notas e o manifesto do áudio seguem o mesmo caminho: é tudo commit.
 
 ### Se a publicação falhar
 

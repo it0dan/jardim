@@ -6,7 +6,7 @@ test('Ctrl+K abre a paleta e "cd sobre" navega', async ({ page }) => {
   const paleta = page.getByRole('dialog', { name: 'Terminal de busca' });
   await expect(paleta).toBeVisible();
   await page.getByRole('combobox').fill('cd sobre');
-  await expect(page.getByRole('option').first()).toContainText('cd sobre');
+  await expect(page.getByRole('option').first()).toContainText('Sobre'); // a pasta é dan/; o nome da página também acha
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/pt\/sobre\/$/);
 });

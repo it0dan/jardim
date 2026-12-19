@@ -25,7 +25,6 @@ const indice = fechaIndice({
   },
   pilares: [],
   notas: [nota(), nota({ idioma: 'es', slug: 'una-nota', titulo: 'Una nota', url: 'https://daniloamaral.me/es/textos/una-nota/', regado: '2026-12-09' })],
-  palestras: [],
 } satisfies ConteudoDoIndice, new Date('2026-12-12T00:00:00Z'));
 
 test('urlMd põe .md no lugar da barra final', () => {

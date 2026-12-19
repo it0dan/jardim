@@ -25,7 +25,6 @@ pnpm sync:marca  # recopia tokens e SVGs de ../arq/00-marca e gera os ícones PN
 | Textos    | `/pt/textos/`    | `/es/textos/`   |
 | Pilar     | `/pt/textos/raiz/agentes/` | `/es/textos/raiz/agentes/` |
 | Atualizações (`git log`) | `/pt/history/` | `/es/history/` |
-| Palestras | `/pt/palestras/` | `/es/charlas/`  |
 | Contato   | `/pt/contato/`   | `/es/contacto/` |
 
 - `/` escolhe o idioma pelo navegador (ou pela última escolha no seletor) e redireciona.
@@ -65,7 +64,6 @@ src/
 ├── lib/textos.ts  # busca de textos e ligação entre traduções
 ├── content/
 │   ├── textos/pt|es/*.md   # mesma `chave` no frontmatter = tradução
-│   └── palestras/*.yaml    # uma palestra por arquivo
 └── styles/        # global.css (camadas) → reset, tokens (cópia da marca), fluido, base, layout, movimento, utilidades
 ```
 
