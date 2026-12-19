@@ -34,6 +34,7 @@ As portas são tipos e funções comuns do TypeScript. Por exemplo, `resolverCon
 | `spdd/` · `HANDOFF.md` · `LICENSE-conteudo.md` | `docs/spdd/` · `docs/estado.md` e `docs/historico-2026-12.md` · `docs/LICENSE-conteudo.md` |
 | `SECURITY.md` · `osv-scanner.toml` | `.github/` |
 | `.dockerignore` · `playwright.config.ts` | `deploy/Containerfile.dockerignore` · `tests/` |
+| comandos e convenções no `README.md` | `docs/desenvolvimento.md` |
 | `tests/*.spec.ts` | `tests/{nucleo,site,servidor,cli,entrega}/` |
 
 ADRs anteriores e o histórico citam os caminhos antigos e não foram reescritos.

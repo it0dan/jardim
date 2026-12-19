@@ -2,7 +2,7 @@
 
 Instruções para qualquer IA que trabalhe neste repositório (Claude Code, OpenCode, Codex e outras). O `CLAUDE.md` só aponta para cá: mude aqui.
 
-O daniloamaral.me é um jardim digital bilíngue (pt-BR e es-419), lido por quatro portas: site, API, MCP e CLI. Onde o projeto está e o que falta: `docs/estado.md`.
+O daniloamaral.me é um jardim digital bilíngue (pt-BR e es-419), lido por quatro portas: site, API, MCP e CLI. Onde o projeto está e o que falta: `docs/estado.md`. Como rodar e o modelo de uma nota: `docs/desenvolvimento.md`.
 
 ## O mapa
 
