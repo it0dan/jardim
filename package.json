@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro check && astro build --force && node scripts/og.mjs && pagefind --site dist",
+    "build:testes": "JARDIM_NOTAS=tests/fixtures/exemplos JARDIM_SAIDA=dist-testes astro build --force && JARDIM_SAIDA=dist-testes node scripts/og.mjs && pagefind --site dist-testes",
     "preview": "astro preview",
     "sync:marca": "node scripts/sync-marca.mjs",
     "test": "playwright test",

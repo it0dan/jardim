@@ -359,7 +359,7 @@ test('CLI-D1: timeout, 404, 429, erro de rede e entradas inválidas respondem no
 });
 
 test('binário real cli/bin/arq.mjs contra o servidor HTTP real com o índice do build', async () => {
-  const indice = carregaIndice('dist/jardim.v1.json');
+  const indice = carregaIndice('dist-testes/jardim.v1.json');
   const app = criaServidor({ indice, contrato: TEXTO_DO_CONTRATO });
   const srv = serve({ fetch: app.fetch, port: 0, hostname: '127.0.0.1' });
   await new Promise<void>((resolve) => {

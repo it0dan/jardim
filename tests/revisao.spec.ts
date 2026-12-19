@@ -51,7 +51,7 @@ test('og:image e twitter:image absolutos, PNG 1200×630 gerado', async ({ page }
     expect(og, url).toMatch(/^https:\/\/daniloamaral\.me\/og\/.+\.png$/);
     expect(tw, url).toBe(og);
     await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image');
-    const png = readFileSync(`dist${new URL(og!).pathname}`);
+    const png = readFileSync(`dist-testes${new URL(og!).pathname}`);
     expect([png.readUInt32BE(16), png.readUInt32BE(20)], url).toEqual([1200, 630]);
   }
 });

@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { hashDoIndice, IndicePublico } from '../src/lib/jardim/esquema-indice';
 
 /**
- * Índice público do build real, servido como o servidor vai lê-lo.
+ * Índice público do site, servido como o servidor vai lê-lo.
  * Confere contrato, hash e que ele concorda com o índice da paleta (que já passa pelo filtro do site).
  */
 test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop', 'sem navegador: basta uma vez'));

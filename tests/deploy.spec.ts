@@ -47,7 +47,7 @@ test('Containerfile: bases por digest, sem root, só o necessário na imagem do 
 
 test('.dockerignore: segredos, git, dependências e saídas locais ficam fora do contexto', () => {
   const linhas = ler('.dockerignore').split('\n').map((l) => l.trim());
-  for (const item of ['.git', '.env', '.env.*', '*.pem', '*.key', 'node_modules', 'dist', 'dist-vazamento', 'test-results', 'tests', '**/credenciais*.json']) {
+  for (const item of ['.git', '.env', '.env.*', '*.pem', '*.key', 'node_modules', 'dist', 'dist-vazamento', 'dist-testes', 'test-results', 'tests', '**/credenciais*.json']) {
     expect(linhas, item).toContain(item);
   }
 });

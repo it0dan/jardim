@@ -1,6 +1,7 @@
 node_modules/
 dist/
 dist-vazamento/
+dist-testes/
 .astro/
 .env
 .env.*
