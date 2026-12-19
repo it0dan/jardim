@@ -36,6 +36,7 @@ O guia cita componentes do design system. No site, cada um mora em:
 | Data | O que mudou | Design system |
 |---|---|---|
 | 2026-12-19 | A marca veio para o repositório: guia, tokens e SVGs. Autoria (legenda e cores), jardim no lugar de árvore, filosofia no broto. | em dia |
+| 2026-12-19 | `formatos.md`: a pasta do computador guarda só as peças; a marca mora neste repositório. | em dia |
 
 ## Para uma IA de fora do repositório
 

@@ -44,13 +44,10 @@ Exemplos:
 
 ## Pastas no computador
 
+A marca mora em `marca/`, no repositório `it0dan/jardim`. No computador ficam só as peças:
+
 ```
 ~/arq/
-├── 00-marca/            # este sistema: logos (svg/png), tokens, fontes, modelos
-│   ├── logos/
-│   ├── elementos/
-│   ├── icones/
-│   └── modelos/         # carrossel, slide, capa, miniatura
 ├── raiz/
 ├── tronco/
 ├── broto/
