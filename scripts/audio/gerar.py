@@ -8,7 +8,7 @@
 Lê SÓ o índice público (dist/jardim.v1.json, gerado por `pnpm build`), nunca as notas cruas (AUDIO-I1).
 Para cada nota e idioma, gera o áudio quando o texto mudou (hash do texto) ou a receita de voz mudou,
 codifica em MP3 mono 64 kbps (ffmpeg), envia ao Object Storage (S3 compatível) e grava em
-audio/manifesto.json: hash do texto -> objeto, SHA-256 do MP3, tamanho, duração, voz e receita.
+conteudo/audio/manifesto.json: hash do texto -> objeto, SHA-256 do MP3, tamanho, duração, voz e receita.
 O manifesto não guarda slug: o que sai do índice também sai do manifesto (e, com --apagar-orfaos, do bucket).
 
 Variáveis de ambiente (nada disso entra no repositório; ver scripts/audio/README.md):
@@ -194,7 +194,7 @@ def envia(s3, bucket: str, chave: str, dados: bytes) -> None:
 def main() -> None:
     p = argparse.ArgumentParser(description="Gera e envia o áudio das notas públicas.")
     p.add_argument("--indice", type=Path, default=RAIZ / "dist" / "jardim.v1.json")
-    p.add_argument("--manifesto", type=Path, default=RAIZ / "audio" / "manifesto.json")
+    p.add_argument("--manifesto", type=Path, default=RAIZ / "conteudo" / "audio" / "manifesto.json")
     p.add_argument("--modelos", type=Path, default=Path.home() / ".cache" / "jardim-audio")
     p.add_argument("--simular", action="store_true", help="só mostra o que faria")
     p.add_argument("--so-local", type=Path, metavar="PASTA", help="gera os MP3 em PASTA para ouvir; não envia nem mexe no manifesto")
@@ -263,7 +263,7 @@ def main() -> None:
                 s3.delete_object(Bucket=bucket, Key=e["objeto"])
                 print(f"  apagado {e['objeto']}")
 
-    print("[audio] pronto. Agora: `pnpm build` e commit de audio/manifesto.json.")
+    print("[audio] pronto. Agora: `pnpm build` e commit de conteudo/audio/manifesto.json.")
 
 
 if __name__ == "__main__":

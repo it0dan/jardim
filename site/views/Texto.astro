@@ -1,0 +1,156 @@
+---
+import { render } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import ComSidebar from '@/layouts/ComSidebar.astro';
+import Prompt from '@/components/Prompt.astro';
+import Etiqueta from '@/components/Etiqueta.astro';
+import Toc from '@/components/Toc.astro';
+import Galho from '@/components/icones/Galho.astro';
+import Icone from '@/components/icones/Icone.astro';
+import { rota, rotaTextos } from '@/i18n/rotas';
+import { pilares, useTraducoes } from '@/i18n/ui';
+import MetaNota from '@/components/jardim/MetaNota.astro';
+import CitadoPor from '@/components/jardim/CitadoPor.astro';
+import Legenda from '@/components/jardim/Legenda.astro';
+import AudioNota from '@/components/jardim/AudioNota.astro';
+import { alternativasDo, citadoPor, galhoDo, idiomaDo, slugDo, urlDo, vizinhosDo, type Texto } from '@/lib/textos';
+import JsonLd from '@/components/JsonLd.astro';
+import { indicePublico } from '@/lib/indice-publico';
+import { artigo } from '@/lib/jsonld';
+import { temTrechoDaIa } from '@nucleo/autoria';
+import { urlMd } from '@/lib/saidas';
+
+interface Props { texto: Texto }
+const { texto } = Astro.props;
+const idioma = idiomaDo(texto);
+const t = useTraducoes(idioma);
+const { Content, headings } = await render(texto);
+const alternativas = await alternativasDo(texto);
+const outro = idioma === 'pt' ? 'es' : 'pt';
+const temTraducao = alternativas[outro] !== rota('textos', outro);
+const galho = galhoDo(texto);
+const pasta = `${galho}/${texto.data.pilar}`;
+const slug = slugDo(texto);
+const { anterior, proximo } = await vizinhosDo(texto);
+const citacoes = await citadoPor(texto);
+const indice = await indicePublico(Astro.site!);
+// A nota como sai no índice público (a mesma das saídas .md, llms e feeds).
+const publica = indice.notas.find((n) => n.idioma === idioma && n.slug === slug);
+---
+<Base
+  idioma={idioma}
+  titulo={texto.data.titulo}
+  descricao={texto.data.descricao}
+  alternativas={alternativas}
+  atual="textos"
+  caminho={`~/arq/${pasta}/${slug}.md`}
+  tipo="article"
+  progresso
+>
+  {publica && <link slot="head" rel="alternate" type="text/markdown" href={urlMd(publica.url)} />}
+  {publica && <JsonLd slot="head" dados={artigo(publica, indice)} />}
+  <ComSidebar titulo={t('texto.indice')} comando={`${t('texto.indiceCmd')} ${slug}.md`} como="article">
+    <Fragment slot="sidebar">
+      <Toc headings={headings} />
+      <p class="lado-pilar mono">
+        <a href={rotaTextos(idioma, galho, texto.data.pilar)}><Icone nome={texto.data.pilar} tamanho={18} />{pasta}/</a>
+      </p>
+    </Fragment>
+
+    <header slot="cabeca" class="artigo">
+        <Prompt comando={`${texto.data.comando} ${slug}.md`} caminho={`~/${pasta}`} />
+        <h1 style={`view-transition-name: texto-${slug}`}>{texto.data.titulo}</h1>
+        <p class="meta mono" >
+          <MetaNota idioma={idioma} texto={texto}>
+            {temTraducao
+              ? <><span aria-hidden="true">·</span><a href={alternativas[outro]} hreflang={outro === 'pt' ? 'pt-BR' : 'es-419'} class="meta__traducao">{t('textos.traducao')}</a></>
+              : <><span aria-hidden="true">·</span><span>{t('textos.semTraducao')}</span></>}
+          </MetaNota>
+        </p>
+        {texto.data.etiquetas.length > 0 && (
+          <p class="etiquetas">
+            {texto.data.etiquetas.map((e) => <Etiqueta>{e}</Etiqueta>)}
+          </p>
+        )}
+        {publica?.audio && <AudioNota idioma={idioma} slug={slug} titulo={texto.data.titulo} audio={publica.audio} />}
+    </header>
+
+    <div class="artigo legenda-da-nota"><Legenda idioma={idioma} ia={temTrechoDaIa(texto.body)} /></div>
+    <div class="artigo prosa trecho-dan" data-pagefind-body data-pagefind-meta={`title:${texto.data.titulo}`}>
+      <Content />
+    </div>
+
+    <CitadoPor idioma={idioma} slug={slug} notas={citacoes} />
+    <Galho class="fim-nota" />
+    <nav class="vizinhos" aria-label={pilares[texto.data.pilar][idioma]}>
+      {anterior && (
+        <a href={urlDo(anterior)} class="vizinho vizinho--anterior">
+          <span class="rotulo"><Icone nome="seta-esq" tamanho={14} />cd ../prev<span class="sr-only"> · {t('texto.anterior')}</span></span>
+          <span class="vizinho__titulo">{anterior.data.titulo}</span>
+        </a>
+      )}
+      {proximo && (
+        <a href={urlDo(proximo)} class="vizinho vizinho--proximo">
+          <span class="rotulo">cd ../next<span class="sr-only"> · {t('texto.proximo')}</span><Icone nome="seta-dir" tamanho={14} /></span>
+          <span class="vizinho__titulo">{proximo.data.titulo}</span>
+        </a>
+      )}
+    </nav>
+    <p class="voltar"><a href={rotaTextos(idioma)} class="mono">cd ..<span class="mudo"># {t('textos.voltar')}</span></a></p>
+  </ComSidebar>
+</Base>
+
+<style>
+  .artigo { max-inline-size: var(--largura-texto); }
+  /* Desktop: o fim da nota (citado por, galho, vizinhos, cd ..) na mesma largura da prosa. */
+  @media (width >= 64rem) {
+    .vizinhos, .voltar, :global(.galho.fim-nota), :global(.citado-por) { max-inline-size: var(--largura-texto); }
+  }
+  .artigo h1 { font-size: var(--passo-5); margin-block-end: var(--espaco-xs); }
+  /* Alvo de toque de 44px sem mudar a altura da linha (padding em elemento inline não empurra o layout) */
+  .meta__traducao { padding-block: calc((var(--alvo) - 1lh) / 2); }
+  .meta { display: flex; flex-wrap: wrap; gap: var(--espaco-3xs) var(--espaco-2xs); font-size: var(--passo--1); color: var(--ink-muted); }
+  .etiquetas { display: flex; gap: var(--espaco-2xs); flex-wrap: wrap; margin-block-start: var(--espaco-s); }
+
+  .legenda-da-nota { margin-block: var(--espaco-m) var(--espaco-s); @media (width >= 64rem) { margin-block-start: var(--espaco-l); } }
+  .prosa { font-size: var(--passo-0); line-height: 1.75; }
+  .prosa > :global(h2:first-child) { margin-block-start: 0; }
+  .prosa > :global(* + *) { margin-block-start: var(--espaco-s); }
+  .prosa :global(h2) { font-size: var(--passo-3); margin-block-start: var(--espaco-xl); }
+  .prosa :global(h3) { font-size: var(--passo-2); margin-block-start: var(--espaco-l); }
+  .prosa :global(:is(h2, h3) + *) { margin-block-start: var(--espaco-xs); }
+  .prosa :global(blockquote) {
+    padding: var(--espaco-s) var(--espaco-m); border-inline-start: 4px solid var(--autoria-dan);
+    background: var(--surface); border-radius: 0 var(--radius-cartao) var(--radius-cartao) 0;
+    font-family: var(--font-titulo); font-size: var(--passo-2); line-height: 1.3; color: var(--ink);
+  }
+  .prosa :global(ul) { padding-inline-start: var(--espaco-m); }
+  .prosa :global(li + li) { margin-block-start: var(--espaco-3xs); }
+  .prosa :global(li::marker) { color: var(--root); }
+  /* Conexão entre notas ([[slug]]): sublinhado pontilhado em leaf, como um ramo até a outra nota */
+  .prosa :global(a.conexao) {
+    color: var(--ink); text-decoration-style: dotted; text-decoration-thickness: 2px;
+    text-decoration-color: var(--leaf); text-underline-offset: 0.25em;
+  }
+  .prosa :global(a.conexao:hover) { text-decoration-style: solid; }
+  .prosa :global(img) { border-radius: var(--radius-cartao); }
+
+  .lado-pilar { margin-block-start: var(--espaco-m); font-size: var(--passo--1); }
+  .lado-pilar a { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+
+  .vizinhos { display: grid; gap: var(--espaco-s); grid-template-columns: minmax(0, 1fr); }
+  @container conteudo (width >= 40rem) { .vizinhos { grid-template-columns: 1fr 1fr; } }
+  .vizinho {
+    display: grid; gap: var(--espaco-3xs); padding: var(--espaco-s); border-radius: var(--radius-cartao);
+    background: var(--surface); text-decoration: none; color: var(--ink);
+    border: 1px solid transparent; transition: border-color var(--duracao);
+  }
+  .vizinho:hover { border-color: var(--line); }
+  .vizinho .rotulo { display: inline-flex; align-items: center; gap: 6px; }
+  .vizinho--proximo { text-align: end; grid-column: -2; }
+  .vizinho--proximo .rotulo { justify-content: flex-end; }
+  .vizinho__titulo { font-family: var(--font-titulo); font-weight: 700; font-size: var(--passo-1); line-height: 1.2; }
+  .voltar { margin-block-start: var(--espaco-l); }
+  /* gap em vez de espaço: o inline-flex descarta espaços entre os itens ("cd ..# Voltar") */
+  .voltar a { text-decoration: none; display: inline-flex; column-gap: 1ch; min-block-size: var(--alvo); align-items: center; }
+</style>

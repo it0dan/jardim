@@ -13,5 +13,7 @@ __pycache__/
 *.wav
 
 # Repositório público: nota privada não entra no git (ALL-I5, ADR 0024).
-# Rascunho começa com "_" (src/content/textos/pt/_minha-ideia.md): aparece no `pnpm dev`, nunca no GitHub.
+# Rascunho começa com "_" (conteudo/textos/pt/_minha-ideia.md): aparece no `pnpm dev`, nunca no GitHub.
+conteudo/textos/**/_*
+# Endereço antigo das notas: um rascunho esquecido lá também não pode subir.
 src/content/textos/**/_*

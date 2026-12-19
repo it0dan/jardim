@@ -6,8 +6,7 @@
  */
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
-import { idiomas } from '../src/i18n/config.ts';
-import { estagios, galhos, pilares } from '../src/i18n/ui.ts';
+import { estagios, galhos, idiomas, pilares } from '../nucleo/vocabulario.ts';
 
 export const DESCONHECIDO = '(desconhecido)';
 const NOMES = new Set(['idioma', 'pilar', 'galho', 'estagio', 'etiqueta', 'cursor', 'limite', 'q', 'slug']);

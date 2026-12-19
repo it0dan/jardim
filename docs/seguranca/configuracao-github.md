@@ -29,7 +29,7 @@ No GitHub: *Settings (da conta) → SSH and GPG keys → New SSH key*, tipo **Si
 
 *Settings → Actions → General*:
 
-- **Actions permissions:** *Allow …, and select non-…*, liberando só o que os workflows usam (`actions/*`, `github/codeql-action/*`, `sigstore/cosign-installer`), e marcar **Require actions to be pinned to a full-length commit SHA**. Imagens `docker://` não passam por essa lista: o digest delas é conferido em `tests/ci.spec.ts`.
+- **Actions permissions:** *Allow …, and select non-…*, liberando só o que os workflows usam (`actions/*`, `github/codeql-action/*`, `sigstore/cosign-installer`), e marcar **Require actions to be pinned to a full-length commit SHA**. Imagens `docker://` não passam por essa lista: o digest delas é conferido em `tests/entrega/ci.spec.ts`.
 - **Workflow permissions:** *Read repository contents and packages permissions* (o padrão mais restrito). Desmarcar *Allow GitHub Actions to create and approve pull requests*.
 - **Fork pull request workflows:** *Require approval for all external contributors*.
 
@@ -44,7 +44,7 @@ No GitHub: *Settings (da conta) → SSH and GPG keys → New SSH key*, tipo **Si
 
 *Settings → Advanced Security* (ou *Code security*):
 
-- **Private vulnerability reporting:** ligado (é o primeiro caminho do [`SECURITY.md`](../../SECURITY.md)).
+- **Private vulnerability reporting:** ligado (é o primeiro caminho do [`SECURITY.md`](../../.github/SECURITY.md)).
 - **Dependabot alerts:** ligado, só os alertas. Os PRs de atualização são do Renovate, e os *security updates* do Dependabot ficam desligados para não duplicar PR.
 - **Secret scanning** e **Push protection:** ligados. Somam com o gitleaks: o GitHub barra o push antes de o segredo entrar no histórico.
 - **Code scanning:** configuração *Advanced* (os resultados vêm do workflow `portoes`). Gratuito em repositório **público**.

@@ -6,7 +6,7 @@
 #
 # - servidor: Node em distroless, sem shell nem gerenciador de pacotes, usuário nonroot (65532).
 #   Só leva o servidor, as dependências de produção, o contrato e o índice público
-#   (dist/jardim.v1.json). Nunca leva src/content: o servidor não conhece notas, só o índice.
+#   (dist/jardim.v1.json). Nunca leva conteudo: o servidor não conhece notas, só o índice.
 # - site: Caddy com o dist/ estático, rodando como 65532 (definido no compose).
 #
 # Bases fixadas por digest (ADR 0014: versão publicada há 7 dias ou mais). Para atualizar,
@@ -39,10 +39,8 @@ FROM ${IMAGEM_SERVIDOR} AS servidor
 WORKDIR /app
 COPY --from=dependencias /app/node_modules ./node_modules
 COPY package.json ./
+COPY nucleo ./nucleo
 COPY servidor ./servidor
-COPY src/i18n/config.ts src/i18n/ui.ts src/i18n/rotas.ts ./src/i18n/
-COPY src/lib/jardim/esquema-indice.ts ./src/lib/jardim/
-COPY openapi ./openapi
 COPY --from=build /app/dist/jardim.v1.json ./dist/jardim.v1.json
 ENV NODE_ENV=production HOST=0.0.0.0 PORTA=8787
 USER nonroot

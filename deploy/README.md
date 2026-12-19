@@ -26,7 +26,7 @@ deploy/ci/conferir-imagens.sh jardim-servidor:local jardim-site:local
 #   services: { site: { ports: ["127.0.0.1:8090:8080"], networks: [interno, tunel, teste] } }
 #   networks: { teste: {} }
 docker compose -f deploy/compose.yaml -f /caminho/compose.teste.yaml up -d --wait
-JARDIM_TESTE_ORIGEM=http://127.0.0.1:8090 pnpm exec playwright test tests/deploy.spec.ts --project=desktop
+JARDIM_TESTE_ORIGEM=http://127.0.0.1:8090 pnpm test tests/entrega/deploy.spec.ts --project=desktop
 docker compose -f deploy/compose.yaml -f /caminho/compose.teste.yaml down
 ```
 

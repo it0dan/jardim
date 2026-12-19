@@ -16,7 +16,7 @@ import { Jwt } from 'hono/utils/jwt';
 import type { HonoJsonWebKey } from 'hono/utils/jwt/jws';
 import type { Evento } from './api.ts';
 import type { Limitador } from './limites.ts';
-import type { IndicePublico } from '../src/lib/jardim/esquema-indice.ts';
+import type { IndicePublico } from '../nucleo/indice.ts';
 
 export const CABECALHO_ACCESS = 'cf-access-jwt-assertion';
 const NOME_EQUIPE = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;

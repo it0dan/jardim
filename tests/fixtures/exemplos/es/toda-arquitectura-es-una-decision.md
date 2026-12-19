@@ -11,10 +11,10 @@ comando: cat
 etiquetas: [arquitectura, decisiones]
 ---
 
-Este es un texto de ejemplo. Vive en `src/content/textos/es/` y tiene un hermano en portugués con la misma `chave` en el frontmatter. Esa clave es la que hace que el selector de idioma te lleve directo a la traducción.
+Este es un texto de ejemplo. Vive en `conteudo/textos/es/` y tiene un hermano en portugués con la misma `chave` en el frontmatter. Esa clave es la que hace que el selector de idioma te lleve directo a la traducción.
 
 ## Cómo escribir un texto nuevo
 
-- crea `src/content/textos/es/<slug>.md`;
+- crea `conteudo/textos/es/<slug>.md`;
 - completa el frontmatter (título, descripción, fecha, chave, pilar, comando);
-- si hay traducción, usa la misma `chave` en `src/content/textos/pt/`.
+- si hay traducción, usa la misma `chave` en `conteudo/textos/pt/`.
