@@ -166,8 +166,11 @@ test('ao vivo (JARDIM_TESTE_ORIGEM): cabeçalhos, tipos e rotas servidos pelo Ca
   // A CSP com hashes continua no <meta> da página.
   expect(await pagina.text()).toContain('http-equiv="content-security-policy"');
 
+  // Uma nota que esteja no ar, seja qual for: as do Dan mudam.
+  const { notas } = await (await pede('/jardim.v1.json')).json();
+  const nota = new URL(notas[0].url).pathname.replace(/\/$/, '.md');
   for (const [caminho, tipo] of [
-    ['/pt/textos/man-mcp.md', 'text/markdown; charset=utf-8'],
+    [nota, 'text/markdown; charset=utf-8'],
     ['/llms.txt', 'text/plain; charset=utf-8'],
     ['/pt/feed.xml', 'application/atom+xml; charset=utf-8'],
     ['/.well-known/api-catalog', 'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"'],
