@@ -1,6 +1,6 @@
 # 0002 · Não existe API de escrita: publicar é `git push`
 
-- Estado: aceita
+- Estado: substituída por [0028](0028-painel-que-pede.md). API, MCP e CLI continuam só de leitura
 - Data: 2026-12-12
 
 ## Contexto
