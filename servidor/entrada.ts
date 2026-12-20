@@ -52,7 +52,7 @@ export function lerConsulta<N extends Nome>(busca: URLSearchParams, aceitos: rea
   return recusados.size ? { ok: false, parametros: [...recusados] } : { ok: true, valores: valores as Valores<N> };
 }
 
-/** Parâmetro de caminho válido? (idioma e slug de /api/v1/notas/{idioma}/{slug}) */
+/** Parâmetro de caminho válido? (idioma e slug de /api/v1/textos/{idioma}/{slug}) */
 export const caminhoValido = (nome: 'idioma' | 'slug', valor: string) => esquemas[nome].safeParse(valor).success;
 
 // ---- Cursor ----------------------------------------------------------------------------------

@@ -82,7 +82,7 @@ test('JWT válido: 200 com saúde detalhada, sem cache; JWKS buscado só no ende
   const corpo = await r.json();
   expect(corpo.versao).toBe('abc123');
   expect(corpo.indice.hash).toMatch(/^sha256-/);
-  expect(corpo.indice.notas.pt).toBeGreaterThan(0);
+  expect(corpo.indice.textos.pt).toBeGreaterThan(0);
   expect(typeof corpo.processo.memoriaMiB.rss).toBe('number');
   expect(buscas.map((b) => b.url)).toEqual([JWKS]);
   expect(buscas[0].init?.redirect).toBe('error');

@@ -23,8 +23,8 @@ const base = (): ConteudoDoIndice => structuredClone<ConteudoDoIndice>({
     },
     links: [],
   },
-  pilares: [{ chave: 'agentes', galho: 'raiz', nome: { pt: 'Agentes', es: 'Agentes' }, notas: { pt: 1, es: 0 } }],
-  notas: [nota],
+  pilares: [{ chave: 'agentes', galho: 'raiz', nome: { pt: 'Agentes', es: 'Agentes' }, textos: { pt: 1, es: 0 } }],
+  textos: [nota],
 });
 
 test('índice válido fecha com data e hash e passa no esquema', () => {
@@ -37,7 +37,7 @@ test('índice válido fecha com data e hash e passa no esquema', () => {
 test('campo fora do contrato derruba (publicar, caminho do arquivo, corpo cru)', () => {
   for (const extra of [{ publicar: false }, { arquivo: 'conteudo/textos/pt/uma-nota.md' }, { body: '[[secreta]]' }]) {
     const c = base();
-    c.notas = [{ ...nota, ...extra } as never];
+    c.textos = [{ ...nota, ...extra } as never];
     expect(() => fechaIndice(c), JSON.stringify(extra)).toThrow();
   }
   const raiz = { ...base(), rascunhos: [] } as ConteudoDoIndice;
@@ -51,16 +51,16 @@ test('valores fora do domínio derrubam: estágio, pilar, data, slug, URL sem ht
   ];
   for (const caso of casos) {
     const c = base();
-    c.notas = [{ ...nota, ...caso } as never];
+    c.textos = [{ ...nota, ...caso } as never];
     expect(() => fechaIndice(c), JSON.stringify(caso)).toThrow();
   }
 });
 
 test('áudio, quando existir, precisa se declarar voz sintética', () => {
   const c = base();
-  c.notas = [{ ...nota, audio: { url: 'https://audio.daniloamaral.me/a.mp3', duracao: 61, voz: 'pf_dora', sintetica: false } } as never];
+  c.textos = [{ ...nota, audio: { url: 'https://audio.daniloamaral.me/a.mp3', duracao: 61, voz: 'pf_dora', sintetica: false } } as never];
   expect(() => fechaIndice(c)).toThrow();
-  c.notas = [{ ...nota, audio: { url: 'https://audio.daniloamaral.me/a.mp3', duracao: 61, voz: 'pf_dora', sintetica: true } } as never];
+  c.textos = [{ ...nota, audio: { url: 'https://audio.daniloamaral.me/a.mp3', duracao: 61, voz: 'pf_dora', sintetica: true } } as never];
   expect(() => fechaIndice(c)).not.toThrow();
 });
 
@@ -74,6 +74,6 @@ test('hash: igual para o mesmo conteúdo (em qualquer ordem de chaves e hora), d
   expect(hashDoIndice(a)).toBe(a.hash); // ignora geradoEm e o próprio hash
 
   const mudou = base();
-  mudou.notas = [{ ...nota, titulo: 'Outro título' }];
+  mudou.textos = [{ ...nota, titulo: 'Outro título' }];
   expect(fechaIndice(mudou).hash).not.toBe(a.hash);
 });

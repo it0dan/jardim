@@ -124,18 +124,18 @@ test('nenhuma nota com publicar: false vaza na saída do build (notas de teste, 
   expect.soft(tudo(COMENTARIO), 'comentário HTML da nota pública').toEqual([]);
 
   // [[slug]] para nota privada vira o aviso, nunca o título ou o slug.
-  expect.soft(tudo('nota ainda não publicada'), '[[slug]] privado em pt').not.toEqual([]);
-  expect.soft(tudo('nota todavía no publicada'), '[[slug]] privado em es').not.toEqual([]);
+  expect.soft(tudo('texto ainda não publicado'), '[[slug]] privado em pt').not.toEqual([]);
+  expect.soft(tudo('texto todavía no publicado'), '[[slug]] privado em es').not.toEqual([]);
 
   // Áudio (passo 6): só entra pelo hash do texto de nota pública. A entrada de pt/aberta vira `audio`
   // no índice e player na página; a isca (hash que não bate com nota pública) não sai em lugar nenhum.
   const indice = JSON.parse(readFileSync(join(SAIDA, 'jardim.v1.json'), 'utf8'));
   const manifesto = JSON.parse(readFileSync(MANIFESTO_AUDIO, 'utf8'));
-  const aberta = indice.notas.find((n: any) => n.idioma === 'pt' && n.slug === 'aberta');
-  expect(Object.keys(manifesto.notas), `hash de pt/aberta mudou: atualize ${MANIFESTO_AUDIO} para ${hashDoTexto('pt', aberta.titulo, aberta.conteudo)}`)
+  const aberta = indice.textos.find((n: any) => n.idioma === 'pt' && n.slug === 'aberta');
+  expect(Object.keys(manifesto.textos), `hash de pt/aberta mudou: atualize ${MANIFESTO_AUDIO} para ${hashDoTexto('pt', aberta.titulo, aberta.conteudo)}`)
     .toContain(hashDoTexto('pt', aberta.titulo, aberta.conteudo));
-  expect(aberta.audio).toEqual({ url: `https://audio.daniloamaral.me/notas/${'a'.repeat(64)}.mp3`, duracao: 93.4, voz: 'Kokoro v1.0 · teste', sintetica: true });
-  expect(indice.notas.filter((n: any) => n.audio).map((n: any) => `${n.idioma}/${n.slug}`)).toEqual(['pt/aberta']);
+  expect(aberta.audio).toEqual({ url: `https://audio.daniloamaral.me/textos/${'a'.repeat(64)}.mp3`, duracao: 93.4, voz: 'Kokoro v1.0 · teste', sintetica: true });
+  expect(indice.textos.filter((n: any) => n.audio).map((n: any) => `${n.idioma}/${n.slug}`)).toEqual(['pt/aberta']);
   const pagina = readFileSync(join(SAIDA, 'pt/textos/aberta/index.html'), 'utf8');
   expect(pagina).toMatch(/<audio[^>]+preload="none"/);
   expect(pagina).toContain(aberta.audio.url);
@@ -154,11 +154,11 @@ test('índice público (jardim.v1.json) das notas de teste: só notas públicas,
 
   // Exatamente as públicas, nos dois idiomas.
   const chave = (n: { idioma: string; slug: string }) => `${n.idioma}/${n.slug}`;
-  expect(indice.notas.map(chave).sort()).toEqual(publicas.map(chave).sort());
+  expect(indice.textos.map(chave).sort()).toEqual(publicas.map(chave).sort());
 
   const segredos = privadas.flatMap((n) => [n.slug, n.titulo, n.descricao, n.corpo, ...n.etiquetas]);
   const slugsPrivados = new Set(privadas.map((n) => n.slug));
-  for (const n of indice.notas) {
+  for (const n of indice.textos) {
     for (const s of [...n.conexoes, ...n.citadoPor]) expect(slugsPrivados.has(s), `${chave(n)} liga em ${s}`).toBe(false);
     for (const segredo of segredos) expect.soft(JSON.stringify(n), `${chave(n)} contém "${segredo}"`).not.toContain(segredo);
     expect.soft(n.conteudo, `${chave(n)}: comentário HTML`).not.toContain(COMENTARIO);
@@ -166,17 +166,17 @@ test('índice público (jardim.v1.json) das notas de teste: só notas públicas,
   }
 
   // [[slug]] privado vira o aviso no Markdown; [[slug]] público vira link absoluto; código com slug inexistente fica.
-  const aberta = indice.notas.find((n) => chave(n) === 'pt/aberta')!;
-  expect(aberta.conteudo).toContain('Cita nota ainda não publicada e apelido livre.');
+  const aberta = indice.textos.find((n) => chave(n) === 'pt/aberta')!;
+  expect(aberta.conteudo).toContain('Cita texto ainda não publicado e apelido livre.');
   expect(aberta.conteudo).toContain('`[[codigo-literal]]`');
-  expect(indice.notas.find((n) => chave(n) === 'pt/citante')!.conteudo.split('\n\n')[0]).toBe('Cita [Título da Aberta: com dois-pontos](https://daniloamaral.me/pt/textos/aberta/).');
-  expect(indice.notas.find((n) => chave(n) === 'es/abierta')!.conteudo).toBe('Cita nota todavía no publicada y alias propio.');
+  expect(indice.textos.find((n) => chave(n) === 'pt/citante')!.conteudo.split('\n\n')[0]).toBe('Cita [Título da Aberta: com dois-pontos](https://daniloamaral.me/pt/textos/aberta/).');
+  expect(indice.textos.find((n) => chave(n) === 'es/abierta')!.conteudo).toBe('Cita texto todavía no publicado y alias propio.');
   // Backlink público aparece; o da nota privada que também cita, não.
   expect(aberta.citadoPor).toEqual(['citante']);
 
   // Contagens e hash só do público (ALL-I3): nada permite inferir quantas privadas existem.
   for (const idioma of ['pt', 'es'] as const) {
-    const total = indice.pilares.reduce((soma, p) => soma + p.notas[idioma], 0);
+    const total = indice.pilares.reduce((soma, p) => soma + p.textos[idioma], 0);
     expect(total, `contagem dos pilares em ${idioma}`).toBe(publicas.filter((n) => n.idioma === idioma).length);
   }
   expect(hashDoIndice(indice)).toBe(indice.hash);
@@ -205,7 +205,7 @@ test('API sobre o índice das notas de teste: nenhuma rota, busca, erro ou log r
   // Percorre a lista inteira, por idioma e sem filtro, página a página.
   const listadas: string[] = [];
   for (const q of ['', 'idioma=pt&', 'idioma=es&']) {
-    let url: string | null = `/api/v1/notas?${q}limite=1`;
+    let url: string | null = `/api/v1/textos?${q}limite=1`;
     while (url) {
       const { corpo } = await pede(url);
       const pagina = JSON.parse(corpo);
@@ -216,13 +216,13 @@ test('API sobre o índice das notas de teste: nenhuma rota, busca, erro ou log r
   const chave = (n: { idioma: string; slug: string }) => `${n.idioma}/${n.slug}`;
   expect(listadas.sort()).toEqual(publicas.map(chave).sort());
 
-  for (const n of publicas) expect((await pede(`/api/v1/notas/${n.idioma}/${n.slug}`)).status).toBe(200);
+  for (const n of publicas) expect((await pede(`/api/v1/textos/${n.idioma}/${n.slug}`)).status).toBe(200);
   for (const rota of ['/api/v1/pilares', '/api/v1/whoami']) await pede(rota);
 
   // Nota privada: o mesmo 404, byte a byte, de um slug que nunca existiu (sem oráculo de existência).
-  const nunca = await pede('/api/v1/notas/pt/nunca-existiu-sonda');
+  const nunca = await pede('/api/v1/textos/pt/nunca-existiu-sonda');
   for (const n of privadas) {
-    const r = await pede(`/api/v1/notas/${n.idioma}/${n.slug}`);
+    const r = await pede(`/api/v1/textos/${n.idioma}/${n.slug}`);
     expect(r.status, chave(n)).toBe(404);
     expect(r.corpo, chave(n)).toBe(nunca.corpo);
   }
@@ -235,7 +235,7 @@ test('API sobre o índice das notas de teste: nenhuma rota, busca, erro ou log r
       expect(JSON.parse(corpo).dados, `busca por "${termo}"`).toEqual([]);
     }
     // Etiqueta da privada como filtro: lista vazia, igual a uma etiqueta inventada.
-    for (const e of n.etiquetas) expect(JSON.parse((await pede(`/api/v1/notas?${new URLSearchParams({ etiqueta: e })}`)).corpo).dados).toEqual([]);
+    for (const e of n.etiquetas) expect(JSON.parse((await pede(`/api/v1/textos?${new URLSearchParams({ etiqueta: e })}`)).corpo).dados).toEqual([]);
   }
 
   // Nada de privado em nenhuma resposta (cabeçalhos e corpo), nem quando foi o próprio termo pedido, nem no log.
@@ -306,39 +306,39 @@ test('MCP sobre o índice das notas de teste: nenhuma ferramenta, busca, conexã
 
   // Listagem completa e por idioma: só aparecem as notas públicas.
   const chave = (n: { idioma: string; slug: string }) => `${n.idioma}/${n.slug}`;
-  const todas = (await chama('buscar_notas', { limite: 20 })).json.result.structuredContent.dados as { idioma: string; slug: string }[];
+  const todas = (await chama('buscar_textos', { limite: 20 })).json.result.structuredContent.dados as { idioma: string; slug: string }[];
   expect(todas.map(chave).sort()).toEqual(publicas.map(chave).sort());
   for (const idioma of ['pt', 'es'] as const) {
-    const doIdioma = (await chama('buscar_notas', { idioma, limite: 20 })).json.result.structuredContent.dados as { idioma: string; slug: string }[];
+    const doIdioma = (await chama('buscar_textos', { idioma, limite: 20 })).json.result.structuredContent.dados as { idioma: string; slug: string }[];
     expect(doIdioma.map(chave).sort()).toEqual(publicas.filter((n) => n.idioma === idioma).map(chave).sort());
   }
 
   for (const n of publicas) {
-    expect((await chama('ler_nota', { idioma: n.idioma, slug: n.slug })).json.result.isError).not.toBe(true);
-    expect((await chama('conexoes_da_nota', { idioma: n.idioma, slug: n.slug })).json.result.isError).not.toBe(true);
+    expect((await chama('ler_texto', { idioma: n.idioma, slug: n.slug })).json.result.isError).not.toBe(true);
+    expect((await chama('conexoes_do_texto', { idioma: n.idioma, slug: n.slug })).json.result.isError).not.toBe(true);
   }
 
-  // Nota privada em ler_nota e conexoes_da_nota: idêntico byte a byte a um slug que nunca existiu.
-  const nuncaLer = await chama('ler_nota', { idioma: 'pt', slug: 'nunca-existiu-sonda' });
-  const nuncaCon = await chama('conexoes_da_nota', { idioma: 'pt', slug: 'nunca-existiu-sonda' });
+  // Nota privada em ler_texto e conexoes_do_texto: idêntico byte a byte a um slug que nunca existiu.
+  const nuncaLer = await chama('ler_texto', { idioma: 'pt', slug: 'nunca-existiu-sonda' });
+  const nuncaCon = await chama('conexoes_do_texto', { idioma: 'pt', slug: 'nunca-existiu-sonda' });
   for (const n of privadas) {
-    const rLer = await chama('ler_nota', { idioma: n.idioma, slug: n.slug });
-    expect(rLer.json.result.isError, `ler_nota ${chave(n)}`).toBe(true);
-    expect(rLer.corpo, `ler_nota ${chave(n)}`).toBe(nuncaLer.corpo);
+    const rLer = await chama('ler_texto', { idioma: n.idioma, slug: n.slug });
+    expect(rLer.json.result.isError, `ler_texto ${chave(n)}`).toBe(true);
+    expect(rLer.corpo, `ler_texto ${chave(n)}`).toBe(nuncaLer.corpo);
 
-    const rCon = await chama('conexoes_da_nota', { idioma: n.idioma, slug: n.slug });
-    expect(rCon.json.result.isError, `conexoes_da_nota ${chave(n)}`).toBe(true);
-    expect(rCon.corpo, `conexoes_da_nota ${chave(n)}`).toBe(nuncaCon.corpo);
+    const rCon = await chama('conexoes_do_texto', { idioma: n.idioma, slug: n.slug });
+    expect(rCon.json.result.isError, `conexoes_do_texto ${chave(n)}`).toBe(true);
+    expect(rCon.corpo, `conexoes_do_texto ${chave(n)}`).toBe(nuncaCon.corpo);
   }
 
   // Busca por cada fragmento e etiqueta de cada nota privada: lista vazia e zero eco do termo.
   for (const n of privadas) {
     for (const termo of [n.titulo, n.descricao, n.slug, n.corpo.slice(0, 60), ...n.etiquetas].filter((t) => [...t.trim()].length >= 2)) {
-      const r = await chama('buscar_notas', { q: termo.slice(0, 100) });
+      const r = await chama('buscar_textos', { q: termo.slice(0, 100) });
       expect(r.json.result.structuredContent.dados, `busca MCP por "${termo}"`).toEqual([]);
     }
     for (const etiqueta of n.etiquetas) {
-      const r = await chama('buscar_notas', { etiqueta: etiqueta.slice(0, 40) });
+      const r = await chama('buscar_textos', { etiqueta: etiqueta.slice(0, 40) });
       expect(r.json.result.structuredContent.dados, `etiqueta MCP "${etiqueta}"`).toEqual([]);
     }
   }

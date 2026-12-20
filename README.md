@@ -7,25 +7,25 @@
 
 Reflexões e conteúdos sobre tecnologia, filosofia e vida.
 
-Este é o repositório do meu jardim digital, que vai morar em [daniloamaral.me](https://daniloamaral.me). Em um jardim, eu consigo colocar a ideia central e ir trabalhando nela aos poucos, sem a formalidade de um artigo técnico. As notas nascem cruas, crescem com revisões e se ligam umas às outras.
+Este é o repositório do meu jardim digital, que vai morar em [daniloamaral.me](https://daniloamaral.me). Em um jardim, eu consigo colocar a ideia central e ir trabalhando nela aos poucos, sem a formalidade de um artigo técnico. Os textos nascem crus, crescem com revisões e se ligam uns aos outros.
 
 ```
 ~/arq/
 ├── dan/       # whoami: quem cuida do jardim
-├── textos/    # ls: as notas
+├── textos/    # ls: os textos
 ├── history/   # git log: o que foi plantado, regado e podado
 └── contato/   # ping: para trocar uma ideia
 ```
 
-## Como as notas crescem
+## Como os textos crescem
 
-Toda nota tem um estágio, e ele mostra o quanto ela já cresceu: **semente**, **muda** ou **perene**. Elas se dividem em três partes:
+Todo texto tem um estágio, e ele mostra o quanto já cresceu: **semente**, **muda** ou **perene**. Eles se dividem em três partes:
 
 - **raiz**, os fundamentos: arquitetura, agentes, engenharia;
 - **tronco**, a prática: carreira, liderança, tendências;
 - **broto**, a vida: leituras, filosofia, reflexões.
 
-A IA participa, e o jardim conta onde. Cada nota abre com uma legenda, como num desenho de arquitetura: o que eu escrevi, às vezes revisado ou complementado por IA, tem uma cor. O que foi escrito por IA e revisado por mim tem outra.
+A IA participa, e o jardim conta onde. Cada texto abre com uma legenda, como num desenho de arquitetura: o que eu escrevi, às vezes revisado ou complementado por IA, tem uma cor. O que foi escrito por IA e revisado por mim tem outra.
 
 ## Por dentro
 
@@ -33,7 +33,7 @@ O jardim também é onde eu testo arquitetura. O mesmo conteúdo público foi pe
 
 ```mermaid
 flowchart LR
-  conteudo[(conteudo/<br/>as notas)] --> site
+  conteudo[(conteudo/<br/>os textos)] --> site
   marca[(marca/<br/>identidade visual)] --> site
   site[site/<br/>Astro] --> nucleo((nucleo/<br/>regras do jardim))
   servidor[servidor/<br/>API e MCP] --> nucleo
@@ -42,7 +42,7 @@ flowchart LR
 
 | Pasta | O que guarda |
 |---|---|
-| [`conteudo/`](conteudo) | as notas |
+| [`conteudo/`](conteudo) | os textos |
 | [`marca/`](marca/README.md) | a identidade visual arq: guia, cores, logos |
 | [`nucleo/`](nucleo) | as regras do jardim, sem depender de framework |
 | [`site/`](site), [`servidor/`](servidor), [`cli/`](cli/README.md) | as portas de entrada, em volta do núcleo |
@@ -55,6 +55,6 @@ Para mexer no código, veja [`docs/desenvolvimento.md`](docs/desenvolvimento.md)
 
 ## Licença
 
-Código em [MIT](LICENSE). Notas, áudio e documentação em [CC BY 4.0](docs/LICENSE-conteudo.md): pode copiar, traduzir e adaptar, com crédito. O nome e o logo **arq** são reservados.
+Código em [MIT](LICENSE). Textos, áudio e documentação em [CC BY 4.0](docs/LICENSE-conteudo.md): pode copiar, traduzir e adaptar, com crédito. O nome e o logo **arq** são reservados.
 
 Achou um problema de segurança? Veja a [política](.github/SECURITY.md). Para o resto, [me chama](https://www.linkedin.com/in/it0dan).

@@ -47,9 +47,9 @@ pnpm marca       # gera site/styles/tokens.css a partir de marca/tokens.json
 
 > O minificador de CSS está desligado (`vite.build.cssMinify: false`): o lightningcss quebra `animation-timeline`. Reavalie em versões futuras.
 
-## Escrever uma nota (jardim digital)
+## Escrever um texto (jardim digital)
 
-O site é um jardim digital: as notas amadurecem, são regadas (revisadas) e se conectam.
+O site é um jardim digital: os textos amadurecem, são regados (revisados) e se conectam.
 Crie `conteudo/textos/pt/<slug>.md`:
 
 ```yaml
@@ -79,6 +79,6 @@ historico:
 
 A trava do log ([ADR 0027](adr/0027-trava-do-log.md)) confere isso no CI. No computador: `node scripts/registro.mjs origin/main`.
 
-**Conexões:** `[[slug]]` ou `[[slug|texto do link]]` liga a outra nota do mesmo idioma (slug = nome do arquivo sem `.md`). Sem texto próprio, o link mostra o título da nota citada. Resolvido no build por `nucleo/conexoes.ts` (plugin do Sätteri): slug inexistente derruba o build; nota não publicada vira texto simples (o texto próprio ou "nota ainda não publicada", nunca o título nem o slug). Por isso o build usa `astro build --force` (o HTML de uma nota depende das outras).
+**Conexões:** `[[slug]]` ou `[[slug|texto do link]]` liga a outro texto do mesmo idioma (slug = nome do arquivo sem `.md`). Sem texto próprio, o link mostra o título do texto citado. Resolvido no build por `nucleo/conexoes.ts` (plugin do Sätteri): slug inexistente derruba o build; nota não publicada vira texto simples (o texto próprio ou "nota ainda não publicada", nunca o título nem o slug). Por isso o build usa `astro build --force` (o HTML de uma nota depende das outras).
 
 Um texto sem tradução continua funcionando: o seletor de idioma leva para a lista de textos do outro idioma.

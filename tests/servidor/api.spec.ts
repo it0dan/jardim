@@ -38,9 +38,9 @@ test('cada rota, no índice real do build, responde o que o contrato diz', async
   const pede = (c: string) => app.request(`http://localhost${c}`);
   const indice = carregaIndice('dist/jardim.v1.json');
 
-  await confere('/api/v1/notas', await pede('/api/v1/notas'));
-  await confere('/api/v1/notas', await pede('/api/v1/notas?idioma=es&limite=1'));
-  for (const n of indice.notas) await confere('/api/v1/notas/{idioma}/{slug}', await pede(`/api/v1/notas/${n.idioma}/${n.slug}`));
+  await confere('/api/v1/textos', await pede('/api/v1/textos'));
+  await confere('/api/v1/textos', await pede('/api/v1/textos?idioma=es&limite=1'));
+  for (const n of indice.textos) await confere('/api/v1/textos/{idioma}/{slug}', await pede(`/api/v1/textos/${n.idioma}/${n.slug}`));
   await confere('/api/v1/busca', await pede('/api/v1/busca?q=texto'));
   await confere('/api/v1/pilares', await pede('/api/v1/pilares'));
   await confere('/api/v1/whoami', await pede('/api/v1/whoami'));
@@ -50,21 +50,21 @@ test('cada rota, no índice real do build, responde o que o contrato diz', async
 
   // Contagens dos pilares batem com as notas públicas que a API lista.
   const { dados: pilares } = await (await pede('/api/v1/pilares')).json();
-  const { dados: notas } = await (await pede('/api/v1/notas?limite=50')).json();
+  const { dados: notas } = await (await pede('/api/v1/textos?limite=50')).json();
   for (const p of pilares) for (const i of ['pt', 'es']) {
-    expect(p.notas[i], `${p.chave} ${i}`).toBe(notas.filter((n: { pilar: string; idioma: string }) => n.pilar === p.chave && n.idioma === i).length);
+    expect(p.textos[i], `${p.chave} ${i}`).toBe(notas.filter((n: { pilar: string; idioma: string }) => n.pilar === p.chave && n.idioma === i).length);
   }
 });
 
 test('erros seguem o contrato: 400, 404, 405, 414 e 429, em problem+json', async () => {
   const { pede } = apiDeTeste();
-  await confere('/api/v1/notas', await pede('/api/v1/notas?limite=0'));
-  await confere('/api/v1/notas/{idioma}/{slug}', await pede('/api/v1/notas/en/x'));
-  await confere('/api/v1/notas/{idioma}/{slug}', await pede('/api/v1/notas/pt/nao-existe'));
+  await confere('/api/v1/textos', await pede('/api/v1/textos?limite=0'));
+  await confere('/api/v1/textos/{idioma}/{slug}', await pede('/api/v1/textos/en/x'));
+  await confere('/api/v1/textos/{idioma}/{slug}', await pede('/api/v1/textos/pt/nao-existe'));
   await confere('/api/v1/busca', await pede('/api/v1/busca'));
   await confere('/api/v1/whoami', await pede('/api/v1/whoami?x=1'));
-  await confere('/api/v1/notas', await pede('/api/v1/notas', { method: 'POST' }));
-  await confere('/api/v1/notas', await pede(`/api/v1/notas?etiqueta=${'a'.repeat(2100)}`));
+  await confere('/api/v1/textos', await pede('/api/v1/textos', { method: 'POST' }));
+  await confere('/api/v1/textos', await pede(`/api/v1/textos?etiqueta=${'a'.repeat(2100)}`));
   await confere('/healthz', await pede('/healthz', { method: 'DELETE' }));
 
   const pouco = apiDeTeste({ limitador: criaLimitador({ capacidade: 1 }) });
@@ -75,7 +75,7 @@ test('erros seguem o contrato: 400, 404, 405, 414 e 429, em problem+json', async
 test('só lê: todo método de escrita, em qualquer rota, dá 405 com Allow', async () => {
   const { pede, eventos } = apiDeTeste();
   for (const metodo of ['POST', 'PUT', 'PATCH', 'DELETE', 'PROPFIND', 'MKCOL', 'QUERY']) {
-    for (const c of ['/api/v1/notas', '/api/v1/notas/pt/raiz-funda', '/api/v1/nao-existe', '/', '/healthz']) {
+    for (const c of ['/api/v1/textos', '/api/v1/textos/pt/raiz-funda', '/api/v1/nao-existe', '/', '/healthz']) {
       const r = await pede(c, { method: metodo });
       expect(r.status, `${metodo} ${c}`).toBe(405);
       expect(r.headers.get('allow')).toBe('GET, HEAD, OPTIONS');
@@ -86,13 +86,13 @@ test('só lê: todo método de escrita, em qualquer rota, dá 405 com Allow', as
 
 test('HEAD tem os cabeçalhos do GET e corpo vazio; OPTIONS responde o preflight do CORS', async () => {
   const { pede } = apiDeTeste();
-  const get = await pede('/api/v1/notas');
-  const head = await pede('/api/v1/notas', { method: 'HEAD' });
+  const get = await pede('/api/v1/textos');
+  const head = await pede('/api/v1/textos', { method: 'HEAD' });
   expect(head.status).toBe(200);
   expect(await head.text()).toBe('');
   expect(head.headers.get('etag')).toBe(get.headers.get('etag'));
 
-  const pre = await pede('/api/v1/notas', { method: 'OPTIONS', headers: { Origin: 'https://exemplo.org', 'Access-Control-Request-Method': 'GET' } });
+  const pre = await pede('/api/v1/textos', { method: 'OPTIONS', headers: { Origin: 'https://exemplo.org', 'Access-Control-Request-Method': 'GET' } });
   expect(pre.status).toBe(204);
   expect(pre.headers.get('access-control-allow-origin')).toBe('*');
   expect(pre.headers.get('access-control-allow-methods')).toBe('GET, HEAD, OPTIONS');
@@ -102,7 +102,7 @@ test('HEAD tem os cabeçalhos do GET e corpo vazio; OPTIONS responde o preflight
 
 test('toda resposta tem CORS sem credenciais e os cabeçalhos de segurança', async () => {
   const { pede } = apiDeTeste();
-  for (const [c, init] of [['/api/v1/whoami'], ['/api/v1/nao-existe'], ['/api/v1/notas?x=1'], ['/api/v1/notas', { method: 'POST' }], ['/healthz']] as const) {
+  for (const [c, init] of [['/api/v1/whoami'], ['/api/v1/nao-existe'], ['/api/v1/textos?x=1'], ['/api/v1/textos', { method: 'POST' }], ['/healthz']] as const) {
     const r = await pede(c, init);
     expect(r.headers.get('access-control-allow-origin'), c).toBe('*');
     expect(r.headers.get('x-content-type-options'), c).toBe('nosniff');
@@ -114,25 +114,25 @@ test('toda resposta tem CORS sem credenciais e os cabeçalhos de segurança', as
 
 test('cache: ETag forte, 304 com If-None-Match (também em lista e com W/ ou *), e licença no Link', async () => {
   const { pede } = apiDeTeste();
-  const r = await pede('/api/v1/notas/pt/raiz-funda');
+  const r = await pede('/api/v1/textos/pt/raiz-funda');
   const etag = r.headers.get('etag')!;
   expect(etag).toMatch(/^"[A-Za-z0-9_-]+"$/);
   expect(r.headers.get('cache-control')).toBe('public, max-age=300, stale-while-revalidate=86400');
   expect(r.headers.get('link')).toContain('<https://creativecommons.org/licenses/by/4.0/>; rel="license"');
   expect(r.headers.get('link')).toContain('<https://daniloamaral.me/api/v1/openapi.yaml>; rel="service-desc"');
   for (const cabecalho of [etag, `W/${etag}`, `"outro", ${etag}`, '*']) {
-    const c = await pede('/api/v1/notas/pt/raiz-funda', { headers: { 'If-None-Match': cabecalho } });
+    const c = await pede('/api/v1/textos/pt/raiz-funda', { headers: { 'If-None-Match': cabecalho } });
     expect(c.status, cabecalho).toBe(304);
     expect(c.headers.get('etag')).toBe(etag);
   }
-  expect((await pede('/api/v1/notas/pt/raiz-funda', { headers: { 'If-None-Match': '"outro"' } })).status).toBe(200);
+  expect((await pede('/api/v1/textos/pt/raiz-funda', { headers: { 'If-None-Match': '"outro"' } })).status).toBe(200);
   // ETag muda quando o conteúdo muda.
-  expect((await pede('/api/v1/notas/pt/etica-dos-agentes')).headers.get('etag')).not.toBe(etag);
+  expect((await pede('/api/v1/textos/pt/etica-dos-agentes')).headers.get('etag')).not.toBe(etag);
 });
 
 test('lista: ordem do jardim, filtros, resumo sem corpo e links de navegação', async () => {
   const { pede } = apiDeTeste();
-  const lista = async (q = '') => (await (await pede(`/api/v1/notas${q}`)).json()).dados as Record<string, unknown>[];
+  const lista = async (q = '') => (await (await pede(`/api/v1/textos${q}`)).json()).dados as Record<string, unknown>[];
   const todas = await lista();
   // regado desc; empate por plantado desc; depois idioma e slug.
   expect(todas.map((n) => `${n.idioma}/${n.slug}`)).toEqual([
@@ -148,9 +148,9 @@ test('lista: ordem do jardim, filtros, resumo sem corpo e links de navegação',
 
   const etica = todas.find((n) => n.slug === 'etica-dos-agentes')!;
   expect(etica.links).toEqual({
-    self: 'https://daniloamaral.me/api/v1/notas/pt/etica-dos-agentes',
+    self: 'https://daniloamaral.me/api/v1/textos/pt/etica-dos-agentes',
     markdown: 'https://daniloamaral.me/pt/textos/etica-dos-agentes.md',
-    traducao: 'https://daniloamaral.me/api/v1/notas/es/etica-de-los-agentes',
+    traducao: 'https://daniloamaral.me/api/v1/textos/es/etica-de-los-agentes',
   });
   expect((todas.find((n) => n.slug === 'sin-traduccion')!.links as object)).not.toHaveProperty('traducao');
   expect(todas.find((n) => n.slug === 'carreira-longa')!.audio).toMatchObject({ sintetica: true });
@@ -159,7 +159,7 @@ test('lista: ordem do jardim, filtros, resumo sem corpo e links de navegação',
 test('paginação: seguir paginacao.proximo percorre tudo uma vez, igual ao Link rel="next"', async () => {
   const { pede } = apiDeTeste();
   const vistas: string[] = [];
-  let url: string | null = 'https://daniloamaral.me/api/v1/notas?limite=2';
+  let url: string | null = 'https://daniloamaral.me/api/v1/textos?limite=2';
   let paginas = 0;
   while (url) {
     const r = await pede(url.replace('https://daniloamaral.me', ''));
@@ -178,39 +178,39 @@ test('paginação: seguir paginacao.proximo percorre tudo uma vez, igual ao Link
 
 test('cursor só vale para os mesmos filtros e o mesmo índice; adulterado dá 400', async () => {
   const { pede } = apiDeTeste();
-  const primeira = await (await pede('/api/v1/notas?idioma=pt&limite=1')).json();
+  const primeira = await (await pede('/api/v1/textos?idioma=pt&limite=1')).json();
   const cursor = new URL(primeira.paginacao.proximo).searchParams.get('cursor')!;
-  expect((await pede(`/api/v1/notas?idioma=pt&limite=1&cursor=${cursor}`)).status).toBe(200);
+  expect((await pede(`/api/v1/textos?idioma=pt&limite=1&cursor=${cursor}`)).status).toBe(200);
   // limite pode mudar entre páginas; filtro não.
-  expect((await pede(`/api/v1/notas?idioma=pt&limite=3&cursor=${cursor}`)).status).toBe(200);
+  expect((await pede(`/api/v1/textos?idioma=pt&limite=3&cursor=${cursor}`)).status).toBe(200);
   for (const q of [`idioma=es&cursor=${cursor}`, `cursor=${cursor}`, `idioma=pt&cursor=${cursor.slice(0, -2)}`, 'cursor=abc', `idioma=pt&cursor=${'A'.repeat(201)}`]) {
-    const r = await pede(`/api/v1/notas?${q}`);
+    const r = await pede(`/api/v1/textos?${q}`);
     expect(r.status, q).toBe(400);
     expect((await r.json()).parametros).toEqual(['cursor']);
   }
   // Publicação nova (outro índice): o cursor antigo não vale mais.
-  const outra = criaApi({ indice: indiceDeTeste(indiceDeTeste().notas.slice(1)), contrato: TEXTO_DO_CONTRATO });
-  expect((await outra.request(`http://localhost/api/v1/notas?idioma=pt&limite=1&cursor=${cursor}`)).status).toBe(400);
+  const outra = criaApi({ indice: indiceDeTeste(indiceDeTeste().textos.slice(1)), contrato: TEXTO_DO_CONTRATO });
+  expect((await outra.request(`http://localhost/api/v1/textos?idioma=pt&limite=1&cursor=${cursor}`)).status).toBe(400);
 });
 
 test('entrada estrita: desconhecido, repetido, vazio e fora do domínio, sem ecoar valores', async () => {
   const { pede, eventos } = apiDeTeste();
   const casos: [string, string[]][] = [
-    ['/api/v1/notas?idioma=en', ['idioma']],
-    ['/api/v1/notas?idioma=pt&idioma=es', ['idioma']],
-    ['/api/v1/notas?idioma=', ['idioma']],
-    ['/api/v1/notas?limite=51', ['limite']],
-    ['/api/v1/notas?limite=05', ['limite']],
-    ['/api/v1/notas?limite=-1', ['limite']],
-    ['/api/v1/notas?pilar=Agentes', ['pilar']],
-    ['/api/v1/notas?q=agentes', ['q']],
-    ['/api/v1/notas?sonda-secreta-xyz=1&outra-sonda-abc=2', ['(desconhecido)']],
+    ['/api/v1/textos?idioma=en', ['idioma']],
+    ['/api/v1/textos?idioma=pt&idioma=es', ['idioma']],
+    ['/api/v1/textos?idioma=', ['idioma']],
+    ['/api/v1/textos?limite=51', ['limite']],
+    ['/api/v1/textos?limite=05', ['limite']],
+    ['/api/v1/textos?limite=-1', ['limite']],
+    ['/api/v1/textos?pilar=Agentes', ['pilar']],
+    ['/api/v1/textos?q=agentes', ['q']],
+    ['/api/v1/textos?sonda-secreta-xyz=1&outra-sonda-abc=2', ['(desconhecido)']],
     ['/api/v1/busca?q=a', ['q']],
     ['/api/v1/busca?q=%20%20a%20%20', ['q']],
     [`/api/v1/busca?q=${'b'.repeat(101)}`, ['q']],
     ['/api/v1/busca?q=etica&cursor=abc', ['cursor']],
-    ['/api/v1/notas/xx/Slug_Ruim', ['idioma', 'slug']],
-    ['/api/v1/notas/pt/raiz-funda?idioma=pt', ['idioma']],
+    ['/api/v1/textos/xx/Slug_Ruim', ['idioma', 'slug']],
+    ['/api/v1/textos/pt/raiz-funda?idioma=pt', ['idioma']],
     ['/api/v1/pilares?limite=1', ['limite']],
   ];
   for (const [url, parametros] of casos) {
@@ -244,7 +244,7 @@ test('rotas fixas: pilares na ordem do índice, whoami', async () => {
   expect((await (await pede('/api/v1/pilares')).json()).dados.map((p: { chave: string }) => p.chave)).toEqual(['agentes', 'reflexoes']);
   expect((await (await pede('/api/v1/whoami')).json()).apelido).toBe('Dan');
   // Barra no fim ou segmento a mais não é rota.
-  for (const c of ['/api/v1/notas/', '/api/v1/notas/pt', '/api/v1/notas/pt/raiz-funda/extra', '/api/v2/notas']) expect((await pede(c)).status, c).toBe(404);
+  for (const c of ['/api/v1/textos/', '/api/v1/textos/pt', '/api/v1/textos/pt/raiz-funda/extra', '/api/v2/textos']) expect((await pede(c)).status, c).toBe(404);
 });
 
 test('limite de uso por IP: anuncia política e saldo, 429 com Retry-After, healthz isento', async () => {
@@ -301,8 +301,8 @@ test('índice adulterado não sobe: hash que não confere ou campo fora do contr
     writeFileSync(tmp, JSON.stringify(indice));
     return () => carregaIndice(tmp);
   };
-  expect(tenta({ ...bom, notas: bom.notas.slice(1) })).toThrow(/hash/);
-  expect(tenta({ ...bom, notas: [{ ...bom.notas[0], publicar: false }, ...bom.notas.slice(1)] })).toThrow();
+  expect(tenta({ ...bom, textos: bom.textos.slice(1) })).toThrow(/hash/);
+  expect(tenta({ ...bom, textos: [{ ...bom.textos[0], publicar: false }, ...bom.textos.slice(1)] })).toThrow();
   expect(tenta(bom)).not.toThrow();
 });
 

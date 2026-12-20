@@ -44,6 +44,7 @@ docs/        arquitetura, decisões (adr/), segurança, runbook, specs (spdd/)
 
 ## Conteúdo e autoria
 
+- **Para quem lê, é "texto", nunca "nota"** (ADR 0029): site, API, MCP, CLI, README e marca. Maduro, ganha o nome do formato: ensaio, manual, artigo. Dentro do código, `nota` continua sendo o nome da entidade.
 - **Não escreva notas no lugar do Dan.** Organize as frases dele e aponte o que falta.
 - Toda nota abre com a legenda de autoria. Trecho escrito só por IA **sempre** vai em `> [!ia]` (regra em `nucleo/autoria.ts`); nunca deixe texto de IA passar por texto dele.
 - Notas em `conteudo/textos/<idioma>/<slug>.md`, com `estagio` (semente | muda | perene), `plantado` (nunca muda), `regado` (data da última rega) e `publicar` (padrão `false`). Mudança em nota plantada entra no `historico` (regou, podou, merge, fix): a trava do log barra o que faltar (`nucleo/registro.ts`, ADR 0027; confira com `node scripts/registro.mjs origin/main`).

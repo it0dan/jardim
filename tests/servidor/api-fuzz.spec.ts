@@ -14,7 +14,7 @@ test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop', 'sem na
 
 const NOMES = ['idioma', 'pilar', 'galho', 'estagio', 'etiqueta', 'cursor', 'limite', 'q', 'slug'];
 const VALORES = ['pt', 'es', 'agentes', 'raiz', 'muda', 'etica', '1', '50', '0', '', 'Ética', '%00', '../..', '<script>'];
-const ROTAS = ['/api/v1/notas', '/api/v1/busca', '/api/v1/pilares', '/api/v1/whoami', '/api/v1/notas/pt/raiz-funda'];
+const ROTAS = ['/api/v1/textos', '/api/v1/busca', '/api/v1/pilares', '/api/v1/whoami', '/api/v1/textos/pt/raiz-funda'];
 
 /** Texto qualquer, inclusive Unicode fora do BMP, controles e substitutos soltos. */
 const texto = fc.string({ unit: 'binary', maxLength: 40 });
@@ -27,7 +27,7 @@ test('qualquer query string: nunca 500; 400 sempre em problem+json válido, sem 
     const q = new URLSearchParams(pares).toString();
     const r = await pede(`${rota}${q ? `?${q}` : ''}`);
     expect([200, 400, 404, 414]).toContain(r.status);
-    const caminho = rota.startsWith('/api/v1/notas/') ? '/api/v1/notas/{idioma}/{slug}' : rota;
+    const caminho = rota.startsWith('/api/v1/textos/') ? '/api/v1/textos/{idioma}/{slug}' : rota;
     const corpo = await confere(caminho, r);
     if (r.status === 400) {
       // Valor estranho (8+ caracteres, fora dos nomes conhecidos) nunca volta na resposta.
@@ -40,7 +40,7 @@ test('qualquer query string: nunca 500; 400 sempre em problem+json válido, sem 
 
 test('qualquer caminho sob /api/v1: nunca 500, e só 200, 400, 404 ou 414', async () => {
   const { pede } = apiDeTeste();
-  const segmento = fc.oneof(fc.constantFrom('notas', 'pt', 'es', 'raiz-funda', '..', '.', '%2e%2e', '%2F', 'busca'), texto.map(encodeURIComponent));
+  const segmento = fc.oneof(fc.constantFrom('textos', 'pt', 'es', 'raiz-funda', '..', '.', '%2e%2e', '%2F', 'busca'), texto.map(encodeURIComponent));
   await fc.assert(fc.asyncProperty(fc.array(segmento, { minLength: 1, maxLength: 5 }), async (partes) => {
     const r = await pede(`/api/v1/${partes.join('/')}`);
     expect([200, 400, 404, 414]).toContain(r.status);
@@ -66,13 +66,13 @@ test('paginação: com qualquer limite e filtro, as páginas juntas são a lista
   }, { requiredKeys: [] });
   await fc.assert(fc.asyncProperty(fc.integer({ min: 1, max: 7 }), filtro, async (limite, f) => {
     const filtros = Object.fromEntries(Object.entries(f).filter(([, v]) => v !== undefined)) as Record<string, string>;
-    const inteira = (await (await pede(`/api/v1/notas?${new URLSearchParams({ ...filtros, limite: '50' })}`)).json()).dados
+    const inteira = (await (await pede(`/api/v1/textos?${new URLSearchParams({ ...filtros, limite: '50' })}`)).json()).dados
       .map((n: { idioma: string; slug: string }) => `${n.idioma}/${n.slug}`);
     const esperadas = notasDeTeste.filter((n) => Object.entries(filtros).every(([k, v]) => n[k as keyof typeof n] === v)).length;
     expect(inteira).toHaveLength(esperadas);
 
     const juntas: string[] = [];
-    let url: string | null = `/api/v1/notas?${new URLSearchParams({ ...filtros, limite: String(limite) })}`;
+    let url: string | null = `/api/v1/textos?${new URLSearchParams({ ...filtros, limite: String(limite) })}`;
     while (url) {
       const corpo = await (await pede(url)).json();
       expect(corpo.dados.length).toBeLessThanOrEqual(limite);

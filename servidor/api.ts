@@ -164,7 +164,7 @@ export function criaApi({ indice, contrato, nucleo = criaConsultas(indice), limi
   });
 
   // ---- Rotas ---------------------------------------------------------------------------------------
-  app.get('/api/v1/notas', (c) => {
+  app.get('/api/v1/textos', (c) => {
     const busca = new URL(c.req.url).searchParams;
     const r = lerConsulta(busca, ['idioma', 'pilar', 'galho', 'estagio', 'etiqueta', 'cursor', 'limite']);
     if (!r.ok) return invalido(c, r.parametros);
@@ -189,12 +189,12 @@ export function criaApi({ indice, contrato, nucleo = criaConsultas(indice), limi
       for (const k of ['idioma', 'pilar', 'galho', 'estagio', 'etiqueta'] as const) if (filtros[k] !== undefined) q.set(k, String(filtros[k]));
       q.set('limite', String(limite));
       q.set('cursor', codificaCursor(nucleo.hash, impressao, pagina.proxima));
-      proximo = `${base}/api/v1/notas?${q}`;
+      proximo = `${base}/api/v1/textos?${q}`;
     }
     return json(c, { dados: pagina.itens, paginacao: { limite, proximo } }, proximo ? [`<${proximo}>; rel="next"`] : []);
   });
 
-  app.get('/api/v1/notas/:idioma/:slug', (c) => {
+  app.get('/api/v1/textos/:idioma/:slug', (c) => {
     const recusados = [
       ...(caminhoValido('idioma', c.req.param('idioma')) ? [] : ['idioma']),
       ...(caminhoValido('slug', c.req.param('slug')) ? [] : ['slug']),
@@ -203,7 +203,7 @@ export function criaApi({ indice, contrato, nucleo = criaConsultas(indice), limi
     if (!consulta.ok) recusados.push(...consulta.parametros);
     if (recusados.length) return invalido(c, recusados);
     const nota = nucleo.ler(c.req.param('idioma'), c.req.param('slug'));
-    return nota ? json(c, nota) : problema(404, { detail: 'Não existe nota pública com este idioma e slug.' });
+    return nota ? json(c, nota) : problema(404, { detail: 'Não existe texto público com este idioma e slug.' });
   });
 
   app.get('/api/v1/busca', (c) => {

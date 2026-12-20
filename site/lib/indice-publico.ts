@@ -63,13 +63,13 @@ export function indicePublico(site: URL): Promise<IndicePublico> {
 }
 
 export async function montaIndicePublico(site: URL): Promise<IndicePublico> {
-  const notas: NotaPublica[] = [];
+  const textosPublicos: NotaPublica[] = [];
   const contagens = {} as Record<Idioma, Record<Pilar, number>>;
   const manifesto = carregaManifesto();
   for (const idioma of idiomas) {
     const textos = await textosEm(idioma);
     const publicos = new Set(textos.map(slugDo));
-    for (const texto of textos) notas.push(await notaPublica(texto, idioma, publicos, site, manifesto));
+    for (const texto of textos) textosPublicos.push(await notaPublica(texto, idioma, publicos, site, manifesto));
     contagens[idioma] = await contagemPorPilar(idioma);
   }
 
@@ -98,8 +98,8 @@ export async function montaIndicePublico(site: URL): Promise<IndicePublico> {
       chave,
       galho: pilares[chave].galho,
       nome: { pt: pilares[chave].pt, es: pilares[chave].es },
-      notas: { pt: contagens.pt[chave], es: contagens.es[chave] },
+      textos: { pt: contagens.pt[chave], es: contagens.es[chave] },
     })),
-    notas,
+    textos: textosPublicos,
   });
 }

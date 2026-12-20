@@ -14,8 +14,9 @@ Atualizado em 20/12/2026. Curto de propósito: o que está no ar, o que foi deci
 - É **jardim**, não árvore. Três partes: raiz (arquitetura, agentes, engenharia), tronco (carreira, liderança, tendências) e broto (leituras, filosofia, reflexões).
 - Pastas do site: `dan/` (`whoami`), `textos/` (`ls textos/`), `history/` (`git log`) e `contato/` (`ping dan`). Não há seção de palestras.
 - Palavras do log: plantou, regou, podou, merge, fix e mv. O `mv` entra quando existir a pasta `arquivo/`, para notas aposentadas.
+- Para quem lê, é "texto", não "nota" ([ADR 0029](adr/0029-texto-e-nao-nota.md)).
 - Texto que muda precisa de linha no `historico`: a trava do log barra o resto ([ADR 0027](adr/0027-trava-do-log.md)). O log aparece no fim de cada texto.
-- Todo texto, novo ou mudado, entra por pull request. `arquivo/` será um campo do texto, sem mover o arquivo, porque mover muda o endereço.
+- Todo texto, novo ou mudado, entra por pull request. A `main` está protegida desde 20/12/2026: só por pull request e com os portões verdes; "commits assinados", "histórico linear" e aprovação obrigatória ficaram para depois. `arquivo/` será um campo do texto, sem mover o arquivo, porque mover muda o endereço.
 - Vai existir um painel privado que pede, e o git publica ([ADR 0028](adr/0028-painel-que-pede.md)).
 - Autoria com legenda e cores em toda nota: Dan em marrom e traço cheio, IA em verde e tracejado.
 - `regado` só aparece quando é diferente de `plantado`. As três partes do jardim só voltam à home quando cada uma tiver uma nota.
@@ -27,8 +28,7 @@ Atualizado em 20/12/2026. Curto de propósito: o que está no ar, o que foi deci
 - [ ] Criar o Instagram `@jardimdodan` antes de abrir o site: o link já aponta para ele.
 - [ ] Revisar os textos em espanhol (bio e interface), que são tradução de IA.
 - [ ] Revisar privacidade e acessibilidade (`site/i18n/ui.ts`) e atualizar a data nas duas views. São rascunho, não parecer jurídico.
-- [ ] Decidir quando e como abrir o site (Pages ou VM).
-- [ ] Ligar a proteção da `main` (`docs/seguranca/configuracao-github.md`, seção 1). Deixar "commits assinados" para depois: os de hoje não são.
+- [ ] Decidir como abrir o site (Pages ou VM).
 
 **Do código**
 - [ ] Levar o `historico` ao índice público, à API, ao MCP, à CLI (`git log`) e ao feed, antes de pôr o servidor no ar.

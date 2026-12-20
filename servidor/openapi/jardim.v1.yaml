@@ -3,7 +3,7 @@ $self: https://daniloamaral.me/api/v1/openapi.yaml
 info:
   title: API do jardim · daniloamaral.me
   version: 1.0.0
-  summary: Leitura pública das notas, pilares e quem sou do jardim digital de Danilo Amaral.
+  summary: Leitura pública dos textos, pilares e quem sou do jardim digital de Danilo Amaral.
   description: |
     API **somente leitura** do jardim digital de Danilo Amaral. Entrega o mesmo conteúdo público
     do site (https://daniloamaral.me), em português (`pt`) e espanhol (`es`). As convenções estão
@@ -13,7 +13,7 @@ info:
     - **Sem autenticação** (ADR 0001): é o mesmo conteúdo do HTML. Nenhum cookie é lido ou enviado.
     - **Sem escrita** (ADR 0002): só `GET`, `HEAD` e `OPTIONS`. Outro método recebe `405` com `Allow`.
     - **Fonte única** (ADR 0005): tudo vem do índice público `/jardim.v1.json`, gerado no build.
-      Nota não publicada não existe para a API: nem em lista, nem em contagem, nem num `404` diferente.
+      Texto não publicado não existe para a API: nem em lista, nem em contagem, nem num `404` diferente.
     - **Entrada estrita**: parâmetro desconhecido, repetido, vazio ou fora do domínio recebe `400`.
 
     ## Representações
@@ -62,9 +62,9 @@ servers:
     description: Produção.
 security: []
 tags:
-  - name: notas
-    summary: Notas
-    description: As notas do jardim, em lista, uma a uma e por busca.
+  - name: textos
+    summary: Textos
+    description: Os textos do jardim, em lista, um a um e por busca.
     kind: nav
   - name: jardim
     summary: Jardim
@@ -80,15 +80,15 @@ tags:
     kind: nav
 
 paths:
-  /api/v1/notas:
+  /api/v1/textos:
     get:
-      tags: [notas]
-      operationId: listarNotas
-      summary: Lista as notas públicas.
+      tags: [textos]
+      operationId: listarTextos
+      summary: Lista os textos públicos.
       description: |
-        Notas da regada (revisada) mais recente para a mais antiga; no empate, a plantada mais
+        Textos do regado (revisado) mais recente para o mais antigo; no empate, o plantado mais
         recente primeiro, depois idioma e slug. Cada item é um resumo, sem o corpo: o texto
-        completo vem de `GET /api/v1/notas/{idioma}/{slug}`, endereço que está em `links.self`.
+        completo vem de `GET /api/v1/textos/{idioma}/{slug}`, endereço que está em `links.self`.
       parameters:
         - $ref: '#/components/parameters/Idioma'
         - $ref: '#/components/parameters/Pilar'
@@ -100,8 +100,8 @@ paths:
         - $ref: '#/components/parameters/IfNoneMatch'
       responses:
         '200':
-          summary: Uma página de notas.
-          description: Uma página de notas. O cabeçalho `Link` traz também `rel="next"` quando há próxima página.
+          summary: Uma página de textos.
+          description: Uma página de textos. O cabeçalho `Link` traz também `rel="next"` quando há próxima página.
           headers:
             ETag: { $ref: '#/components/headers/ETag' }
             Cache-Control: { $ref: '#/components/headers/CacheControl' }
@@ -110,7 +110,7 @@ paths:
             RateLimit: { $ref: '#/components/headers/RateLimit' }
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/PaginaDeNotas' }
+              schema: { $ref: '#/components/schemas/PaginaDeTextos' }
               examples:
                 primeiraPagina:
                   summary: Primeira página, com mais uma depois.
@@ -132,11 +132,11 @@ paths:
                         conexoes: []
                         citadoPor: []
                         links:
-                          self: https://daniloamaral.me/api/v1/notas/pt/man-mcp
+                          self: https://daniloamaral.me/api/v1/textos/pt/man-mcp
                           markdown: https://daniloamaral.me/pt/textos/man-mcp.md
                     paginacao:
                       limite: 1
-                      proximo: https://daniloamaral.me/api/v1/notas?limite=1&cursor=eyJ2IjoxfQ
+                      proximo: https://daniloamaral.me/api/v1/textos?limite=1&cursor=eyJ2IjoxfQ
         '304': { $ref: '#/components/responses/NaoModificado' }
         '400': { $ref: '#/components/responses/ParametroInvalido' }
         '405': { $ref: '#/components/responses/MetodoNaoPermitido' }
@@ -144,30 +144,30 @@ paths:
         '429': { $ref: '#/components/responses/MuitasRequisicoes' }
         '500': { $ref: '#/components/responses/ErroInterno' }
 
-  /api/v1/notas/{idioma}/{slug}:
+  /api/v1/textos/{idioma}/{slug}:
     parameters:
       - name: idioma
         in: path
         required: true
-        description: Idioma da nota.
+        description: Idioma do texto.
         schema: { $ref: '#/components/schemas/Idioma' }
       - name: slug
         in: path
         required: true
-        description: Slug da nota, como na URL do site.
+        description: Slug do texto, como na URL do site.
         schema: { $ref: '#/components/schemas/Slug' }
     get:
-      tags: [notas]
-      operationId: lerNota
-      summary: Lê uma nota pública completa.
+      tags: [textos]
+      operationId: lerTexto
+      summary: Lê um texto público completo.
       description: |
-        A nota com o corpo em Markdown (`conteudo`), já com as conexões `[[slug]]` resolvidas e sem
+        O texto com o corpo em Markdown (`conteudo`), já com as conexões `[[slug]]` resolvidas e sem
         comentários HTML (ADR 0012). A tradução, quando existe, está em `links.traducao`.
       parameters:
         - $ref: '#/components/parameters/IfNoneMatch'
       responses:
         '200':
-          summary: A nota.
+          summary: O texto.
           headers:
             ETag: { $ref: '#/components/headers/ETag' }
             Cache-Control: { $ref: '#/components/headers/CacheControl' }
@@ -176,7 +176,7 @@ paths:
             RateLimit: { $ref: '#/components/headers/RateLimit' }
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Nota' }
+              schema: { $ref: '#/components/schemas/Texto' }
         '304': { $ref: '#/components/responses/NaoModificado' }
         '400': { $ref: '#/components/responses/ParametroInvalido' }
         '404': { $ref: '#/components/responses/NaoEncontrado' }
@@ -187,9 +187,9 @@ paths:
 
   /api/v1/busca:
     get:
-      tags: [notas]
-      operationId: buscarNotas
-      summary: Busca nas notas públicas.
+      tags: [textos]
+      operationId: buscarTextos
+      summary: Busca nos textos públicos.
       description: |
         Busca por texto simples, sem regex nem operadores, que ignora maiúsculas e acentos, em
         título, descrição, etiquetas e corpo. Mais relevante primeiro (título, depois descrição,
@@ -227,7 +227,7 @@ paths:
       tags: [jardim]
       operationId: listarPilares
       summary: Lista os pilares (temas).
-      description: Todos os pilares, na ordem do site, com o galho e quantas notas públicas há em cada idioma.
+      description: Todos os pilares, na ordem do site, com o galho e quantos textos públicos há em cada idioma.
       parameters:
         - $ref: '#/components/parameters/IfNoneMatch'
       responses:
@@ -365,27 +365,27 @@ components:
     Idioma:
       name: idioma
       in: query
-      description: Só as notas deste idioma.
+      description: Só os textos deste idioma.
       schema: { $ref: '#/components/schemas/Idioma' }
     Pilar:
       name: pilar
       in: query
-      description: Só as notas deste pilar.
+      description: Só os textos deste pilar.
       schema: { $ref: '#/components/schemas/ChavePilar' }
     Galho:
       name: galho
       in: query
-      description: Só as notas deste galho.
+      description: Só os textos deste galho.
       schema: { $ref: '#/components/schemas/Galho' }
     Estagio:
       name: estagio
       in: query
-      description: Só as notas neste estágio.
+      description: Só os textos neste estágio.
       schema: { $ref: '#/components/schemas/Estagio' }
     Etiqueta:
       name: etiqueta
       in: query
-      description: Só as notas com esta etiqueta, sem diferenciar maiúsculas.
+      description: Só os textos com esta etiqueta, sem diferenciar maiúsculas.
       schema: { type: string, minLength: 1, maxLength: 40 }
     Cursor:
       name: cursor
@@ -456,7 +456,7 @@ components:
                 parametros: [limite, (desconhecido)]
     NaoEncontrado:
       summary: Não encontrada.
-      description: Não existe nota pública com este idioma e slug.
+      description: Não existe texto público com este idioma e slug.
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problema' }
@@ -534,23 +534,23 @@ components:
           const: true
           description: Sempre verdadeiro. O áudio é voz sintética.
 
-    LinksDaNota:
+    LinksDoTexto:
       type: object
       additionalProperties: false
       required: [self, markdown]
       properties:
         self:
           $ref: '#/components/schemas/Url'
-          description: Esta nota na API.
+          description: Este texto na API.
         markdown:
           $ref: '#/components/schemas/Url'
-          description: Esta nota em Markdown, no site.
+          description: Este texto em Markdown, no site.
         traducao:
           $ref: '#/components/schemas/Url'
-          description: A mesma nota no outro idioma, na API. Ausente se não houver tradução pública.
+          description: O mesmo texto no outro idioma, na API. Ausente se não houver tradução pública.
 
-    NotaBase:
-      description: Campos comuns ao resumo e à nota completa. Não aparece sozinho.
+    TextoBase:
+      description: Campos comuns ao resumo e ao texto completo. Não aparece sozinho.
       type: object
       required: [idioma, slug, chave, titulo, descricao, estagio, plantado, regado, pilar, galho, comando, etiquetas, url, conexoes, citadoPor, links]
       properties:
@@ -577,28 +577,28 @@ components:
           items: { type: string }
         url:
           $ref: '#/components/schemas/Url'
-          description: A nota no site.
+          description: O texto no site.
         conexoes:
           type: array
-          description: Slugs, no mesmo idioma, das notas públicas que esta cita.
+          description: Slugs, no mesmo idioma, dos textos públicos que este cita.
           items: { $ref: '#/components/schemas/Slug' }
         citadoPor:
           type: array
-          description: Slugs, no mesmo idioma, das notas públicas que citam esta.
+          description: Slugs, no mesmo idioma, dos textos públicos que citam este.
           items: { $ref: '#/components/schemas/Slug' }
         audio: { $ref: '#/components/schemas/Audio' }
-        links: { $ref: '#/components/schemas/LinksDaNota' }
+        links: { $ref: '#/components/schemas/LinksDoTexto' }
 
-    NotaResumo:
-      description: A nota sem o corpo, como aparece nas listas.
+    TextoResumo:
+      description: O texto sem o corpo, como aparece nas listas.
       allOf:
-        - $ref: '#/components/schemas/NotaBase'
+        - $ref: '#/components/schemas/TextoBase'
       unevaluatedProperties: false
 
-    Nota:
-      description: A nota completa. O resumo mais o corpo.
+    Texto:
+      description: O texto completo. O resumo mais o corpo.
       allOf:
-        - $ref: '#/components/schemas/NotaBase'
+        - $ref: '#/components/schemas/TextoBase'
         - type: object
           required: [conteudo]
           properties:
@@ -607,7 +607,7 @@ components:
               description: Markdown, com `[[slug]]` resolvido e sem comentários HTML.
       unevaluatedProperties: false
 
-    PaginaDeNotas:
+    PaginaDeTextos:
       type: object
       additionalProperties: false
       required: [dados, paginacao]
@@ -615,7 +615,7 @@ components:
         dados:
           type: array
           maxItems: 50
-          items: { $ref: '#/components/schemas/NotaResumo' }
+          items: { $ref: '#/components/schemas/TextoResumo' }
         paginacao:
           type: object
           additionalProperties: false
@@ -636,12 +636,12 @@ components:
         dados:
           type: array
           maxItems: 50
-          items: { $ref: '#/components/schemas/NotaResumo' }
+          items: { $ref: '#/components/schemas/TextoResumo' }
 
     Pilar:
       type: object
       additionalProperties: false
-      required: [chave, galho, nome, notas]
+      required: [chave, galho, nome, textos]
       properties:
         chave: { $ref: '#/components/schemas/ChavePilar' }
         galho: { $ref: '#/components/schemas/Galho' }
@@ -652,9 +652,9 @@ components:
           properties:
             pt: { type: string }
             es: { type: string }
-        notas:
+        textos:
           type: object
-          description: Quantas notas públicas há no pilar, por idioma.
+          description: Quantos textos públicos há no pilar, por idioma.
           additionalProperties: false
           required: [pt, es]
           properties:

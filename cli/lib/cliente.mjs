@@ -152,13 +152,13 @@ export function criaCliente({
   }
 
   /**
-   * Percorre todas as páginas de `/api/v1/notas` seguindo `paginacao.proximo`.
+   * Percorre todas as páginas de `/api/v1/textos` seguindo `paginacao.proximo`.
    * @param {Record<string, string>} filtros
    */
   async function listaTodasNotas(filtros) {
     const q = new URLSearchParams({ ...filtros, limite: '50' });
     /** @type {string | null} */
-    let proxima = `/api/v1/notas?${q}`;
+    let proxima = `/api/v1/textos?${q}`;
     /** @type {Array<Record<string, any>>} */
     const acumuladas = [];
     let paginas = 0;
@@ -179,7 +179,7 @@ export function criaCliente({
     pilares: () => buscaJson('/api/v1/pilares'),
     notas: (/** @type {Record<string, string>} */ filtros) => listaTodasNotas(filtros),
     nota: (/** @type {string} */ idioma, /** @type {string} */ slug) =>
-      buscaJson(`/api/v1/notas/${encodeURIComponent(idioma)}/${encodeURIComponent(slug)}`),
+      buscaJson(`/api/v1/textos/${encodeURIComponent(idioma)}/${encodeURIComponent(slug)}`),
     busca: (/** @type {string} */ q, /** @type {string} */ idioma) =>
       buscaJson(`/api/v1/busca?${new URLSearchParams({ q, idioma, limite: '50' })}`),
   };

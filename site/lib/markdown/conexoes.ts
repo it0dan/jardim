@@ -28,7 +28,7 @@ export function conexoes({ urlDaNota, textoNaoPublicada, dev = false, pasta = PA
           const alvo = notas.get(`${idioma}/${slug}`);
           if (!alvo) {
             throw new Error(
-              `[jardim] [[${slug}]] em ${caminho}: não existe a nota "${slug}" em ${pasta}/${idioma}/. ` +
+              `[jardim] [[${slug}]] em ${caminho}: não existe o texto "${slug}" em ${pasta}/${idioma}/. ` +
               'Confira o nome do arquivo (sem .md) ou remova a conexão.',
             );
           }
@@ -42,7 +42,7 @@ export function conexoes({ urlDaNota, textoNaoPublicada, dev = false, pasta = PA
               children: [{ type: 'text', value: destino.texto }],
             });
           } else {
-            console.warn(`[jardim] [[${slug}]] em ${caminho}: a nota não está publicada; virou texto simples.`);
+            console.warn(`[jardim] [[${slug}]] em ${caminho}: o texto não está publicado; virou texto simples.`);
             partes.push({ type: 'text', value: destino.texto });
           }
           ultimo = m.index + m[0].length;

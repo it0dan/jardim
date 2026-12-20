@@ -25,7 +25,7 @@ const NOMES_CONHECIDOS = new Set([
 const TEXTO_ESTATICO_DO_SERVIDOR = [
   'io.modelcontextprotocol/serverInfo', 'me.daniloamaral/jardim', 'arq · jardim digital de Danilo Amaral',
   'Parâmetro inválido para esta ferramenta.', 'Ferramenta ou parâmetro inválido.',
-  'Cabeçalhos MCP ausentes ou divergentes do corpo.', 'Não existe nota pública com este idioma e slug.',
+  'Cabeçalhos MCP ausentes ou divergentes do corpo.', 'Não existe texto público com este idioma e slug.',
   'structuredContent', 'resultType', 'complete', 'isError', 'jsonrpc',
 ].join(' ');
 
@@ -129,7 +129,7 @@ test('qualquer envelope JSON arbitrário em POST /mcp: responde JSON-RPC control
   }), { numRuns: 300 });
 });
 
-test('buscar_notas com entradas válidas: sempre 200, no máximo `limite` notas e apenas notas do índice público', async () => {
+test('buscar_textos com entradas válidas: sempre 200, no máximo `limite` notas e apenas notas do índice público', async () => {
   const { app } = criaAlvo();
   const permitidas = new Set(notasDeTeste.map((n) => `${n.idioma}/${n.slug}`));
   const qValido = fc.option(
@@ -151,11 +151,11 @@ test('buscar_notas com entradas válidas: sempre 200, no máximo `limite` notas 
         accept: 'application/json, text/event-stream',
         'mcp-protocol-version': PROTOCOLO_MCP,
         'mcp-method': 'tools/call',
-        'mcp-name': 'buscar_notas',
+        'mcp-name': 'buscar_textos',
       },
       body: JSON.stringify({
         jsonrpc: '2.0', id: 1, method: 'tools/call',
-        params: { name: 'buscar_notas', arguments: args, _meta: META },
+        params: { name: 'buscar_textos', arguments: args, _meta: META },
       }),
     });
     expect(r.status).toBe(200);

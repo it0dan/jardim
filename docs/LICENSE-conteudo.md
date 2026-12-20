@@ -5,7 +5,7 @@ Este repositório mistura três coisas diferentes, e cada uma tem a sua regra ([
 | O quê | Onde | Licença |
 |---|---|---|
 | **Código** | tudo o que não está nas linhas de baixo: `nucleo/`, `site/`, `servidor/`, `cli/`, `scripts/`, `tests/`, `deploy/`, `.github/` | [MIT](../LICENSE) |
-| **Conteúdo** | notas (`conteudo/textos/`), o áudio das notas e a documentação em `docs/` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br) |
+| **Conteúdo** | textos (`conteudo/textos/`), o áudio dos textos e a documentação em `docs/` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br) |
 | **Marca** | nome e logo **arq**: `marca/`, o logo desenhado em `site/components/layout/Logo.astro` | todos os direitos reservados |
 | **Terceiros** | fontes (Bricolage Grotesque, Inter, JetBrains Mono), dependências npm e Python, o modelo de voz Kokoro-82M | a licença de cada um (as fontes são SIL OFL 1.1; o Kokoro-82M é Apache-2.0) |
 
@@ -17,7 +17,7 @@ Você pode copiar, traduzir, adaptar e redistribuir os textos e o áudio, inclus
 - indique a licença (CC BY 4.0) e se fez alterações;
 - não sugira que eu apoio o seu uso.
 
-O áudio das notas é **voz sintética** (Kokoro), gerada a partir do texto. Ao reusar, mantenha essa indicação: não apresente como gravação minha.
+O áudio dos textos é **voz sintética** (Kokoro), gerada a partir do que está escrito. Ao reusar, mantenha essa indicação: não apresente como gravação minha.
 
 ## Marca
 

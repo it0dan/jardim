@@ -35,6 +35,6 @@ const app = criaServidor({
 const porta = Number(process.env.PORTA ?? 8787);
 const host = process.env.HOST ?? '127.0.0.1';
 const servidor = serve({ fetch: app.fetch, port: porta, hostname: host }, () =>
-  log({ nivel: 'info', evento: 'no-ar', host, porta, indice: indice.hash, notas: indice.notas.length }));
+  log({ nivel: 'info', evento: 'no-ar', host, porta, indice: indice.hash, textos: indice.textos.length }));
 
 for (const sinal of ['SIGTERM', 'SIGINT'] as const) process.on(sinal, () => servidor.close(() => process.exit(0)));

@@ -25,24 +25,24 @@ A marca é um jardim organizado em pastas. Cada pilar é uma pasta, cada série 
 - Pastas sempre em minúsculas, sem acento e com barra no fim (`lideranca/`, `reflexoes/`).
 - Toda peça mostra o caminho em JetBrains Mono, no rodapé ou no topo: `~/arq/raiz/agentes`.
 - Uma pasta nova (um pilar novo) nasce dentro de `raiz/`, `tronco/` ou `broto/`, nunca solta. A única exceção é `arquivo/`.
-- **`arquivo/`** (es `archivo/`) guarda as notas aposentadas. Elas continuam no ar, no mesmo endereço, com um aviso do motivo.
+- **`arquivo/`** (es `archivo/`) guarda os textos aposentados. Eles continuam no ar, no mesmo endereço, com um aviso do motivo.
 
 ## O log do jardim
 
-Toda mudança numa nota entra no `git log` dela com uma destas palavras. Três vêm do jardim, três do terminal.
+Toda mudança num texto entra no `git log` dele com uma destas palavras. Três vêm do jardim, três do terminal.
 
 | Palavra | Quando |
 |---|---|
-| `plantou` | a nota nasceu |
+| `plantou` | o texto nasceu |
 | `regou` | o sentido mudou ou ganhou algo |
 | `podou` | saiu o que sobrava ou envelheceu |
-| `merge` | duas notas viraram uma |
+| `merge` | dois textos viraram um |
 | `fix` | link, vírgula, acento (não conta como rega) |
-| `mv` | a nota foi para o `arquivo/` ou voltou de lá |
+| `mv` | o texto foi para o `arquivo/` ou voltou de lá |
 
 - Exemplo: `regou(man-mcp): novo exemplo, sem estado`.
 - **Metáfora meio a meio:** metade jardim, com palavras que todo mundo conhece, metade terminal. Termo de botânica que precisa de explicação fica de fora.
-- **Muvuca** é o nome interno do material que dá origem a uma nota (fala, anotação, desenho, link), como a mistura de sementes plantada de uma vez só.
+- **Muvuca** é o nome interno do material que dá origem a um texto (fala, anotação, desenho, link), como a mistura de sementes plantada de uma vez só.
 
 ## Comandos como séries
 

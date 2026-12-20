@@ -25,7 +25,7 @@ test('data repetida não aparece: "regado" só depois da primeira rega', async (
 });
 
 test('home: a árvore de três partes só aparece quando cada parte tem nota', async ({ page, request }) => {
-  const { notas } = await (await request.get('/jardim.v1.json')).json();
+  const { textos: notas } = await (await request.get('/jardim.v1.json')).json();
   for (const idioma of ['pt', 'es']) {
     const galhosComNota = new Set(notas.filter((n: { idioma: string }) => n.idioma === idioma).map((n: { galho: string }) => n.galho));
     await page.goto(`/${idioma}/`);

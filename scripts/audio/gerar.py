@@ -70,25 +70,25 @@ def carrega_indice(caminho: Path) -> list[dict]:
     if not caminho.is_file():
         falha(f"{caminho} não existe: rode `pnpm build` antes")
     indice = json.loads(caminho.read_text("utf-8"))
-    if indice.get("versao") != 1 or not isinstance(indice.get("notas"), list):
+    if indice.get("versao") != 1 or not isinstance(indice.get("textos"), list):
         falha(f"{caminho} não parece o índice público v1")
-    for n in indice["notas"]:
+    for n in indice["textos"]:
         if n.get("idioma") not in RECEITAS or not all(isinstance(n.get(c), str) for c in ("slug", "titulo", "conteudo")):
-            falha(f"nota inesperada no índice: {n.get('idioma')}/{n.get('slug')}")
-    return indice["notas"]
+            falha(f"texto inesperado no índice: {n.get('idioma')}/{n.get('slug')}")
+    return indice["textos"]
 
 
 def carrega_manifesto(caminho: Path) -> dict:
     if not caminho.exists():
-        return {"versao": 1, "base": BASE, "notas": {}}
+        return {"versao": 1, "base": BASE, "textos": {}}
     m = json.loads(caminho.read_text("utf-8"))
-    if m.get("versao") != 1 or m.get("base") != BASE or not isinstance(m.get("notas"), dict):
+    if m.get("versao") != 1 or m.get("base") != BASE or not isinstance(m.get("textos"), dict):
         falha(f"{caminho} fora do formato esperado (versao 1, base {BASE})")
     return m
 
 
 def salva_manifesto(caminho: Path, m: dict) -> None:
-    m["notas"] = dict(sorted(m["notas"].items()))
+    m["textos"] = dict(sorted(m["textos"].items()))
     temp = caminho.with_suffix(".json.tmp")
     temp.write_text(json.dumps(m, ensure_ascii=False, indent=2) + "\n", "utf-8")
     temp.replace(caminho)
@@ -192,7 +192,7 @@ def envia(s3, bucket: str, chave: str, dados: bytes) -> None:
 # ---------- principal ----------
 
 def main() -> None:
-    p = argparse.ArgumentParser(description="Gera e envia o áudio das notas públicas.")
+    p = argparse.ArgumentParser(description="Gera e envia o áudio dos textos públicos.")
     p.add_argument("--indice", type=Path, default=RAIZ / "dist" / "jardim.v1.json")
     p.add_argument("--manifesto", type=Path, default=RAIZ / "conteudo" / "audio" / "manifesto.json")
     p.add_argument("--modelos", type=Path, default=Path.home() / ".cache" / "jardim-audio")
@@ -205,11 +205,11 @@ def main() -> None:
     manifesto = carrega_manifesto(a.manifesto)
     atuais = {hash_do_texto(n["idioma"], n["titulo"], n["conteudo"]): n for n in notas}
 
-    orfaos = {h: e for h, e in manifesto["notas"].items() if h not in atuais}
+    orfaos = {h: e for h, e in manifesto["textos"].items() if h not in atuais}
     pendentes = [(h, n) for h, n in atuais.items()
-                 if manifesto["notas"].get(h, {}).get("receita") != RECEITAS[n["idioma"]]["id"]]
+                 if manifesto["textos"].get(h, {}).get("receita") != RECEITAS[n["idioma"]]["id"]]
 
-    print(f"[audio] {len(atuais)} nota(s) pública(s); {len(pendentes)} para gerar; {len(orfaos)} saindo do manifesto.")
+    print(f"[audio] {len(atuais)} texto(s) público(s); {len(pendentes)} para gerar; {len(orfaos)} saindo do manifesto.")
     for _, n in pendentes:
         print(f"  gerar  {n['idioma']}/{n['slug']}")
     if a.simular:
@@ -234,7 +234,7 @@ def main() -> None:
     bucket = os.environ.get("JARDIM_AUDIO_BUCKET", "")
 
     for h in orfaos:
-        del manifesto["notas"][h]
+        del manifesto["textos"][h]
     salva_manifesto(a.manifesto, manifesto)
 
     if pendentes:
@@ -247,17 +247,17 @@ def main() -> None:
             amostras, taxa = sintetiza(kokoro, receita, frases_para_fala(n["idioma"], n["titulo"], n["conteudo"]))
             mp3 = para_mp3(amostras, taxa, n["titulo"])
             sha = hashlib.sha256(mp3).hexdigest()
-            chave = f"notas/{sha}.mp3"
+            chave = f"textos/{sha}.mp3"
             envia(s3, bucket, chave, mp3)
-            manifesto["notas"][h] = {
+            manifesto["textos"][h] = {
                 "objeto": chave, "sha256": sha, "bytes": len(mp3),
                 "duracao": round(len(amostras) / taxa, 1), "voz": nome_da_voz(receita), "receita": receita["id"],
             }
             salva_manifesto(a.manifesto, manifesto)  # a cada nota: progresso não se perde
-            print(f"  ok     {n['idioma']}/{n['slug']} ({manifesto['notas'][h]['duracao']} s)")
+            print(f"  ok     {n['idioma']}/{n['slug']} ({manifesto['textos'][h]['duracao']} s)")
 
     if orfaos and a.apagar_orfaos:
-        em_uso = {e["objeto"] for e in manifesto["notas"].values()}
+        em_uso = {e["objeto"] for e in manifesto["textos"].values()}
         for e in orfaos.values():
             if e["objeto"] not in em_uso:
                 s3.delete_object(Bucket=bucket, Key=e["objeto"])

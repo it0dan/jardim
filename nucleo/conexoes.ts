@@ -7,7 +7,7 @@
  * - Slug que não existe → o build do HTML falha com uma mensagem dizendo onde e o quê.
  * - `[[slug]]` sem texto próprio → o texto do link é o título da nota citada.
  * - Nota não publicada → vira texto simples, sem título nem slug: o texto próprio ou, sem ele,
- *   `textoNaoPublicada(idioma)` ("nota ainda não publicada"),
+ *   `textoNaoPublicada(idioma)` ("texto ainda não publicado"),
  *   para nada dela vazar. No `pnpm dev` vira link normal, como nas listas.
  * - Comentário HTML (`<!-- rascunho -->`) nunca sai: é anotação de quem escreve.
  * - No HTML, código (`inline` ou bloco) não é tocado: o Sätteri não entrega texto de dentro dele.

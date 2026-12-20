@@ -34,6 +34,7 @@ Formato: [MADR](https://adr.github.io/madr/) curto, em português.
 | [0026](0026-marca-no-repositorio.md) | A marca mora no repositório | aceita |
 | [0027](0027-trava-do-log.md) | Texto que muda precisa dizer o que mudou: a trava do log | aceita |
 | [0028](0028-painel-que-pede.md) | O painel pede, o git publica | aceita, painel por construir |
+| [0029](0029-texto-e-nao-nota.md) | Para quem lê, é "texto", não "nota" | aceita |
 
 ## Modelo
 

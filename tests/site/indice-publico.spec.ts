@@ -19,7 +19,7 @@ test('/jardim.v1.json segue o contrato, tem hash certo e as mesmas notas do site
 
   for (const idioma of ['pt', 'es'] as const) {
     const paleta = await (await request.get(`/${idioma}/indice.json`)).json() as { textos: { slug: string; url: string }[] };
-    const doIndice = indice.notas.filter((n) => n.idioma === idioma);
+    const doIndice = indice.textos.filter((n) => n.idioma === idioma);
     expect(doIndice.map((n) => n.slug), `notas em ${idioma}`).toEqual(paleta.textos.map((t) => t.slug));
     for (const n of doIndice) {
       expect(new URL(n.url).pathname).toBe(paleta.textos.find((t) => t.slug === n.slug)!.url);

@@ -95,9 +95,9 @@ test('[[slug]] sem texto próprio mostra o título da nota; com texto próprio, 
 
 test('[[slug]] de nota não publicada vira texto simples, sem título nem slug', () => {
   const pt = resolve_('Veja [[secreta-zimbro]] e [[secreta-zimbro|apelido]].');
-  expect(pt).toEqual(['Veja ', 'nota ainda não publicada', ' e ', 'apelido', '.']);
+  expect(pt).toEqual(['Veja ', 'texto ainda não publicado', ' e ', 'apelido', '.']);
   const es = resolve_('Mira [[oculta-enebro]] y [[oculta-enebro|alias]].', false, 'es');
-  expect(es).toEqual(['Mira ', 'nota todavía no publicada', ' y ', 'alias', '.']);
+  expect(es).toEqual(['Mira ', 'texto todavía no publicado', ' y ', 'alias', '.']);
   expect(JSON.stringify([pt, es])).not.toMatch(/Secreto|Oculto|zimbro|enebro/);
 });
 
@@ -106,7 +106,7 @@ test('[[slug]] de nota não publicada vira link no pnpm dev (para revisar)', () 
 });
 
 test('[[slug]] inexistente derruba o build com mensagem clara', () => {
-  expect(() => resolve_('[[nao-existe]]')).toThrow(/\[jardim\] \[\[nao-existe\]\] em tests\/fixtures\/notas\/pt\/citante\.md: não existe a nota "nao-existe"/);
+  expect(() => resolve_('[[nao-existe]]')).toThrow(/\[jardim\] \[\[nao-existe\]\] em tests\/fixtures\/notas\/pt\/citante\.md: não existe o texto "nao-existe"/);
 });
 
 test('[[slug]] lê o frontmatter como YAML: comentário no publicar e # no título', () => {
@@ -151,11 +151,11 @@ test('Markdown público: [[slug]] de nota pública vira link absoluto com o tít
 
 test('Markdown público: [[slug]] de nota não publicada vira o aviso ou o texto próprio, sem slug nem título', () => {
   const pt = md_('Veja [[secreta-zimbro]] e [[secreta-zimbro|apelido]].');
-  expect(pt).toBe('Veja nota ainda não publicada e apelido.');
+  expect(pt).toBe('Veja texto ainda não publicado e apelido.');
   const es = md_('Mira [[oculta-enebro]].', 'es');
-  expect(es).toBe('Mira nota todavía no publicada.');
+  expect(es).toBe('Mira texto todavía no publicado.');
   // Slug privado de outro idioma (só possível dentro de código) também vira aviso.
-  expect(md_('`[[oculta-enebro]]`')).toBe('`nota ainda não publicada`');
+  expect(md_('`[[oculta-enebro]]`')).toBe('`texto ainda não publicado`');
   expect(pt + es).not.toMatch(/Secreto|Oculto|zimbro|enebro/);
 });
 

@@ -8,10 +8,10 @@ const MANUAL = {
     idioma: 'pt',
     comando: 'man jardim',
     titulo: 'Como ler o jardim',
-    resumo: 'Este site é um jardim digital com cara de terminal. As notas nascem cruas, crescem com revisões e se ligam umas às outras.',
+    resumo: 'Este site é um jardim digital com cara de terminal. Os textos nascem crus, crescem com revisões e se ligam uns aos outros.',
     pastas: [
       { pasta: 'dan/', comando: 'whoami', oQueTem: 'Quem cuida do jardim: sobre mim.' },
-      { pasta: 'textos/', comando: 'ls textos/', oQueTem: 'Onde as notas crescem: os textos.' },
+      { pasta: 'textos/', comando: 'ls textos/', oQueTem: 'Onde os textos crescem, de um pensamento curto a um artigo.' },
       { pasta: 'contato/', comando: 'ping dan', oQueTem: 'Para trocar uma ideia comigo.' },
     ],
     galhos: [
@@ -22,11 +22,11 @@ const MANUAL = {
     estagios: [
       { estagio: 'semente', significa: 'ideia bruta, pode mudar muito' },
       { estagio: 'muda', significa: 'já tem forma, ainda em revisão' },
-      { estagio: 'perene', significa: 'madura, revisada quando preciso' },
+      { estagio: 'perene', significa: 'maduro, revisado quando preciso' },
     ],
     datas: {
-      plantado: 'quando a nota nasceu. Nunca muda.',
-      regado: 'a última revisão de verdade. Só aparece quando a nota já foi regada. As listas mostram primeiro as notas regadas por último.',
+      plantado: 'quando o texto nasceu. Nunca muda.',
+      regado: 'a última revisão de verdade. Só aparece quando o texto já foi regado. As listas mostram primeiro os textos regados por último.',
     },
     portas: {
       site: 'https://daniloamaral.me/pt/',
@@ -40,10 +40,10 @@ const MANUAL = {
     idioma: 'es',
     comando: 'man jardín',
     titulo: 'Cómo leer el jardín',
-    resumo: 'Este sitio es un jardín digital con cara de terminal. Las notas nacen en bruto, crecen con revisiones y se enlazan unas con otras.',
+    resumo: 'Este sitio es un jardín digital con cara de terminal. Los textos nacen en bruto, crecen con revisiones y se enlazan unos con otros.',
     pastas: [
       { pasta: 'dan/', comando: 'whoami', oQueTem: 'Quién cuida el jardín: sobre mí.' },
-      { pasta: 'textos/', comando: 'ls textos/', oQueTem: 'Donde crecen las notas: los textos.' },
+      { pasta: 'textos/', comando: 'ls textos/', oQueTem: 'Donde crecen los textos, de un pensamiento corto a un artículo.' },
       { pasta: 'contacto/', comando: 'ping dan', oQueTem: 'Para conversar conmigo.' },
     ],
     galhos: [
@@ -54,11 +54,11 @@ const MANUAL = {
     estagios: [
       { estagio: 'semilla', significa: 'idea en bruto, puede cambiar mucho' },
       { estagio: 'plántula', significa: 'ya tiene forma, todavía en revisión' },
-      { estagio: 'perenne', significa: 'madura, revisada cuando hace falta' },
+      { estagio: 'perenne', significa: 'maduro, revisado cuando hace falta' },
     ],
     datas: {
-      plantado: 'cuándo nació la nota. Nunca cambia.',
-      regado: 'la última revisión de verdad. Solo aparece cuando la nota ya fue regada. Las listas muestran primero las notas regadas hace menos tiempo.',
+      plantado: 'cuándo nació el texto. Nunca cambia.',
+      regado: 'la última revisión de verdad. Solo aparece cuando el texto ya fue regado. Las listas muestran primero los textos regados hace menos tiempo.',
     },
     portas: {
       site: 'https://daniloamaral.me/es/',
@@ -115,16 +115,16 @@ export function formataAjuda(idioma) {
   if (idioma === 'es') {
     return [
       'arq · jardín digital de Danilo Amaral (daniloamaral.me)',
-      'Notas que nacen en bruto, crecen con revisiones y se enlazan unas con otras. Solo lectura.',
+      'Textos que nacen en bruto, crecen con revisiones y se enlazan unos con otros. Solo lectura.',
       '',
       'Carpetas del jardín:',
       '  arq whoami                      dan/        quién cuida el jardín',
-      '  arq ls textos/[parte|pilar]     textos/     las notas, las regadas hace menos tiempo primero',
+      '  arq ls textos/[parte|pilar]     textos/     los textos, los regados hace menos tiempo primero',
       '  arq ping dan                    contacto/   para conversar conmigo',
       '',
       'Leer y buscar en los textos:',
-      '  arq tree                        partes (raiz, tronco, broto) y pilares, con cuántas notas hay',
-      '  arq cat <slug>                  lee una nota, con sus conexiones y "citado por"',
+      '  arq tree                        partes (raiz, tronco, broto) y pilares, con cuántos textos hay',
+      '  arq cat <slug>                  lee un texto, con sus conexiones y "citado por"',
       '  arq grep <término>              busca en título, descripción, etiquetas y cuerpo',
       '  arq man jardín                  el manual: carpetas, partes, etapas y fechas',
       '',
@@ -138,16 +138,16 @@ export function formataAjuda(idioma) {
   }
   return [
     'arq · jardim digital de Danilo Amaral (daniloamaral.me)',
-    'Notas que nascem cruas, crescem com revisões e se ligam umas às outras. Só leitura.',
+    'Textos que nascem crus, crescem com revisões e se ligam uns aos outros. Só leitura.',
     '',
     'Pastas do jardim:',
     '  arq whoami                      dan/       quem cuida do jardim',
-    '  arq ls textos/[parte|pilar]     textos/    as notas, regadas por último primeiro',
+    '  arq ls textos/[parte|pilar]     textos/    os textos, regados por último primeiro',
     '  arq ping dan                    contato/   para trocar uma ideia comigo',
     '',
     'Ler e procurar nos textos:',
-    '  arq tree                        partes (raiz, tronco, broto) e pilares, com quantas notas há',
-    '  arq cat <slug>                  lê uma nota, com as conexões e o "citado por"',
+    '  arq tree                        partes (raiz, tronco, broto) e pilares, com quantos textos há',
+    '  arq cat <slug>                  lê um texto, com as conexões e o "citado por"',
     '  arq grep <termo>                procura em título, descrição, etiquetas e corpo',
     '  arq man jardim                  o manual: pastas, partes, estágios e datas',
     '',

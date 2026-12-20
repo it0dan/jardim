@@ -167,7 +167,7 @@ test('ao vivo (JARDIM_TESTE_ORIGEM): cabeçalhos, tipos e rotas servidos pelo Ca
   expect(await pagina.text()).toContain('http-equiv="content-security-policy"');
 
   // Uma nota que esteja no ar, seja qual for: as do Dan mudam.
-  const { notas } = await (await pede('/jardim.v1.json')).json();
+  const { textos: notas } = await (await pede('/jardim.v1.json')).json();
   const nota = new URL(notas[0].url).pathname.replace(/\/$/, '.md');
   for (const [caminho, tipo] of [
     [nota, 'text/markdown; charset=utf-8'],

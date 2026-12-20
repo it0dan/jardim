@@ -35,7 +35,7 @@ test('llms.txt: cada link do próprio site existe', async ({ request }, info) =>
 
 test('.md de cada nota pública: Markdown com frontmatter, título e sem [[…]] cru; a página HTML aponta para ele', async ({ request, page }, info) => {
   umaVez(info.project.name);
-  const { notas } = await indice(request);
+  const { textos: notas } = await indice(request);
   expect(notas.length).toBeGreaterThan(0);
   for (const n of notas) {
     const url = caminho(n.url).replace(/\/$/, '.md');
@@ -55,7 +55,7 @@ test('.md de cada nota pública: Markdown com frontmatter, título e sem [[…]]
 
 test('llms-full.txt de cada idioma traz todas as notas do idioma, e só elas', async ({ request }, info) => {
   umaVez(info.project.name);
-  const { notas } = await indice(request);
+  const { textos: notas } = await indice(request);
   for (const idioma of ['pt', 'es'] as const) {
     const txt = await (await request.get(`/${idioma}/llms-full.txt`)).text();
     for (const n of notas) {
@@ -67,7 +67,7 @@ test('llms-full.txt de cada idioma traz todas as notas do idioma, e só elas', a
 
 test('feed Atom de cada idioma: XML válido, uma entrada por nota, links que existem; toda página anuncia o feed', async ({ request, page }, info) => {
   umaVez(info.project.name);
-  const { notas } = await indice(request);
+  const { textos: notas } = await indice(request);
   await page.goto('/pt/');
   for (const idioma of ['pt', 'es'] as const) {
     const r = await request.get(`/${idioma}/feed.xml`);

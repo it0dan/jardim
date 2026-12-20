@@ -12,7 +12,7 @@ import type { IndicePublico, NotaPublica } from '@nucleo/indice';
 /** `/pt/textos/slug/` → `/pt/textos/slug.md` (a versão Markdown mora ao lado da página). */
 export const urlMd = (url: string) => url.replace(/\/$/, '.md');
 
-const notasEm = (indice: IndicePublico, idioma: Idioma) => indice.notas.filter((n) => n.idioma === idioma);
+const notasEm = (indice: IndicePublico, idioma: Idioma) => indice.textos.filter((n) => n.idioma === idioma);
 
 /** String YAML segura: JSON é YAML válido, com aspas e escapes. */
 const yaml = (valor: string) => JSON.stringify(valor);
@@ -67,11 +67,11 @@ export function llmsTxt(indice: IndicePublico): string {
     `# ${indice.whoami.nome} · arq`, '',
     `> Jardim digital de ${indice.whoami.nome} (${indice.whoami.apelido}): ${pt.profissao}. Textos em português (pt-BR) e espanhol (es-419), sob licença ${nomeDaLicenca(indice)}.`, '',
     `${pt.bio} / ${es.bio}`, '',
-    'Cada nota tem uma página HTML e uma versão Markdown no mesmo caminho, terminando em `.md`. Estágios: semente (ideia bruta), muda (em revisão), perene (madura). Cada nota tem `plantado` (quando nasceu) e `regado` (última revisão).', '',
+    'Cada texto tem uma página HTML e uma versão Markdown no mesmo caminho, terminando em `.md`. Estágios: semente (ideia bruta), muda (em revisão), perene (maduro). Cada texto tem `plantado` (quando nasceu) e `regado` (última revisão).', '',
     ...secao('pt', 'Português'),
     ...secao('es', 'Español'),
     '## Optional', '',
-    `- [Índice público (JSON)](${urlDe(indice, '/jardim.v1.json')}): todas as notas públicas, pilares e quem sou, num arquivo só`,
+    `- [Índice público (JSON)](${urlDe(indice, '/jardim.v1.json')}): todos os textos públicos, pilares e quem sou, num arquivo só`,
     `- [Catálogo de IA e MCP (JSON)](${urlDe(indice, '/.well-known/ai-catalog.json')}): descoberta do servidor MCP sem estado em \`/mcp\` (revisão 2026-07-28; contrato da API REST em \`/api/v1/openapi.yaml\`)`,
     `- [Feed Atom em português](${urlDe(indice, '/pt/feed.xml')})`,
     `- [Feed Atom en español](${urlDe(indice, '/es/feed.xml')})`,
