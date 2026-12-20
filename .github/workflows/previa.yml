@@ -34,6 +34,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0 # a trava do log compara com o commit anterior
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
@@ -42,6 +43,11 @@ jobs:
         run: npm install --global --no-fund --no-audit pnpm@10.17.1 # zizmor: ignore[adhoc-packages]
       - name: dependências (lockfile congelado)
         run: pnpm install --frozen-lockfile
+      - name: trava do log (texto mudou, historico também)
+        if: github.event_name == 'push'
+        env:
+          BASE: ${{ github.event.before }}
+        run: node scripts/registro.mjs
       - name: build (astro check, site, OG e Pagefind)
         run: pnpm build
       - name: testes (inclui vazamento de nota privada)

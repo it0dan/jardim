@@ -53,7 +53,7 @@ flowchart LR
   leitor -->|HTTPS · áudio| s3
 ```
 
-Repare no que **não** existe: nenhuma seta de leitor, dev ou agente chega ao GitHub ou às notas. A única seta de escrita sai do Dan, e entra pelo `git push` ([ADR 0002](adr/0002-sem-api-de-escrita.md)).
+Repare no que **não** existe: nenhuma seta de leitor, dev ou agente chega ao GitHub ou às notas. A única seta de escrita sai do Dan, e entra pelo `git push` ([ADR 0028](adr/0028-painel-que-pede.md), que substituiu a 0002: o painel futuro também só pede).
 
 ## Nível 2 · Contêineres
 

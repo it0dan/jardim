@@ -100,6 +100,10 @@ test('nenhuma nota com publicar: false vaza na saída do build (notas de teste, 
 
   // O `git log` mostra a rega da nota pública; a da privada traz o título dela, coberto pela busca acima.
   expect(tudo('Rega de teste: Nota que cita'), 'rega pública no diário').toContain('pt/history/index.html');
+  // E no fim do próprio texto, fechado; texto sem mudança depois do plantio não mostra o bloco.
+  const logDe = (slug: string) => readFileSync(join(SAIDA, `pt/textos/${slug}/index.html`), 'utf8').match(/<details class="historico-nota"[\s\S]*?<\/details>/)?.[0];
+  expect(logDe('citante')).toContain('Rega de teste: Nota que cita');
+  expect(logDe('citante')).toContain('git log citante.md');
 
   // Trecho escrito por IA (`> [!ia]`) sai marcado no HTML e no Markdown público, e a marca crua não sai.
   const citante = readFileSync(join(SAIDA, 'pt/textos/citante/index.html'), 'utf8');

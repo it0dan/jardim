@@ -84,6 +84,11 @@ export async function atualizacoes(idioma: Idioma, limite?: number) {
   return limite ? history.slice(0, limite) : history;
 }
 
+/** O `git log` de um texto só. A última linha é sempre o plantio. */
+export function historicoDo(texto: Texto) {
+  return historicoDe([{ nota: texto, dados: texto.data }]);
+}
+
 /** Quantos textos há em cada pilar (para a árvore da sidebar). */
 export async function contagemPorPilar(idioma: Idioma): Promise<Record<Pilar, number>> {
   const textos = await textosEm(idioma);

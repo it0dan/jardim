@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { historicoDe, ordemDoJardim, porPlantado, regaCoerente } from '../../nucleo/notas';
+import { faltaNoLog } from '../../nucleo/registro';
 import { marcarAutoriaMd, temTrechoDaIa } from '../../nucleo/autoria';
 import { resolverConexoesMd } from '../../nucleo/conexoes';
 import { autoria } from '../../site/lib/markdown/autoria';
@@ -174,4 +175,24 @@ test('Markdown público: [[slug]] inexistente fica como está; colchetes do text
 
 test('Markdown público no pnpm dev: nota não publicada vira link, como no site', () => {
   expect(md_('[[secreta-zimbro]]', 'pt', true)).toBe('[Título Secreto da Fixture](https://daniloamaral.me/pt/textos/secreta-zimbro/)');
+});
+
+test('trava do log: mudar texto ou estágio pede linha nova no historico, e o log só cresce', () => {
+  const linha = (gesto: string, data = '2026-12-10') => ({ data: d(data), gesto, resumo: gesto });
+  const antes = { titulo: 'T', descricao: 'D', estagio: 'semente', plantado: d('2026-12-01'), corpo: 'Um.\n\nDois.\n', historico: [linha('fix')] };
+  const com = (mudanca: object) => faltaNoLog(antes, { ...antes, ...mudanca });
+
+  expect(com({})).toEqual([]);
+  expect(com({ corpo: 'Um.  \n\n\n\nDois.' }), 'só espaço').toEqual([]);
+  expect(com({ corpo: 'Outro.' })).toEqual([expect.stringContaining('mudou texto sem linha nova')]);
+  expect(com({ titulo: 'X', descricao: 'Y' })).toEqual([expect.stringContaining('mudou título, descrição')]);
+  expect(com({ corpo: 'Outro.', historico: [linha('fix'), linha('regou', '2026-12-12')] })).toEqual([]);
+  // Estágio pede rega de verdade.
+  expect(com({ estagio: 'muda' })).toEqual([expect.stringContaining('de semente para muda')]);
+  expect(com({ estagio: 'muda', historico: [linha('fix'), linha('fix')] })).toHaveLength(1);
+  expect(com({ estagio: 'muda', historico: [linha('fix'), linha('regou')] })).toEqual([]);
+  // Linha antiga não muda nem some; plantado nunca muda.
+  expect(com({ historico: [] })).toEqual([expect.stringContaining('linha antiga')]);
+  expect(com({ corpo: 'Outro.', historico: [linha('regou')] })).toEqual([expect.stringContaining('linha antiga')]);
+  expect(com({ plantado: d('2026-12-02') })).toEqual([expect.stringContaining('nunca muda')]);
 });

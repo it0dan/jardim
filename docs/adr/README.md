@@ -7,7 +7,7 @@ Formato: [MADR](https://adr.github.io/madr/) curto, em português.
 | # | Decisão | Estado |
 |---|---|---|
 | [0001](0001-leitura-anonima.md) | Leitura pública anônima, mas verificada | aceita |
-| [0002](0002-sem-api-de-escrita.md) | Não existe API de escrita: publicar é `git push` | aceita |
+| [0002](0002-sem-api-de-escrita.md) | Não existe API de escrita: publicar é `git push` | substituída por 0028 |
 | [0003](0003-tunel-sem-porta-de-entrada.md) | Origem atrás de túnel de saída, sem porta de entrada | aceita |
 | [0004](0004-access-e-jwt-no-app.md) | Rotas de operação: Cloudflare Access e validação do JWT no app | aceita |
 | [0005](0005-indice-publico-como-unica-fonte.md) | Índice público gerado no build é a única fonte do servidor | aceita |
@@ -32,6 +32,8 @@ Formato: [MADR](https://adr.github.io/madr/) curto, em português.
 | [0024](0024-previa-no-cloudflare-pages.md) | Prévia privada no Cloudflare Pages, e repositório público | aceita |
 | [0025](0025-estrutura-em-hexagono.md) | Estrutura em hexágono: núcleo no meio, adaptadores em volta | aceita |
 | [0026](0026-marca-no-repositorio.md) | A marca mora no repositório | aceita |
+| [0027](0027-trava-do-log.md) | Texto que muda precisa dizer o que mudou: a trava do log | aceita |
+| [0028](0028-painel-que-pede.md) | O painel pede, o git publica | aceita, painel por construir |
 
 ## Modelo
 
