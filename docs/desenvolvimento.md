@@ -67,6 +67,18 @@ etiquetas: [arquitetura]
 ---
 ```
 
+**Mudou um texto que já está no ar?** Acrescente uma linha no fim do `historico` e, se não for `fix`, ponha a mesma data em `regado`:
+
+```yaml
+regado: 2027-01-20
+historico:
+  - data: 2027-01-20
+    gesto: regou          # regou, podou, merge ou fix
+    resumo: entrou um exemplo de orquestração
+```
+
+A trava do log ([ADR 0027](adr/0027-trava-do-log.md)) confere isso no CI. No computador: `node scripts/registro.mjs origin/main`.
+
 **Conexões:** `[[slug]]` ou `[[slug|texto do link]]` liga a outra nota do mesmo idioma (slug = nome do arquivo sem `.md`). Sem texto próprio, o link mostra o título da nota citada. Resolvido no build por `nucleo/conexoes.ts` (plugin do Sätteri): slug inexistente derruba o build; nota não publicada vira texto simples (o texto próprio ou "nota ainda não publicada", nunca o título nem o slug). Por isso o build usa `astro build --force` (o HTML de uma nota depende das outras).
 
 Um texto sem tradução continua funcionando: o seletor de idioma leva para a lista de textos do outro idioma.

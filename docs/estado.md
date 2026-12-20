@@ -1,6 +1,6 @@
 # Estado do projeto
 
-Atualizado em 19/12/2026. Curto de propósito: o que está no ar, o que foi decidido e o que falta. O diário detalhado das sessões até aqui está em [`historico-2026-12.md`](historico-2026-12.md), com os caminhos de antes da [ADR 0025](adr/0025-estrutura-em-hexagono.md).
+Atualizado em 20/12/2026. Curto de propósito: o que está no ar, o que foi decidido e o que falta. O diário detalhado das sessões até aqui está em [`historico-2026-12.md`](historico-2026-12.md), com os caminhos de antes da [ADR 0025](adr/0025-estrutura-em-hexagono.md).
 
 ## Onde está
 
@@ -14,6 +14,9 @@ Atualizado em 19/12/2026. Curto de propósito: o que está no ar, o que foi deci
 - É **jardim**, não árvore. Três partes: raiz (arquitetura, agentes, engenharia), tronco (carreira, liderança, tendências) e broto (leituras, filosofia, reflexões).
 - Pastas do site: `dan/` (`whoami`), `textos/` (`ls textos/`), `history/` (`git log`) e `contato/` (`ping dan`). Não há seção de palestras.
 - Palavras do log: plantou, regou, podou, merge, fix e mv. O `mv` entra quando existir a pasta `arquivo/`, para notas aposentadas.
+- Texto que muda precisa de linha no `historico`: a trava do log barra o resto ([ADR 0027](adr/0027-trava-do-log.md)). O log aparece no fim de cada texto.
+- Todo texto, novo ou mudado, entra por pull request. `arquivo/` será um campo do texto, sem mover o arquivo, porque mover muda o endereço.
+- Vai existir um painel privado que pede, e o git publica ([ADR 0028](adr/0028-painel-que-pede.md)).
 - Autoria com legenda e cores em toda nota: Dan em marrom e traço cheio, IA em verde e tracejado.
 - `regado` só aparece quando é diferente de `plantado`. As três partes do jardim só voltam à home quando cada uma tiver uma nota.
 - Título da home, linha do `whoami` e bio são textos do Dan: não mude sem pedir. O `whoami` está fixo em `tests/site/jardim.spec.ts`.
@@ -25,11 +28,10 @@ Atualizado em 19/12/2026. Curto de propósito: o que está no ar, o que foi deci
 - [ ] Revisar os textos em espanhol (bio e interface), que são tradução de IA.
 - [ ] Revisar privacidade e acessibilidade (`site/i18n/ui.ts`) e atualizar a data nas duas views. São rascunho, não parecer jurídico.
 - [ ] Decidir quando e como abrir o site (Pages ou VM).
-- [ ] Ligar a proteção da `main` (`docs/seguranca/configuracao-github.md`, seção 1).
+- [ ] Ligar a proteção da `main` (`docs/seguranca/configuracao-github.md`, seção 1). Deixar "commits assinados" para depois: os de hoje não são.
 
 **Do código**
 - [ ] Levar o `historico` ao índice público, à API, ao MCP, à CLI (`git log`) e ao feed, antes de pôr o servidor no ar.
-- [ ] Mostrar o log dentro de cada nota.
 - [ ] Com o servidor no ar e a CLI no npm: acrescentar `api/v1`, `mcp` e `arq` ao `man jardim` e trocar o código do `llms.txt` por links. O texto passa pelo Dan antes.
 
 **Com data**

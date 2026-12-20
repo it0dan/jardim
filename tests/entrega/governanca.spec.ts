@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test';
-import { existsSync, readFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { parseFrontmatter } from 'astro/markdown';
 import { contatoSeguranca } from '../../site/lib/redes';
 
@@ -89,4 +91,36 @@ test('repositório público: toda nota no git tem publicar: true; rascunho _*.md
   // O .gitignore realmente esconde o rascunho.
   const ignorado = execFileSync('git', ['check-ignore', '--no-index', 'conteudo/textos/pt/_rascunho.md'], { encoding: 'utf8' });
   expect(ignorado.trim()).toBe('conteudo/textos/pt/_rascunho.md');
+});
+
+test('trava do log contra um git de verdade: mudança sem registro falha, com registro passa, base perdida não passa calada (ADR 0027)', () => {
+  const pasta = mkdtempSync(join(tmpdir(), 'registro-'));
+  try {
+    const git = (...args: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...args], { cwd: pasta, encoding: 'utf8' });
+    const trava = (base = 'HEAD') => {
+      const r = spawnSync(process.execPath, [resolve('scripts/registro.mjs'), base], { cwd: pasta, encoding: 'utf8' });
+      return { codigo: r.status, saida: r.stdout + r.stderr };
+    };
+    const arquivo = join(pasta, 'conteudo/textos/pt/a.md');
+    const texto = (corpo: string, log = '', regado = '2026-12-01') =>
+      writeFileSync(arquivo, `---\ntitulo: A\ndescricao: D\nestagio: semente\nplantado: 2026-12-01\nregado: ${regado}\n${log}---\n\n${corpo}\n`);
+    mkdirSync(join(pasta, 'conteudo/textos/pt'), { recursive: true });
+    git('init', '-q');
+    texto('Um.');
+    git('add', '.');
+    git('commit', '-qm', 'plantou(a)');
+
+    expect(trava()).toMatchObject({ codigo: 0 });
+    texto('Dois.');
+    expect(trava().codigo).toBe(1);
+    expect(trava().saida).toContain('conteudo/textos/pt/a.md: mudou texto sem linha nova');
+    texto('Dois.', 'historico:\n  - data: 2026-12-02\n    gesto: regou\n    resumo: virou dois\n', '2026-12-02');
+    expect(trava().codigo).toBe(0);
+    rmSync(arquivo);
+    expect(trava()).toMatchObject({ codigo: 0, saida: expect.stringContaining('saiu do jardim') });
+    expect(trava('0000000000000000000000000000000000000000').codigo).toBe(2);
+    expect(trava('--help').codigo).toBe(2);
+  } finally {
+    rmSync(pasta, { recursive: true, force: true });
+  }
 });

@@ -10,6 +10,7 @@ import Icone from '@/components/icones/Icone.astro';
 import { rota, rotaTextos } from '@/i18n/rotas';
 import { pilares, useTraducoes } from '@/i18n/ui';
 import MetaNota from '@/components/jardim/MetaNota.astro';
+import HistoricoNota from '@/components/jardim/HistoricoNota.astro';
 import CitadoPor from '@/components/jardim/CitadoPor.astro';
 import Legenda from '@/components/jardim/Legenda.astro';
 import AudioNota from '@/components/jardim/AudioNota.astro';
@@ -80,6 +81,7 @@ const publica = indice.notas.find((n) => n.idioma === idioma && n.slug === slug)
       <Content />
     </div>
 
+    <HistoricoNota idioma={idioma} texto={texto} />
     <CitadoPor idioma={idioma} slug={slug} notas={citacoes} />
     <Galho class="fim-nota" />
     <nav class="vizinhos" aria-label={pilares[texto.data.pilar][idioma]}>

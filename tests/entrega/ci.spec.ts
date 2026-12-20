@@ -83,6 +83,21 @@ test('checkout sem credencial guardada; nenhum ${{ }} dentro de run (injeção d
   }
 });
 
+test('trava do log antes do build, no pull request e no push, com o histórico inteiro (ADR 0027)', () => {
+  for (const [nome, job, evento, base] of [
+    ['portoes.yml', 'testes', 'pull_request', '${{ github.event.pull_request.base.sha }}'],
+    ['previa.yml', 'construir', 'push', '${{ github.event.before }}'],
+  ]) {
+    const { steps } = workflows[nome].jobs[job];
+    const i = steps.findIndex((p: any) => p.run === 'node scripts/registro.mjs');
+    expect(i, nome).toBeGreaterThan(-1);
+    expect(i, nome).toBeLessThan(steps.findIndex((p: any) => p.run === 'pnpm build'));
+    expect(steps[i].if, nome).toBe(`github.event_name == '${evento}'`);
+    expect(steps[i].env, nome).toEqual({ BASE: base });
+    expect(steps[0].with['fetch-depth'], nome).toBe(0);
+  }
+});
+
 test('portões: lockfile congelado, build, testes, osv-scanner, gitleaks no histórico, CodeQL, zizmor e shellcheck', () => {
   const wf = workflows['portoes.yml'];
   const runs = passos(wf).map((p) => p.run ?? '').join('\n');

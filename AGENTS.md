@@ -46,7 +46,7 @@ docs/        arquitetura, decisões (adr/), segurança, runbook, specs (spdd/)
 
 - **Não escreva notas no lugar do Dan.** Organize as frases dele e aponte o que falta.
 - Toda nota abre com a legenda de autoria. Trecho escrito só por IA **sempre** vai em `> [!ia]` (regra em `nucleo/autoria.ts`); nunca deixe texto de IA passar por texto dele.
-- Notas em `conteudo/textos/<idioma>/<slug>.md`, com `estagio` (semente | muda | perene), `plantado` (nunca muda), `regado` (data da última rega) e `publicar` (padrão `false`). Mudança em nota plantada entra no `historico` (regou, podou, merge, fix).
+- Notas em `conteudo/textos/<idioma>/<slug>.md`, com `estagio` (semente | muda | perene), `plantado` (nunca muda), `regado` (data da última rega) e `publicar` (padrão `false`). Mudança em nota plantada entra no `historico` (regou, podou, merge, fix): a trava do log barra o que faltar (`nucleo/registro.ts`, ADR 0027; confira com `node scripts/registro.mjs origin/main`).
 - O repositório é **público**. Nota com `publicar: false` não pode ser commitada: rascunho se chama `_<slug>.md`, ignorado pelo git.
 - `[[slug]]` e `[[slug|texto]]` ligam notas do mesmo idioma (`nucleo/conexoes.ts`); slug inexistente derruba o build. Backlinks são calculados. O build usa `--force` porque o HTML de uma nota depende das outras.
 - Texto de interface entra em `site/i18n/ui.ts`, em pt e es (espanhol neutro latino-americano: "ustedes", nunca "vosotros"). Comandos ficam em inglês. Voz direta e informal.

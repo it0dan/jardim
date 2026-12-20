@@ -1,12 +1,12 @@
 ---
-/** O `git log` do jardim: linha do tempo das atualizações, com link para cada nota. Usada em /history/ e na home. */
+/** O `git log` do jardim: linha do tempo das atualizações, com link para cada nota. Usada em /history/, na home e, com `noTexto` (sem repetir o título), no fim de cada texto. */
 import Broto from '@/components/icones/Broto.astro';
 import type { Idioma } from '@/i18n/config';
 import { formatarDataNota, gestos, useTraducoes, type Gesto } from '@/i18n/ui';
 import { urlDo, type atualizacoes } from '@/lib/textos';
 
-interface Props { idioma: Idioma; linhas: Awaited<ReturnType<typeof atualizacoes>> }
-const { idioma, linhas } = Astro.props;
+interface Props { idioma: Idioma; linhas: Awaited<ReturnType<typeof atualizacoes>>; noTexto?: boolean }
+const { idioma, linhas, noTexto = false } = Astro.props;
 const t = useTraducoes(idioma);
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 ---
@@ -19,7 +19,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
           <p class="mono mudanca__topo">
             <time class="mudo" datetime={iso(l.data)}>{formatarDataNota(l.data)}</time> <span class="acento">{gestos[l.gesto as Gesto][idioma]}</span>
           </p>
-          <a class="mudanca__nota" href={urlDo(l.nota)}>{l.nota.data.titulo}</a>
+          {!noTexto && <a class="mudanca__nota" href={urlDo(l.nota)}>{l.nota.data.titulo}</a>}
           {l.resumo && <p class="mudo mudanca__resumo">{l.resumo}</p>}
         </li>
       ))}

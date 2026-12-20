@@ -1,0 +1,35 @@
+---
+/**
+ * O `git log` de um texto, no fim dele: fechado por padrão, aberto por quem quiser saber o que mudou.
+ * Só aparece quando há mudança depois do plantio; a data do plantio já está no topo.
+ */
+import LinhaHistorico from '@/components/LinhaHistorico.astro';
+import type { Idioma } from '@/i18n/config';
+import { useTraducoes } from '@/i18n/ui';
+import { historicoDo, slugDo, type Texto } from '@/lib/textos';
+
+interface Props { idioma: Idioma; texto: Texto }
+const { idioma, texto } = Astro.props;
+const t = useTraducoes(idioma);
+const linhas = historicoDo(texto);
+---
+{linhas.length > 1 && (
+  <details class="historico-nota" data-pagefind-ignore>
+    <summary>
+      <span class="mono acento">git log {slugDo(texto)}.md</span>
+      <span class="historico-nota__titulo">{t('texto.historico')}</span>
+    </summary>
+    <LinhaHistorico idioma={idioma} linhas={linhas} noTexto />
+  </details>
+)}
+
+<style>
+  .historico-nota { margin-block-start: var(--espaco-xl); max-inline-size: var(--largura-texto); border-block: 1px solid var(--line); }
+  summary { position: relative; padding-inline-start: 2.5ch; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--espaco-xs); min-block-size: var(--alvo); padding-block: var(--espaco-2xs); cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: '+'; font-family: var(--font-mono); color: var(--ink-muted); position: absolute; inset-inline-start: 0; }
+  .historico-nota[open] > summary::before { content: '-'; }
+  summary .mono { font-size: var(--passo--1); overflow-wrap: anywhere; }
+  .historico-nota__titulo { color: var(--ink-muted); }
+  .historico-nota :global(.history) { margin-block: var(--espaco-s) var(--espaco-m); }
+</style>

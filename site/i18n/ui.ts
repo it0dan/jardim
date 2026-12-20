@@ -133,6 +133,7 @@ const pt = {
   /** Texto de um [[slug]] (sem texto próprio) que aponta para nota não publicada. */
   'conexao.naoPublicada': 'nota ainda não publicada',
   'textos.leitura': 'min',
+  'texto.historico': 'O que mudou neste texto',
   'texto.indice': 'Neste texto',
   'texto.anterior': 'Anterior',
   'texto.proximo': 'Próximo',
@@ -318,6 +319,7 @@ const es: Record<Chave, string> = {
   'nota.naoPublicada': 'no publicado',
   'conexao.naoPublicada': 'nota todavía no publicada',
   'textos.leitura': 'min',
+  'texto.historico': 'Qué cambió en este texto',
   'texto.indice': 'En este texto',
   'texto.anterior': 'Anterior',
   'texto.proximo': 'Siguiente',
