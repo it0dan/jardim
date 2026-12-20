@@ -25,19 +25,19 @@ const Hex64 = z.string().regex(/^[0-9a-f]{64}$/);
 
 export const EntradaAudio = z
   .strictObject({
-    objeto: z.string().regex(/^notas\/[0-9a-f]{64}\.mp3$/),
+    objeto: z.string().regex(/^textos\/[0-9a-f]{64}\.mp3$/),
     sha256: Hex64,
     bytes: z.number().int().positive(),
     duracao: z.number().positive(),
     voz: z.string().min(1),
     receita: z.string().regex(/^(pt|es)-\d+$/),
   })
-  .refine((e) => e.objeto === `notas/${e.sha256}.mp3`, 'o nome do objeto é o SHA-256 do MP3');
+  .refine((e) => e.objeto === `textos/${e.sha256}.mp3`, 'o nome do objeto é o SHA-256 do MP3');
 
 export const ManifestoAudio = z.strictObject({
   versao: z.literal(1),
   base: z.literal(BASE_AUDIO),
-  notas: z.record(Hex64, EntradaAudio),
+  textos: z.record(Hex64, EntradaAudio),
 });
 export type ManifestoAudio = z.infer<typeof ManifestoAudio>;
 
@@ -46,7 +46,7 @@ export function audioDa(
   manifesto: ManifestoAudio,
   nota: { idioma: string; titulo: string; conteudo: string },
 ): AudioPublico | undefined {
-  const e = manifesto.notas[hashDoTexto(nota.idioma, nota.titulo, nota.conteudo)];
+  const e = manifesto.textos[hashDoTexto(nota.idioma, nota.titulo, nota.conteudo)];
   if (!e) return undefined;
   return { url: new URL(e.objeto, manifesto.base).href, duracao: e.duracao, voz: e.voz, sintetica: true };
 }

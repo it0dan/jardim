@@ -36,7 +36,7 @@ const { anterior, proximo } = await vizinhosDo(texto);
 const citacoes = await citadoPor(texto);
 const indice = await indicePublico(Astro.site!);
 // A nota como sai no índice público (a mesma das saídas .md, llms e feeds).
-const publica = indice.notas.find((n) => n.idioma === idioma && n.slug === slug);
+const publica = indice.textos.find((n) => n.idioma === idioma && n.slug === slug);
 ---
 <Base
   idioma={idioma}

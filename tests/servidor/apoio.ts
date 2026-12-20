@@ -98,10 +98,10 @@ export const conteudoDeTeste = (notas = notasDeTeste): ConteudoDoIndice => ({
     },
   },
   pilares: [
-    { chave: 'agentes', galho: 'raiz', nome: { pt: 'Agentes', es: 'Agentes' }, notas: { pt: 2, es: 1 } },
-    { chave: 'reflexoes', galho: 'broto', nome: { pt: 'Reflexões', es: 'Reflexiones' }, notas: { pt: 1, es: 0 } },
+    { chave: 'agentes', galho: 'raiz', nome: { pt: 'Agentes', es: 'Agentes' }, textos: { pt: 2, es: 1 } },
+    { chave: 'reflexoes', galho: 'broto', nome: { pt: 'Reflexões', es: 'Reflexiones' }, textos: { pt: 1, es: 0 } },
   ],
-  notas,
+  textos: notas,
 });
 
 export const indiceDeTeste = (notas = notasDeTeste) => fechaIndice(conteudoDeTeste(notas), new Date('2026-12-12T00:00:00Z'));

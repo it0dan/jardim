@@ -7,8 +7,8 @@ O daniloamaral.me começou como um site estático. Ele vai virar um **jardim ser
 | Porta | Quem usa | Exemplo |
 |---|---|---|
 | Site (HTML) | pessoas | `daniloamaral.me/pt/textos/man-mcp/` |
-| API REST | integrações e devs | `GET /api/v1/notas?pilar=agentes` |
-| MCP | agentes de IA | ferramenta `buscar_notas` |
+| API REST | integrações e devs | `GET /api/v1/textos?pilar=agentes` |
+| MCP | agentes de IA | ferramenta `buscar_textos` |
 | CLI | quem vive no terminal | `arq cat man-mcp` |
 
 A ideia que segura todo o resto cabe numa frase: **o servidor só conhece o que é público**. O filtro que decide o que é publicado roda no build, na minha máquina ou no CI, e o que sai dele é um arquivo. O servidor recebe esse arquivo e nada mais. Se o dado privado nunca chega ao servidor, nenhum bug do servidor consegue vazá-lo.
@@ -100,7 +100,7 @@ flowchart TB
 
 ## Fluxo de leitura
 
-O caminho de uma requisição comum, por exemplo `GET /api/v1/notas?pilar=agentes`:
+O caminho de uma requisição comum, por exemplo `GET /api/v1/textos?pilar=agentes`:
 
 ```mermaid
 sequenceDiagram
@@ -111,7 +111,7 @@ sequenceDiagram
   participant K as Caddy
   participant S as servidor/ (Hono)
 
-  C->>B: GET /api/v1/notas?pilar=agentes
+  C->>B: GET /api/v1/textos?pilar=agentes
   B->>B: TLS, WAF, rate limit, cache (ETag)
   B->>T: pelo túnel já aberto pela VM
   T->>K: localhost

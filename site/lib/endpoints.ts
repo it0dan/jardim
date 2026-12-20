@@ -26,12 +26,12 @@ export const responde = (corpo: string, tipo: string) => new Response(corpo, { h
 /** Caminhos das versões .md: uma por nota pública do idioma, como está no índice. */
 export async function caminhosDasNotasMd(idioma: Idioma) {
   const indice = await indicePublico(new URL(import.meta.env.SITE));
-  return indice.notas.filter((n) => n.idioma === idioma).map((n) => ({ params: { slug: n.slug } }));
+  return indice.textos.filter((n) => n.idioma === idioma).map((n) => ({ params: { slug: n.slug } }));
 }
 
 export async function respostaNotaMd(idioma: Idioma, ctx: APIContext) {
   const indice = await indicePublico(siteDe(ctx));
-  const nota = indice.notas.find((n) => n.idioma === idioma && n.slug === ctx.params.slug);
+  const nota = indice.textos.find((n) => n.idioma === idioma && n.slug === ctx.params.slug);
   if (!nota) return new Response(null, { status: 404 });
   return responde(notaMd(nota, indice), TIPO.markdown);
 }

@@ -30,7 +30,7 @@ function ordem(a: NotaPublica, b: NotaPublica): number {
 
 export function criaConsultas(indice: IndicePublico) {
   const base = indice.site.replace(/\/$/, '');
-  const notas = [...indice.notas].sort(ordem);
+  const notas = [...indice.textos].sort(ordem);
   const chave = (idioma: string, slug: string) => `${idioma}/${slug}`;
   const porEndereco = new Map(notas.map((n) => [chave(n.idioma, n.slug), n]));
   const normalizadas = new Map(notas.map((n) => [n, {
@@ -40,7 +40,7 @@ export function criaConsultas(indice: IndicePublico) {
     conteudo: normaliza(n.conteudo),
   }]));
 
-  const urlDaApi = (n: NotaPublica) => `${base}/api/v1/notas/${n.idioma}/${n.slug}`;
+  const urlDaApi = (n: NotaPublica) => `${base}/api/v1/textos/${n.idioma}/${n.slug}`;
   const traducaoDe = (n: NotaPublica) => notas.find((o) => o.chave === n.chave && o.idioma !== n.idioma);
 
   function resumo(n: NotaPublica) {
@@ -122,7 +122,7 @@ export function criaConsultas(indice: IndicePublico) {
       const alvo = (s: string) => porEndereco.get(chave(n.idioma, s));
       const traducao = traducaoDe(n);
       return {
-        nota: elo(n),
+        texto: elo(n),
         conexoes: n.conexoes.map(alvo).filter((x): x is NotaPublica => x !== undefined).map(elo),
         citadoPor: n.citadoPor.map(alvo).filter((x): x is NotaPublica => x !== undefined).map(elo),
         ...(traducao ? { traducao: elo(traducao) } : {}),
@@ -132,7 +132,7 @@ export function criaConsultas(indice: IndicePublico) {
     pilares: () => indice.pilares.map((p) => ({
       chave: p.chave, galho: p.galho,
       nome: { pt: p.nome.pt, es: p.nome.es },
-      notas: { pt: p.notas.pt, es: p.notas.es },
+      textos: { pt: p.textos.pt, es: p.textos.es },
     })),
 
     whoami: () => {

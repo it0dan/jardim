@@ -10,7 +10,7 @@ Raiz, broto e terminal: a identidade visual do **arq**, o jardim digital de Dani
 
 ## Princípios
 
-1. **Terminal na frente, planta com função.** Prompt, caminho, árvore em texto e fonte mono conduzem a peça. Folha, semente e raiz só entram quando informam algo: estágio de uma nota, link ou progresso. Fora o logo, nada de planta como enfeite. Nunca ilustração realista, nunca foto de planta.
+1. **Terminal na frente, planta com função.** Prompt, caminho, árvore em texto e fonte mono conduzem a peça. Folha, semente e raiz só entram quando informam algo: estágio de um texto, link ou progresso. Fora o logo, nada de planta como enfeite. Nunca ilustração realista, nunca foto de planta.
 2. **Verde e marrom juntos.** O verde é a mata e o terminal. O marrom é a terra, a pele e o barro. Quase toda peça usa os dois.
 3. **Um acento só.** Cada tema tem um único acento (âmbar, fósforo ou urucum). Ele marca o cursor, a raiz e um destaque por peça.
 4. **Traço que parece desenhado à mão com régua.** Grosso, pontas redondas, curvas generosas.
@@ -59,9 +59,10 @@ Um logo em quatro níveis. Escolha pelo espaço disponível, não pelo gosto do 
 
 O site é a casa do conteúdo. As redes divulgam e apontam de volta.
 
-- **Publique primeiro no jardim.** O post em rede social é um recorte da nota e leva o link dela.
+- **Publique primeiro no jardim.** O post em rede social é um recorte do texto e leva o link dele.
 - **Estágios, iguais no site, no carrossel e no slide:** `semente` (ideia inicial), `muda` (em desenvolvimento), `perene` (consolidada, revisada de tempos em tempos).
-- **Notas se conectam.** Toda nota aponta para outras ("veja também") e mostra quem a cita.
+- **Textos se conectam.** Todo texto aponta para outros ("veja também") e mostra quem o cita.
+- **"Texto", não "nota".** É a palavra para quem lê, porque uma semente pode virar artigo. Quando ele amadurece, o formato ganha nome próprio: ensaio, manual, artigo. Nos bastidores, diga "conteúdo".
 - **Datas:** `plantado` (criação) e `regado` (última revisão).
 - **Foto de perfil nas redes é o seu rosto.** O LinkedIn exige que a foto seja sua; o arq entra na capa e nas peças.
 - **Moldura de perfil (exceção aprovada em 7/12/2026).** Galhos entrelaçados com folhas em volta da foto, com ou sem a faixa `~/arq` (`arq-moldura-galhos*.png`, 1080×1080, fundo transparente). É a única planta decorativa da marca, porque marca a identidade na foto. A foto entra sem filtro.
@@ -118,7 +119,7 @@ Arquivos no grupo **Elementos**. Formas simples, com o traço da marca. Use só 
 - **Folha:** um quadrado com dois cantos redondos (`border-radius: 0 100% 0 100%`), na cor `leaf`. Marca estágio, ponta da barra de carregamento e item de trilha.
 - **Semente:** um círculo na cor `root`. Marca item de lista e fim de seção.
 - **Galho:** uma linha na cor `branch` com duas folhas. Só como linha do tempo, nunca como divisória decorativa.
-- **Raiz:** três curvas descendo, na cor `root`. Marca a "origem" de um tema: o link para a nota que deu início.
+- **Raiz:** três curvas descendo, na cor `root`. Marca a "origem" de um tema: o link para o texto que deu início.
 - **Broto:** um caule com duas folhas. Indica estágio ou começo de série.
 - **Árvore em texto:** saída de `tree` com `├──`, `└──` e `│`, em JetBrains Mono, com as pastas em `primary` e os comentários em `ink-muted`.
 - **Chuva de caracteres:** colunas verticais com `a r q 0 1 ├ └`, em `accent`. Usar com moderação, como textura de fundo de capa ou abertura de vídeo.
@@ -136,7 +137,7 @@ Quem lê precisa saber quem escreveu. A marca resolve isso como num desenho de a
 | **Dan** | `[pessoa]` | marrom (terra, pele), traço cheio à esquerda | o que o Dan escreve, mesmo revisado ou complementado por IA |
 | **IA** | `[sistema]` | verde (folha, terminal), caixa tracejada com o rótulo "escrito por IA" | o que a IA escreveu sozinha e o Dan revisou |
 
-- Toda nota do jardim abre com a `Legenda`. Sem trecho da IA, ela mostra só o Dan.
+- Todo texto do jardim abre com a `Legenda`. Sem trecho da IA, ela mostra só o Dan.
 - A cor nunca vai sozinha: o traço muda junto, para quem não distingue bem as cores.
 - As cores de autoria são as mesmas nos temas escuros e nos claros, e não servem de enfeite em outras peças.
 

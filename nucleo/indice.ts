@@ -56,8 +56,8 @@ export const PilarPublico = z.strictObject({
   chave: z.enum(chaves(pilares)),
   galho: z.enum(galhos),
   nome: PorIdioma(z.string()),
-  /** Quantas notas públicas há no pilar, por idioma. */
-  notas: PorIdioma(z.number().int().nonnegative()),
+  /** Quantos textos públicos há no pilar, por idioma. */
+  textos: PorIdioma(z.number().int().nonnegative()),
 });
 
 export const Whoami = z.strictObject({
@@ -86,7 +86,7 @@ export const IndicePublico = z.strictObject({
   licenca: Licenca,
   whoami: Whoami,
   pilares: z.array(PilarPublico),
-  notas: z.array(NotaPublica),
+  textos: z.array(NotaPublica),
 });
 
 export type NotaPublica = z.infer<typeof NotaPublica>;

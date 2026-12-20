@@ -34,7 +34,7 @@ const MENSAGENS = {
     conexoes: 'conexões',
     citadoPor: 'citado por',
     licenca: 'licença: CC BY 4.0 · ~/arq',
-    erro404: 'cat: no such file or directory — essa nota não brotou.',
+    erro404: 'cat: no such file or directory — esse texto não brotou.',
     erroTempo: 'arq: tempo esgotado esperando resposta de daniloamaral.me. tente de novo em instantes.',
     erroLimite: 'arq: muitas requisições seguidas. espere alguns segundos antes de tentar de novo.',
     erroRede: 'arq: não deu para alcançar o jardim agora. confira a conexão e tente de novo.',
@@ -59,7 +59,7 @@ const MENSAGENS = {
     conexoes: 'conexiones',
     citadoPor: 'citado por',
     licenca: 'licencia: CC BY 4.0 · ~/arq',
-    erro404: 'cat: no such file or directory — esta nota no brotó.',
+    erro404: 'cat: no such file or directory — este texto no brotó.',
     erroTempo: 'arq: tiempo agotado esperando respuesta de daniloamaral.me. intenta de nuevo en unos instantes.',
     erroLimite: 'arq: demasiadas solicitudes seguidas. espera unos segundos antes de intentar de nuevo.',
     erroRede: 'arq: no se pudo alcanzar el jardín ahora. revisa tu conexión e intenta de nuevo.',
@@ -171,7 +171,7 @@ export function formataTree(pilares, idioma) {
       const ramo = ultimoPilar ? '└── ' : '├── ';
       const chave = `${limpaTerminal(p.chave)}/`.padEnd(14);
       const nome = limpaTerminal(p.nome?.[idioma] ?? p.chave);
-      const qtd = Number(p.notas?.[idioma] ?? 0);
+      const qtd = Number(p.textos?.[idioma] ?? 0);
       linhas.push(`${tronco}${ramo}${chave} # ${nome} (${qtd})`);
     });
   });

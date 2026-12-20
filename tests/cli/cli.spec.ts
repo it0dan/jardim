@@ -234,7 +234,7 @@ test('CLI-S1: só HTTPS para o domínio fixo, sem redirecionamento e recusando T
   const falso = await roda(['ls'], {
     fetchImpl: async () => new Response(JSON.stringify({
       dados: [],
-      paginacao: { limite: 50, proximo: 'https://atacante.exemplo/api/v1/notas?cursor=x' },
+      paginacao: { limite: 50, proximo: 'https://atacante.exemplo/api/v1/textos?cursor=x' },
     }), { status: 200, headers: { 'content-type': 'application/json' } }),
   });
   expect(falso.codigo).toBe(1);
@@ -267,7 +267,7 @@ test('CLI-T1: remove sequências de escape ANSI, OSC, DCS, CR, controles C0/C1 e
     url: 'https://daniloamaral.me/pt/textos/nota-suja/',
     conteudo: 'Linha 1\n\x1b[2JLinha 2\tcom tab e \u202eBiDi.',
     conexoes: [], citadoPor: [],
-    links: { self: 'https://daniloamaral.me/api/v1/notas/pt/nota-suja', markdown: 'https://daniloamaral.me/pt/textos/nota-suja.md' },
+    links: { self: 'https://daniloamaral.me/api/v1/textos/pt/nota-suja', markdown: 'https://daniloamaral.me/pt/textos/nota-suja.md' },
   };
   const fetchSujo: typeof fetch = async () =>
     new Response(JSON.stringify(respostaFalsa), { status: 200, headers: { 'content-type': 'application/json' } });
@@ -326,7 +326,7 @@ test('CLI-D1: timeout, 404, 429, erro de rede e entradas inválidas respondem no
   // 404, 429 e 500 no tom da marca, sem stack trace nem eco.
   const naoAchou = await roda(['cat', 'nao-existe-sonda']);
   expect(naoAchou.codigo).toBe(1);
-  expect(naoAchou.stderr).toBe('cat: no such file or directory — essa nota não brotou.\n');
+  expect(naoAchou.stderr).toBe('cat: no such file or directory — esse texto não brotou.\n');
   expect(naoAchou.stderr).not.toContain('nao-existe-sonda');
 
   const limitado = await roda(['whoami'], {

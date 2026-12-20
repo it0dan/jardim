@@ -14,7 +14,7 @@
 1. `pnpm build` gera o índice público. O script **só lê esse arquivo**, nunca `conteudo/`: nota privada não tem como virar áudio.
 2. Para cada nota, o script calcula o hash do texto público (idioma, título e conteúdo). Se o manifesto não tem esse hash, ou tem com outra receita de voz, a nota entra na fila.
 3. Cada nota é quebrada em frases, sem código, sem URL e sem marcação. O texto dos links fica, o endereço sai. O Kokoro fala frase por frase, com 550 ms de silêncio entre elas. O ffmpeg codifica em MP3 mono a 64 kbps.
-4. O MP3 sobe como `notas/<sha256-do-mp3>.mp3`, com cache imutável e `Content-MD5`. Áudio novo ganha nome novo, então o cache nunca serve versão velha.
+4. O MP3 sobe como `textos/<sha256-do-mp3>.mp3`, com cache imutável e `Content-MD5`. Áudio novo ganha nome novo, então o cache nunca serve versão velha.
 5. O manifesto guarda: hash do texto → objeto, SHA-256, tamanho, duração, voz e receita. **Nada de slug.** Nota que deixou de ser pública sai do manifesto. Com `--apagar-orfaos`, o MP3 dela também sai do bucket.
 6. `pnpm build` de novo: a nota ganha `audio` no índice (API, MCP e CLI) e o player na página.
 

@@ -137,14 +137,14 @@ export function criaOps({ indice, equipe, aud, versao = 'dev', registra = () => 
   });
 
   app.get('/ops/saude', (c) => {
-    const notas = { pt: 0, es: 0 } as Record<string, number>;
-    for (const n of indice.notas) notas[n.idioma] = (notas[n.idioma] ?? 0) + 1;
+    const textos = { pt: 0, es: 0 } as Record<string, number>;
+    for (const n of indice.textos) textos[n.idioma] = (textos[n.idioma] ?? 0) + 1;
     const memoria = process.memoryUsage();
     c.header('cache-control', 'no-store');
     return c.json({
       versao,
       node: process.versions.node,
-      indice: { versao: indice.versao, hash: indice.hash, geradoEm: indice.geradoEm, notas },
+      indice: { versao: indice.versao, hash: indice.hash, geradoEm: indice.geradoEm, textos },
       processo: {
         ativoHaS: Math.round(process.uptime()),
         memoriaMiB: { rss: Math.round(memoria.rss / 2 ** 20), heap: Math.round(memoria.heapUsed / 2 ** 20) },

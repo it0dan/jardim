@@ -24,7 +24,7 @@ const indice = fechaIndice({
     },
   },
   pilares: [],
-  notas: [nota(), nota({ idioma: 'es', slug: 'una-nota', titulo: 'Una nota', url: 'https://daniloamaral.me/es/textos/una-nota/', regado: '2026-12-09' })],
+  textos: [nota(), nota({ idioma: 'es', slug: 'una-nota', titulo: 'Una nota', url: 'https://daniloamaral.me/es/textos/una-nota/', regado: '2026-12-09' })],
 } satisfies ConteudoDoIndice, new Date('2026-12-12T00:00:00Z'));
 
 test('urlMd põe .md no lugar da barra final', () => {
@@ -32,7 +32,7 @@ test('urlMd põe .md no lugar da barra final', () => {
 });
 
 test('.md: frontmatter YAML válido (com aspas e & no título), título, corpo e fonte com licença', () => {
-  const md = notaMd(indice.notas[0], indice);
+  const md = notaMd(indice.textos[0], indice);
   const { frontmatter, content } = parseFrontmatter(md);
   expect(frontmatter.titulo).toBe('Aspas "duplas" & <tags> [colchetes]');
   expect(frontmatter.etiquetas).toEqual(['agentes', 'mcp']);

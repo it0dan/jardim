@@ -16,7 +16,7 @@ test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop', 'sem na
 
 const ler = (caminho: string) => readFileSync(caminho, 'utf8');
 const A = 'a'.repeat(64);
-const entrada = { objeto: `notas/${A}.mp3`, sha256: A, bytes: 10, duracao: 61.2, voz: 'Kokoro v1.0 · x', receita: 'pt-1' };
+const entrada = { objeto: `textos/${A}.mp3`, sha256: A, bytes: 10, duracao: 61.2, voz: 'Kokoro v1.0 · x', receita: 'pt-1' };
 
 test('hash do texto: TypeScript (build) e Python (script) dão o mesmo valor', () => {
   // O mesmo valor fixo está em scripts/audio/test_texto.py.
@@ -51,20 +51,20 @@ test('manifesto estrito: base, nome do objeto, campo a mais e chave fora do form
     writeFileSync(caminho, JSON.stringify(m));
     return () => carregaManifesto(caminho);
   };
-  const base = { versao: 1, base: BASE_AUDIO, notas: { [A]: entrada } };
+  const base = { versao: 1, base: BASE_AUDIO, textos: { [A]: entrada } };
   expect(tenta(base)()).toEqual(base);
   expect(tenta({ ...base, base: 'https://outro.exemplo/' })).toThrow(/manifesto de áudio inválido/);
-  expect(tenta({ ...base, notas: { [A]: { ...entrada, objeto: `notas/${'b'.repeat(64)}.mp3` } } })).toThrow(/SHA-256 do MP3/);
-  expect(tenta({ ...base, notas: { [A]: { ...entrada, slug: 'x' } } })).toThrow(/inválido/);
-  expect(tenta({ ...base, notas: { 'pt/x': entrada } })).toThrow(/inválido/);
-  expect(tenta({ ...base, notas: { [A]: { ...entrada, receita: 'en-1' } } })).toThrow(/inválido/);
+  expect(tenta({ ...base, textos: { [A]: { ...entrada, objeto: `textos/${'b'.repeat(64)}.mp3` } } })).toThrow(/SHA-256 do MP3/);
+  expect(tenta({ ...base, textos: { [A]: { ...entrada, slug: 'x' } } })).toThrow(/inválido/);
+  expect(tenta({ ...base, textos: { 'pt/x': entrada } })).toThrow(/inválido/);
+  expect(tenta({ ...base, textos: { [A]: { ...entrada, receita: 'en-1' } } })).toThrow(/inválido/);
   expect(ManifestoAudio.safeParse({ ...base, extra: 1 }).success).toBe(false);
 });
 
 test('audioDa: só pelo hash do texto, sempre sintética, URL na base do áudio', () => {
   const nota = { idioma: 'pt', titulo: 'T', conteudo: 'C' };
-  const m = { versao: 1 as const, base: BASE_AUDIO as typeof BASE_AUDIO, notas: { [hashDoTexto('pt', 'T', 'C')]: entrada } };
-  expect(audioDa(m, nota)).toEqual({ url: `${BASE_AUDIO}notas/${A}.mp3`, duracao: 61.2, voz: 'Kokoro v1.0 · x', sintetica: true });
+  const m = { versao: 1 as const, base: BASE_AUDIO as typeof BASE_AUDIO, textos: { [hashDoTexto('pt', 'T', 'C')]: entrada } };
+  expect(audioDa(m, nota)).toEqual({ url: `${BASE_AUDIO}textos/${A}.mp3`, duracao: 61.2, voz: 'Kokoro v1.0 · x', sintetica: true });
   expect(audioDa(m, { ...nota, conteudo: 'C!' })).toBeUndefined();
   expect(audioDa(m, { ...nota, idioma: 'es' })).toBeUndefined();
 });
@@ -73,7 +73,8 @@ test('script de áudio: só lê o índice público, base igual à do build, cred
   const gerar = ler('scripts/audio/gerar.py');
   const texto = ler('scripts/audio/texto.py');
   for (const s of [gerar, texto]) {
-    expect(s).not.toMatch(/conteudo\/textos|"textos"/);
+    // Chave "textos" do índice pode; montar caminho até a pasta dos textos crus, não.
+    expect(s).not.toMatch(/conteudo\/textos|\/\s*"textos"|join\([^)]*"textos"/);
     expect(s).not.toMatch(/JARDIM_NOTAS|\.md["']/);
   }
   expect(gerar).toContain('RAIZ / "dist" / "jardim.v1.json"');

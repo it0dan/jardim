@@ -10,12 +10,12 @@ Os comandos são os mesmos que o site mostra nas pastas do jardim:
 
 ```sh
 arq whoami                       # dan/: quem cuida do jardim
-arq ls textos/                   # textos/: as notas, regadas por último primeiro
+arq ls textos/                   # textos/: os textos, regados por último primeiro
 arq ls textos/raiz/agentes/      # uma parte (raiz, tronco, broto) ou um pilar
 arq ping dan                     # contato/: para trocar uma ideia
 
-arq tree                         # partes e pilares, com quantas notas há em cada um
-arq cat man-mcp                  # uma nota em Markdown, com conexões e "citado por"
+arq tree                         # partes e pilares, com quantos textos há em cada um
+arq cat man-mcp                  # um texto em Markdown, com conexões e "citado por"
 arq grep arquitetura             # busca em título, descrição, etiquetas e corpo
 arq man jardim                   # o manual: pastas, partes, estágios e datas
 ```

@@ -1,9 +1,9 @@
 {
   "versao": 1,
   "base": "https://audio.daniloamaral.me/",
-  "notas": {
-    "83f744d80b74e966e9ce4ca9c175d32750cb11f8a8c910b6691e1e22c7aabd9e": {
-      "objeto": "notas/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.mp3",
+  "textos": {
+    "27613cf92e4299c2befc4f40e924601617007431775765e8729556629c737934": {
+      "objeto": "textos/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.mp3",
       "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "bytes": 1000,
       "duracao": 93.4,
@@ -11,7 +11,7 @@
       "receita": "pt-1"
     },
     "4855142612541e1244a4ace244b1aad501209d19801cfa4b1d492a24cd688fc6": {
-      "objeto": "notas/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.mp3",
+      "objeto": "textos/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.mp3",
       "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       "bytes": 1000,
       "duracao": 10,

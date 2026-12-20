@@ -31,7 +31,7 @@ export type Pilar = keyof typeof pilares;
 export const estagios = {
   semente: { pt: 'semente', es: 'semilla', legenda: { pt: 'ideia bruta, pode mudar muito', es: 'idea en bruto, puede cambiar mucho' } },
   muda: { pt: 'muda', es: 'plántula', legenda: { pt: 'já tem forma, ainda em revisão', es: 'ya tiene forma, todavía en revisión' } },
-  perene: { pt: 'perene', es: 'perenne', legenda: { pt: 'madura, revisada quando preciso', es: 'madura, revisada cuando hace falta' } },
+  perene: { pt: 'perene', es: 'perenne', legenda: { pt: 'maduro, revisado quando preciso', es: 'maduro, revisado cuando hace falta' } },
 } as const satisfies Record<string, { pt: string; es: string; legenda: Record<Idioma, string> }>;
 
 export type Estagio = keyof typeof estagios;
@@ -41,10 +41,10 @@ export type Estagio = keyof typeof estagios;
  * `plantado`; as outras vêm do campo `historico` da nota. `mv` entra quando a pasta arquivo/ existir.
  */
 export const gestos = {
-  plantou: { pt: 'plantou', es: 'plantó', legenda: { pt: 'a nota nasceu', es: 'nació la nota' } },
+  plantou: { pt: 'plantou', es: 'plantó', legenda: { pt: 'o texto nasceu', es: 'nació el texto' } },
   regou: { pt: 'regou', es: 'regó', legenda: { pt: 'o sentido mudou ou ganhou algo', es: 'cambió el sentido o ganó algo' } },
   podou: { pt: 'podou', es: 'podó', legenda: { pt: 'saiu o que sobrava ou envelheceu', es: 'salió lo que sobraba o envejeció' } },
-  merge: { pt: 'merge', es: 'merge', legenda: { pt: 'duas notas viraram uma', es: 'dos notas se volvieron una' } },
+  merge: { pt: 'merge', es: 'merge', legenda: { pt: 'dois textos viraram um', es: 'dos textos se volvieron uno' } },
   fix: { pt: 'fix', es: 'fix', legenda: { pt: 'link, vírgula ou acento', es: 'un enlace, una coma o una tilde' } },
 } as const;
 

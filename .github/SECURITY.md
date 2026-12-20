@@ -16,7 +16,7 @@ Ajuda muito mandar: o que você encontrou, onde (URL, rota da API, ferramenta MC
 | O quê | Até quando |
 |---|---|
 | Confirmar que recebi | 3 dias úteis |
-| Corrigir falha crítica (por exemplo, nota privada vazando, execução de código, credencial exposta) | 7 dias |
+| Corrigir falha crítica (por exemplo, texto privado vazando, execução de código, credencial exposta) | 7 dias |
 | Corrigir as demais | 30 dias |
 | Divulgação coordenada | combinamos juntos, em até 90 dias do reporte |
 
@@ -27,10 +27,10 @@ Vou te manter a par e, se quiser, te dar o crédito na correção. Não há prog
 **Dentro:**
 - o site `daniloamaral.me` (`/pt/`, `/es/`, `/llms.txt`, feeds, `/.well-known/*`);
 - a API (`/api/v1/*`), o servidor MCP (`/mcp`) e as rotas de operação (`/ops/*`);
-- a CLI `arq` (`cli/`) e o áudio das notas (`audio.daniloamaral.me`);
+- a CLI `arq` (`cli/`) e o áudio dos textos (`audio.daniloamaral.me`);
 - o código, os workflows (`.github/`) e os arquivos de deploy (`deploy/`) deste repositório.
 
-O que mais me interessa: **qualquer forma de ver uma nota não publicada** (texto, título, slug, ou até a existência dela), escrita ou alteração de dado por qualquer interface, SSRF ou execução de comando pelo MCP, e falhas na cadeia de publicação (assinatura, proveniência, workflows).
+O que mais me interessa: **qualquer forma de ver um texto não publicado** (corpo, título, slug, ou até a existência dele), escrita ou alteração de dado por qualquer interface, SSRF ou execução de comando pelo MCP, e falhas na cadeia de publicação (assinatura, proveniência, workflows).
 
 **Fora:**
 - negação de serviço por volume, testes de carga e raspagem agressiva;
