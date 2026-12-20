@@ -1,6 +1,7 @@
 import { test, expect, type APIRequestContext } from '@playwright/test';
 import { parseFrontmatter } from 'astro/markdown';
 import { IndicePublico } from '../../nucleo/indice';
+import { NO_AR } from '../../site/lib/no-ar';
 
 /**
  * Arquivos para agentes e descoberta, no build real: llms.txt, llms-full.txt, .md das notas,
@@ -153,8 +154,27 @@ test('man jardim: página nos dois idiomas, ligada no rodapé e no help da palet
   await expect(page).toHaveURL(/\/es\/jardin\/$/);
 });
 
+test('sem servidor no ar, nada do site manda agente para API ou MCP (ADR 0030)', async ({ request }, info) => {
+  umaVez(info.project.name);
+  test.skip(NO_AR.servidor, 'o servidor está no ar');
+  for (const c of ['/.well-known/api-catalog', '/.well-known/ai-catalog.json']) expect((await request.get(c)).status(), c).toBe(404);
+  expect(await (await request.get('/llms.txt')).text()).not.toMatch(/ai-catalog|\/mcp|\/api\//);
+});
+
+test('privacidade: descreve o que está no ar, nos dois idiomas, sem VM, API nem áudio que não existem', async ({ page }, info) => {
+  umaVez(info.project.name);
+  test.skip(NO_AR.servidor, 'com o servidor, vale o texto da VM');
+  for (const url of ['/pt/privacidade/', '/es/privacidad/']) {
+    await page.goto(url);
+    const texto = await page.locator('main').innerText();
+    expect(texto, url).toContain('Cloudflare');
+    expect(texto, url).not.toMatch(/Magalu|máquina virtual|MCP|\/api|audio\.daniloamaral\.me/);
+  }
+});
+
 test('api-catalog (RFC 9727): linkset que aponta o contrato da API, a saúde e a licença', async ({}, info) => {
   umaVez(info.project.name);
+  test.skip(!NO_AR.servidor, 'só com o servidor no ar (ADR 0030)');
   // Lido do build: o `astro preview` trata caminho sem extensão como página (trailingSlash) e
   // não o serve no endereço exato. Em produção o Caddy serve o arquivo, como
   // application/linkset+json (passo 7).
@@ -168,6 +188,7 @@ test('api-catalog (RFC 9727): linkset que aponta o contrato da API, a saúde e a
 
 test('ai-catalog.json (SEP-2127): servido em /.well-known/ai-catalog.json com entrada MCP', async ({ request }, info) => {
   umaVez(info.project.name);
+  test.skip(!NO_AR.servidor, 'só com o servidor no ar (ADR 0030)');
   const r = await request.get('/.well-known/ai-catalog.json');
   expect(r.status()).toBe(200);
   expect(r.headers()['content-type']).toContain('application/json');

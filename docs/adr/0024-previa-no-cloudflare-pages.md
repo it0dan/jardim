@@ -10,7 +10,7 @@ O deploy de produção (VM, túnel, imagens assinadas: [0007](0007-deploy-pull-c
 ## Decisão
 
 1. **Workflow `previa.yml`**, em push para `main` e manual (só a partir de `main`), em dois jobs:
-   - `construir`, sem segredo e só leitura: lockfile congelado, build e todos os testes (inclusive o de vazamento). Acrescenta ao `dist/_headers` o `X-Robots-Tag: noindex, nofollow` e os cabeçalhos de segurança que, em produção, vêm do Caddy. O `_headers` só existe na prévia.
+   - `construir`, sem segredo e só leitura: lockfile congelado, build e todos os testes (inclusive o de vazamento). Acrescenta ao `dist/_headers` o `X-Robots-Tag: noindex, nofollow` e os cabeçalhos de segurança que, em produção, vêm do Caddy. O `_headers` só existe na prévia (mudou na [0030](0030-abrir-pelo-pages.md): agora vale também em produção, e a prévia só soma o `noindex`).
    - `publicar`, no ambiente `previa` (só o ramo `main`), é o único com o token. Não faz checkout do site nem instala as dependências dele: um checkout esparso de `deploy/previa` e o wrangler numa versão exata, por um lockfile próprio, com integridade e sem scripts de instalação. Publica só no `arq-previa`.
 2. **Token da Cloudflare** só com "Cloudflare Pages: Edit", com validade, como segredo do ambiente `previa`. É a primeira credencial de longa duração do projeto; o resto usa OIDC.
 3. **`publicar.yml` desligado** até a VM existir: só roda com a variável de repositório `JARDIM_PUBLICAR=sim`. Sem ela, nada vai ao GHCR nem ao log público do Sigstore.

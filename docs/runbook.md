@@ -15,6 +15,7 @@ O que fazer, passo a passo, para pôr no ar, atualizar, voltar versão, trocar c
 |---|---|---|
 | Código, conteúdo, manifesto do áudio | GitHub (`it0dan/jardim`, público, `main`) | não |
 | Prévia privada | Cloudflare Pages `arq-previa` em `estufa.daniloamaral.me`, atrás do Access ([ADR 0024](adr/0024-previa-no-cloudflare-pages.md)) | token do Pages, no ambiente `previa` do GitHub |
+| Produção | Cloudflare Pages `arq-em-breve` em `daniloamaral.me`, só pelo `producao.yml` ([ADR 0030](adr/0030-abrir-pelo-pages.md)) | token do Pages, no ambiente `producao` do GitHub |
 | Imagens `servidor` e `site`, assinaturas e atestados | GHCR (`ghcr.io/<dono>/<repo>/{servidor,site}`) | não |
 | Pilha no ar | VM: `/opt/jardim/compose.yaml`, `/etc/jardim/*.env`, `/etc/cloudflared/` | credencial do túnel |
 | Áudio | bucket da Magalu, em `audio.daniloamaral.me` | chave de escrita, só no PC do Dan |
@@ -32,7 +33,30 @@ A VM não guarda estado que importe. Tudo nela sai do repositório, do GHCR ou d
 4. **Áudio (opcional):** seguir [`scripts/audio/README.md`](../scripts/audio/README.md).
 5. **Conferir no ar:** `curl -sI https://daniloamaral.me/pt/` (cabeçalhos de segurança), `curl -s https://daniloamaral.me/healthz` (`ok`), `/.well-known/security.txt` com o contato certo.
 
+## 1b. Abrir o site pelo Pages (ADR 0030)
+
+Enquanto a VM não existe, o site vai ao ar pelo Cloudflare Pages. Antes do dia:
+
+1. **GitHub:** criar o ambiente `producao`, na ordem de [`seguranca/configuracao-github.md`](seguranca/configuracao-github.md).
+2. **Cloudflare, na zona `daniloamaral.me`**, desligar o que mexe na página:
+   - *Web Analytics* → o site → *Manage site* → **Disable**. Em conta gratuita, ele vem ligado.
+   - *Security → Settings* → **Email Address Obfuscation** desligado. Também vem ligado.
+   - *Security → Settings* → **Bot Fight Mode** desligado.
+3. **Página "em breve":** desligar o workflow do repositório dela. Um push lá voltaria a página antiga, porque o projeto do Pages é o mesmo.
+4. **Subdomínios:** todo endereço `*.daniloamaral.me` que abre no navegador precisa ter HTTPS, por causa do HSTS.
+5. **Ensaio:** ler tudo na estufa, no celular e no computador.
+
+No dia, e em toda publicação depois dele:
+
+1. *Actions → producao → Run workflow*, na `main`. Os testes rodam do zero.
+2. Aprovar no ambiente `producao`.
+3. Esperar o job **conferir o que está no ar**. Verde: cada página é idêntica à do build. Vermelho: o site já está no ar, e a mensagem diz o que está diferente.
+
+**Voltar versão:** *Cloudflare → Workers & Pages → o projeto → Deployments* → na versão boa, *Rollback to this deployment*. Depois, corrigir no git.
+
 ## 2. Publicar uma mudança (rotina)
+
+Com o site no Pages: PR, merge, conferir na estufa e rodar o `producao` (seção 1b). O que segue vale para a VM.
 
 1. Abrir PR para `main`. Os portões rodam e só depois dá para juntar.
 2. Juntar. O `publicar` constrói, assina, atesta e move a tag `main`.
@@ -81,6 +105,7 @@ Depois, corrigir no git, publicar e religar o timer (`sudo systemctl start jardi
 - **`security.txt`** vence **180 dias depois do último build** (RFC 9116). Qualquer publicação renova. Se o site ficar seis meses sem mudar, rode o `publicar` de novo (um commit vazio basta) antes de vencer.
 - **Exceção do osv-scanner** (`css-what`): vence em 27/01/2027.
 - **Token da prévia:** vence na data escolhida ao criar. Trocar antes (seção 4); vencido, o `previa` falha no último passo e a prévia fica na versão anterior.
+- **Token de produção** (`CLOUDFLARE_API_TOKEN`, ambiente `producao`): vence na data escolhida ao criar. Vencido, o `producao` falha antes de publicar e o site fica como está.
 - **HSTS** está com `includeSubDomains` e **sem `preload`** (decisão do Dan, 13/12/2026). O preload grava o domínio nos navegadores e leva meses para sair da lista. Reavaliar quando todos os subdomínios estiverem definitivos.
 
 ## 6. Resposta a incidente

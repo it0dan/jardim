@@ -51,6 +51,8 @@ O [modelo de ameaças](modelo-de-ameacas.md) parte da ameaça e chega ao control
 | C37 | **Responsabilidade por relato:** `SECURITY.md` com canal privado, prazos e porto seguro; runbook de incidente. | SITE-S1, API-R1 | T10:A09 | `tests/entrega/governanca.spec.ts` |
 | C38 | **Prévia isolada:** Access na frente, `noindex`, token de escopo mínimo só no job que publica, wrangler por lockfile sem scripts. | SUP-I2, SITE-I3 | T10:A04, T10:A03, T10:A01 | `tests/entrega/ci.spec.ts` |
 | C39 | **Nota privada fora do git** (repositório público): rascunho `_*.md` ignorado, nota rastreada tem que estar publicada. | ALL-I5 | T10:A01 | `tests/entrega/governanca.spec.ts` |
+| C40 | **O que está no ar é o que foi construído:** comparação byte a byte depois de publicar, e cabeçalhos iguais aos do Caddy. | SITE-T3, SITE-T2, SITE-I1 | T10:A08, T10:A02 | `tests/entrega/pages.spec.ts` |
+| C41 | **Produção só com o Dan:** disparo manual, revisor no ambiente, token num job que não roda nada do site. | SUP-I3 | T10:A01, T10:A04 | `tests/entrega/ci.spec.ts` |
 
 ## Riscos aceitos
 

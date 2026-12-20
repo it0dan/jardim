@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { parseFrontmatter } from 'astro/markdown';
+import { NO_AR } from '../../site/lib/no-ar';
 
 /**
  * Passo 7: os arquivos de deploy dizem o que o modelo de ameaças promete.
@@ -173,8 +174,11 @@ test('ao vivo (JARDIM_TESTE_ORIGEM): cabeçalhos, tipos e rotas servidos pelo Ca
     [nota, 'text/markdown; charset=utf-8'],
     ['/llms.txt', 'text/plain; charset=utf-8'],
     ['/pt/feed.xml', 'application/atom+xml; charset=utf-8'],
-    ['/.well-known/api-catalog', 'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"'],
-    ['/.well-known/ai-catalog.json', 'application/json; charset=utf-8'],
+    // Os catálogos só existem no build com o servidor marcado como no ar (ADR 0030).
+    ...(NO_AR.servidor ? [
+      ['/.well-known/api-catalog', 'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"'],
+      ['/.well-known/ai-catalog.json', 'application/json; charset=utf-8'],
+    ] as const : []),
     ['/.well-known/security.txt', 'text/plain; charset=utf-8'],
     ['/api/v1/whoami', 'application/json; charset=utf-8'],
     ['/mcp/server-card', 'application/mcp-server-card+json; charset=utf-8'],

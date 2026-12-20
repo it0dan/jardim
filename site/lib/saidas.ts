@@ -7,6 +7,7 @@ import type { Idioma } from '@/i18n/config';
 import { infoIdioma } from '@/i18n/config';
 import { rota } from '@/i18n/rotas';
 import { estagios, pilares, useTraducoes } from '@/i18n/ui';
+import { NO_AR } from '@/lib/no-ar';
 import type { IndicePublico, NotaPublica } from '@nucleo/indice';
 
 /** `/pt/textos/slug/` → `/pt/textos/slug.md` (a versão Markdown mora ao lado da página). */
@@ -54,8 +55,11 @@ export function notaMd(nota: NotaPublica, indice: IndicePublico): string {
   ].join('\n');
 }
 
-/** `/llms.txt` no formato do llmstxt.org: H1, resumo, uma seção por idioma e uma seção Optional. */
-export function llmsTxt(indice: IndicePublico): string {
+/**
+ * `/llms.txt` no formato do llmstxt.org: H1, resumo, uma seção por idioma e uma seção Optional.
+ * O MCP e a API só aparecem quando o servidor está no ar: agente não pode ser mandado para um 404.
+ */
+export function llmsTxt(indice: IndicePublico, servidorNoAr = NO_AR.servidor): string {
   const { pt, es } = indice.whoami.textos;
   const secao = (idioma: Idioma, titulo: string) => [
     `## ${titulo}`, '',
@@ -72,7 +76,7 @@ export function llmsTxt(indice: IndicePublico): string {
     ...secao('es', 'Español'),
     '## Optional', '',
     `- [Índice público (JSON)](${urlDe(indice, '/jardim.v1.json')}): todos os textos públicos, pilares e quem sou, num arquivo só`,
-    `- [Catálogo de IA e MCP (JSON)](${urlDe(indice, '/.well-known/ai-catalog.json')}): descoberta do servidor MCP sem estado em \`/mcp\` (revisão 2026-07-28; contrato da API REST em \`/api/v1/openapi.yaml\`)`,
+    ...(servidorNoAr ? [`- [Catálogo de IA e MCP (JSON)](${urlDe(indice, '/.well-known/ai-catalog.json')}): descoberta do servidor MCP sem estado em \`/mcp\` (revisão 2026-07-28; contrato da API REST em \`/api/v1/openapi.yaml\`)`] : []),
     `- [Feed Atom em português](${urlDe(indice, '/pt/feed.xml')})`,
     `- [Feed Atom en español](${urlDe(indice, '/es/feed.xml')})`,
     `- [Como ler o jardim](${urlDe(indice, rota('jardim', 'pt'))}): pastas, partes e estágios · [Cómo leer el jardín](${urlDe(indice, rota('jardim', 'es'))})`,

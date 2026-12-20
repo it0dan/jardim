@@ -1,0 +1,34 @@
+# Cabeçalhos no Cloudflare Pages, na estufa e em produção (ADR 0030). Fazem aqui o que o deploy/Caddyfile
+# faria na VM; tests/entrega/pages.spec.ts confere que os dois dizem o mesmo. A CSP com os hashes dos scripts
+# vem no <meta> de cada página (ADR 0017). Regras que se repetem são somadas: não repita um cabeçalho.
+
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: accelerometer=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), hid=(), magnetometer=(), microphone=(), midi=(), payment=(), serial=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+
+# O endereço técnico do Pages serve o mesmo site: fora da busca.
+https://:projeto.pages.dev/*
+  X-Robots-Tag: noindex
+
+/*.md
+  Content-Type: text/markdown; charset=utf-8
+/*.txt
+  Content-Type: text/plain; charset=utf-8
+/pt/feed.xml
+  Content-Type: application/atom+xml; charset=utf-8
+/es/feed.xml
+  Content-Type: application/atom+xml; charset=utf-8
+
+# Nome com hash: nunca muda. O resto fica com o padrão do Pages, que revalida a cada visita.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+/pagefind/fragment/*
+  Cache-Control: public, max-age=31536000, immutable
+/pagefind/index/*
+  Cache-Control: public, max-age=31536000, immutable

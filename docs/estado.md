@@ -5,8 +5,8 @@ Atualizado em 20/12/2026. Curto de propósito: o que está no ar, o que foi deci
 ## Onde está
 
 - **Estufa** (`estufa.daniloamaral.me`, atrás do Cloudflare Access): no ar. Todo push na `main` testa e publica (`previa.yml`).
-- **daniloamaral.me**: ainda mostra a página "em breve", de outro repositório. Abrir o site ao público foi adiado pelo Dan.
-- **API, MCP e CLI**: prontos e testados, fora do ar. Dependem da VM.
+- **daniloamaral.me**: ainda mostra a página "em breve", de outro repositório. Abre em **18/01/2027**, pelo Cloudflare Pages ([ADR 0030](adr/0030-abrir-pelo-pages.md)). O `producao.yml` está pronto e nunca roda sozinho; passo a passo no [`runbook.md`](runbook.md), seção 1b.
+- **API, MCP e CLI**: prontos e testados, fora do ar. Dependem da VM. Enquanto isso, `site/lib/no-ar.ts` impede o site de apontar para eles.
 - **Notas**: "Idealizando meu jardim digital" (pt, semente, 19/12/2026). Nenhuma em espanhol.
 
 ## Decisões que valem
@@ -27,11 +27,12 @@ Atualizado em 20/12/2026. Curto de propósito: o que está no ar, o que foi deci
 **Do Dan**
 - [ ] Criar o Instagram `@jardimdodan` antes de abrir o site: o link já aponta para ele.
 - [ ] Revisar os textos em espanhol (bio e interface), que são tradução de IA.
-- [ ] Revisar privacidade e acessibilidade (`site/i18n/ui.ts`) e atualizar a data nas duas views. São rascunho, não parecer jurídico.
-- [ ] Decidir como abrir o site (Pages ou VM).
+- [ ] Revisar privacidade e acessibilidade (`site/i18n/ui.ts`) e atualizar a data nas duas views. São rascunho, não parecer jurídico. A privacidade foi reescrita em 20/12/2026 para o Pages.
+- [ ] Preparar o GitHub e a Cloudflare para a abertura (runbook, seção 1b).
 
 **Do código**
 - [ ] Levar o `historico` ao índice público, à API, ao MCP, à CLI (`git log`) e ao feed, antes de pôr o servidor no ar.
+- [ ] Com o servidor no ar: `servidor: true` em `site/lib/no-ar.ts`, e a privacidade da VM passa pelo Dan.
 - [ ] Com o servidor no ar e a CLI no npm: acrescentar `api/v1`, `mcp` e `arq` ao `man jardim` e trocar o código do `llms.txt` por links. O texto passa pelo Dan antes.
 
 **Com data**

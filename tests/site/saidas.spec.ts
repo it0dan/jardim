@@ -53,9 +53,13 @@ test('llms.txt segue o llmstxt.org: H1, resumo em citação, seção por idioma,
   expect(txt).toContain('- [Aspas "duplas" & <tags> \\[colchetes\\]](https://daniloamaral.me/pt/textos/uma-nota.md): Descrição com & e <b>.');
   expect(txt).toContain('(https://daniloamaral.me/es/textos/una-nota.md)');
   expect(txt).toContain('(https://daniloamaral.me/jardim.v1.json)');
-  expect(txt).toContain('(https://daniloamaral.me/.well-known/ai-catalog.json)');
-  expect(txt).toContain('`/mcp`');
-  expect(txt).toContain('`/api/v1/openapi.yaml`');
+  // MCP e API só entram quando o servidor está no ar (ADR 0030).
+  const citaServidor = /ai-catalog|\/mcp|\/api\//;
+  expect(llmsTxt(indice, false)).not.toMatch(citaServidor);
+  const comServidor = llmsTxt(indice, true);
+  expect(comServidor).toContain('(https://daniloamaral.me/.well-known/ai-catalog.json)');
+  expect(comServidor).toContain('`/mcp`');
+  expect(comServidor).toContain('`/api/v1/openapi.yaml`');
 });
 
 test('aiCatalog (SEP-2127): aponta o domínio para o cartão do servidor MCP', () => {

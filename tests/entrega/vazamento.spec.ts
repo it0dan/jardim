@@ -83,7 +83,7 @@ test('nenhuma nota com publicar: false vaza na saída do build (notas de teste, 
 
   // As saídas para agentes e leitores de feed existem (senão a varredura não as cobriria).
   const nomes = new Set(saida.map((f) => f.nome));
-  for (const arquivo of ['jardim.v1.json', 'llms.txt', 'pt/llms-full.txt', 'es/llms-full.txt', 'pt/feed.xml', 'es/feed.xml', 'robots.txt', '.well-known/ai-catalog.json', 'pt/textos/aberta.md', 'es/textos/abierta.md']) {
+  for (const arquivo of ['jardim.v1.json', 'llms.txt', 'pt/llms-full.txt', 'es/llms-full.txt', 'pt/feed.xml', 'es/feed.xml', 'robots.txt', 'pt/textos/aberta.md', 'es/textos/abierta.md']) {
     expect(nomes.has(arquivo), `${arquivo} gerado`).toBe(true);
   }
 

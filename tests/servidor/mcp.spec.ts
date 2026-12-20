@@ -13,6 +13,7 @@ import {
 import { criaConsultas } from '../../nucleo/consultas';
 import { criaServidor, type OpcoesServidor } from '../../servidor/servidor';
 import type { Evento } from '../../servidor/api';
+import { aiCatalog } from '../../site/lib/saidas';
 import { indiceDeTeste, nota, novoAjv, TEXTO_DO_CONTRATO } from './apoio';
 
 /**
@@ -494,7 +495,7 @@ test('Server Card (GET /mcp/server-card) consistente com server/discover e ai-ca
   // Server Card não lista ferramentas (requisito de segurança da SEP-2127).
   for (const campo of ['tools', 'resources', 'prompts', 'capabilities']) expect(cartao).not.toHaveProperty(campo);
 
-  const catalogo = JSON.parse(readFileSync('dist/.well-known/ai-catalog.json', 'utf8'));
+  const catalogo = JSON.parse(aiCatalog('https://daniloamaral.me/'));
   expect(catalogo.entries[0].url).toBe('https://daniloamaral.me/mcp/server-card');
 });
 
