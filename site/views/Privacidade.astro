@@ -1,20 +1,24 @@
 ---
 /**
  * Política de privacidade. O site não usa cookies nem terceiros: o texto descreve só o que existe
- * (localStorage de tema e idioma, cache offline, log de acesso, API/MCP/CLI e áudio). Atualize a data ao mudar algo.
- * O texto do log precisa bater com o deploy/Caddyfile (IP mascarado, sem cookie, token nem termo de busca).
+ * (localStorage de tema e idioma, cache offline, quem entrega o site, API/MCP/CLI e áudio). Atualize a data ao mudar algo.
+ * Com o servidor no ar, vale o texto da VM, que precisa bater com o deploy/Caddyfile (IP mascarado, sem cookie, token
+ * nem termo de busca). Sem ele, vale o do Cloudflare Pages (ADR 0030). O áudio só aparece quando existe algum.
  */
 import Base from '@/layouts/Base.astro';
 import Prompt from '@/components/Prompt.astro';
 import type { Idioma } from '@/i18n/config';
 import { alternativasDe, rota } from '@/i18n/rotas';
 import { formatarData, nomesRotas, useTraducoes } from '@/i18n/ui';
+import { carregaManifesto } from '@/lib/manifesto-audio';
+import { NO_AR } from '@/lib/no-ar';
 
 interface Props { idioma: Idioma }
 const { idioma } = Astro.props;
 const t = useTraducoes(idioma);
 const pasta = nomesRotas.privacidade[idioma].pasta;
-const atualizado = new Date('2026-12-13');
+const temAudio = Object.keys(carregaManifesto().textos).length > 0;
+const atualizado = new Date('2026-12-20');
 ---
 <Base idioma={idioma} titulo={t('privacidade.titulo')} descricao={t('privacidade.lead')} alternativas={alternativasDe('privacidade')} caminho={`~/arq/${pasta}`}>
   <article class="container pagina politica">
@@ -27,9 +31,9 @@ const atualizado = new Date('2026-12-13');
       <ul>
         <li>{t('privacidade.resumo.1')}</li>
         <li>{t('privacidade.resumo.2')}</li>
-        <li>{t('privacidade.resumo.3')}</li>
+        <li>{t('privacidade.resumo.3')}{temAudio && ` ${t('privacidade.resumo.audio')}`}</li>
         <li>{t('privacidade.resumo.4')}</li>
-        <li>{t('privacidade.resumo.5')}</li>
+        {NO_AR.servidor && <li>{t('privacidade.resumo.5')}</li>}
       </ul>
     </section>
 
@@ -45,20 +49,24 @@ const atualizado = new Date('2026-12-13');
     </section>
 
     <section aria-labelledby="servidor">
-      <h2 id="servidor">{t('privacidade.servidor.titulo')}</h2>
-      <p>{t('privacidade.servidor.texto')}</p>
-      <p>{t('privacidade.servidor.registro')}</p>
+      <h2 id="servidor">{t(NO_AR.servidor ? 'privacidade.servidor.titulo' : 'privacidade.pages.titulo')}</h2>
+      <p>{t(NO_AR.servidor ? 'privacidade.servidor.texto' : 'privacidade.pages.texto')}</p>
+      <p>{t(NO_AR.servidor ? 'privacidade.servidor.registro' : 'privacidade.pages.registro')}</p>
     </section>
 
-    <section aria-labelledby="api">
-      <h2 id="api">{t('privacidade.api.titulo')}</h2>
-      <p>{t('privacidade.api.texto')}</p>
-    </section>
+    {NO_AR.servidor && (
+      <section aria-labelledby="api">
+        <h2 id="api">{t('privacidade.api.titulo')}</h2>
+        <p>{t('privacidade.api.texto')}</p>
+      </section>
+    )}
 
-    <section aria-labelledby="audio">
-      <h2 id="audio">{t('privacidade.audio.titulo')}</h2>
-      <p>{t('privacidade.audio.texto')}</p>
-    </section>
+    {temAudio && (
+      <section aria-labelledby="audio">
+        <h2 id="audio">{t('privacidade.audio.titulo')}</h2>
+        <p>{t('privacidade.audio.texto')}</p>
+      </section>
+    )}
 
     <section aria-labelledby="links">
       <h2 id="links">{t('privacidade.links.titulo')}</h2>

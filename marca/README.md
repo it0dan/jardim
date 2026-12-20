@@ -37,7 +37,7 @@ O guia cita componentes do design system. No site, cada um mora em:
 |---|---|---|
 | 2026-12-19 | A marca veio para o repositório: guia, tokens e SVGs. Autoria (legenda e cores), jardim no lugar de árvore, filosofia no broto. | em dia |
 | 2026-12-19 | `formatos.md`: a pasta do computador guarda só as peças; a marca mora neste repositório. | em dia |
-| 2026-12-20 | "Texto" no lugar de "nota", no guia e nos comandos ([ADR 0029](../docs/adr/0029-texto-e-nao-nota.md)). | levar depois do merge |
+| 2026-12-20 | "Texto" no lugar de "nota", no guia e nos comandos ([ADR 0029](../docs/adr/0029-texto-e-nao-nota.md)). | em dia |
 
 ## Para uma IA de fora do repositório
 

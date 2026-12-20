@@ -1,5 +1,6 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { responde, siteDe, TIPO } from '@/lib/endpoints';
+import { NO_AR } from '@/lib/no-ar';
 import { contatoSeguranca, ehReal } from '@/lib/redes';
 import { aiCatalog, apiCatalog, securityTxt } from '@/lib/saidas';
 
@@ -9,11 +10,11 @@ import { aiCatalog, apiCatalog, securityTxt } from '@/lib/saidas';
  *   TODO, nenhum arquivo é gerado (melhor que um contato falso).
  * - api-catalog (RFC 9727): onde está a API e o contrato dela.
  * - ai-catalog.json (SEP-2127): descoberta do cartão do servidor MCP no domínio.
+ * Os dois catálogos só existem com o servidor no ar (ADR 0030).
  */
 export const getStaticPaths: GetStaticPaths = () => [
   ...(ehReal(contatoSeguranca) ? [{ params: { arquivo: 'security.txt' } }] : []),
-  { params: { arquivo: 'api-catalog' } },
-  { params: { arquivo: 'ai-catalog.json' } },
+  ...(NO_AR.servidor ? [{ params: { arquivo: 'api-catalog' } }, { params: { arquivo: 'ai-catalog.json' } }] : []),
 ];
 
 export const GET: APIRoute = (ctx) => {

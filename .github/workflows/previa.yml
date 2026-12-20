@@ -2,8 +2,8 @@
 # estufa.daniloamaral.me atrás do Cloudflare Access (configurado à mão pelo Dan; este workflow não mexe nele).
 #
 # 1. construir: sem segredo e só leitura. Instala com lockfile congelado, gera o site, roda todos os testes
-#    (inclusive o de vazamento de nota privada) e acrescenta ao dist/_headers o noindex e os cabeçalhos de
-#    segurança que, em produção, vêm do Caddy. Entrega o dist/ como artefato.
+#    (inclusive o de vazamento de nota privada) e acrescenta o noindex ao dist/_headers, que já traz os
+#    cabeçalhos de segurança (ADR 0030). Entrega o dist/ como artefato.
 # 2. publicar: o ÚNICO job com o token da Cloudflare (ambiente previa). Não faz checkout nem instala as
 #    dependências do site: só o wrangler, por um lockfile próprio (deploy/previa), sem scripts de instalação.
 #
@@ -52,21 +52,10 @@ jobs:
         run: pnpm build
       - name: testes (inclui vazamento de nota privada)
         run: pnpm test
-      - name: cabeçalhos da prévia (noindex e os de segurança do Caddy)
+      - name: fora da busca (a prévia é privada)
         run: |
-          # Só acrescenta: o que já existir em dist/_headers continua valendo.
-          cat >> dist/_headers <<'CABECALHOS'
-
-          /*
-            X-Robots-Tag: noindex, nofollow
-            Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'
-            X-Frame-Options: DENY
-            X-Content-Type-Options: nosniff
-            Referrer-Policy: strict-origin-when-cross-origin
-            Permissions-Policy: accelerometer=(), browsing-topics=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), hid=(), magnetometer=(), microphone=(), midi=(), payment=(), serial=(), usb=()
-            Cross-Origin-Opener-Policy: same-origin
-            Cross-Origin-Resource-Policy: same-origin
-          CABECALHOS
+          # Os de segurança já vêm em site/public/_headers, iguais aos de produção. Aqui só soma o noindex.
+          printf '\n/*\n  X-Robots-Tag: noindex, nofollow\n' >> dist/_headers
           grep -q 'X-Robots-Tag: noindex, nofollow' dist/_headers
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

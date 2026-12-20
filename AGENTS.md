@@ -78,9 +78,10 @@ docs/        arquitetura, decisões (adr/), segurança, runbook, specs (spdd/)
 ## Entrega
 
 - `deploy/` são só arquivos: **nunca provisione nem rode os scripts da VM**. Bases por digest (ADR 0018).
-- CI em `.github/workflows/` (ADR 0020): `previa.yml` publica a estufa a cada push na `main`; `portoes.yml` roda em PR e toda semana; `publicar.yml` só com `JARDIM_PUBLICAR=sim` (não o renomeie: o nome é a identidade da assinatura). Action só por SHA, ferramenta só por digest, nenhum `${{ }}` dentro de `run:`. Script `.sh` novo entra na lista do shellcheck. Exceção de vulnerabilidade só em `.github/osv-scanner.toml`, com motivo e validade de até 90 dias.
+- CI em `.github/workflows/` (ADR 0020): `previa.yml` publica a estufa a cada push na `main`; `producao.yml` publica em `daniloamaral.me` (ADR 0030) e só o Dan dispara e aprova: nunca rode; `portoes.yml` roda em PR e toda semana; `publicar.yml` só com `JARDIM_PUBLICAR=sim` (não o renomeie: o nome é a identidade da assinatura). Action só por SHA, ferramenta só por digest, nenhum `${{ }}` dentro de `run:`. Script `.sh` novo entra na lista do shellcheck. Exceção de vulnerabilidade só em `.github/osv-scanner.toml`, com motivo e validade de até 90 dias.
 - Dependência nova: versão exata, publicada há 7 dias ou mais (ADR 0014).
 - Áudio (ADR 0021): `scripts/audio/` roda no PC do Dan, com as credenciais dele. Nunca rode o envio nem crie bucket. O hash em TypeScript e em Python tem que ser o mesmo.
+- O que está no ar além do site mora em `site/lib/no-ar.ts`: sem servidor, nada aponta para API, MCP ou CLI. Cabeçalho novo entra em `site/public/_headers` e no `Caddyfile`.
 - A página de privacidade descreve o que o deploy faz de verdade: mudou log, áudio ou API, mostre o texto novo ao Dan.
 
 ## Decisões (ADR)

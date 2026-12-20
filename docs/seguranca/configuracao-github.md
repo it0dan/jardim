@@ -38,6 +38,11 @@ No GitHub: *Settings (da conta) → SSH and GPG keys → New SSH key*, tipo **Si
 - **Ambiente `previa`** (*Settings → Environments → New environment*): *Deployment branches and tags* → *Selected branches* → só `main`. Nele:
   - segredo **`CLOUDFLARE_API_TOKEN`**: token da Cloudflare só com *Account → Cloudflare Pages → Edit*, só na sua conta, **com data de validade** (sugestão: 90 dias; lembrete no runbook). Crie em *Cloudflare → My Profile → API Tokens → Create Token → Custom token*. Nunca cole o token no chat.
   - variável **`CLOUDFLARE_ACCOUNT_ID`**: o ID da conta (painel da Cloudflare, *Account home* → menu da conta → *Copy account ID*). Não é segredo.
+- **Ambiente `producao`** ([ADR 0030](../adr/0030-abrir-pelo-pages.md)), nesta ordem, porque o segredo só pode entrar depois da trava:
+  1. *Required reviewers*: você. Deixe *Prevent self-review* desmarcado, senão ninguém consegue aprovar.
+  2. *Deployment branches and tags*: só `main`.
+  3. segredo **`CLOUDFLARE_API_TOKEN`**: outro token, com o mesmo escopo do da prévia e com validade. Não reaproveite: assim dá para revogar um sem derrubar o outro.
+  4. variável **`CLOUDFLARE_ACCOUNT_ID`**.
 - **Variável de repositório `JARDIM_PUBLICAR`**: **não crie ainda**. Com o valor `sim`, o `publicar.yml` passa a publicar as imagens no GHCR e no log público do Sigstore. Crie só quando a VM estiver pronta ([ADR 0024](../adr/0024-previa-no-cloudflare-pages.md)).
 
 ## 3. Segurança do repositório

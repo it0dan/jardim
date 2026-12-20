@@ -18,7 +18,7 @@ const workflows = Object.fromEntries(arquivos.map((n) => [n, yaml(ler(`${PASTA}/
 const passos = (wf: any) => Object.entries<any>(wf.jobs).flatMap(([job, j]) => (j.steps ?? []).map((s: any) => ({ job, ...s })));
 
 test('existem só os workflows previstos', () => {
-  expect(arquivos).toEqual(['portoes.yml', 'previa.yml', 'publicar.yml']);
+  expect(arquivos).toEqual(['portoes.yml', 'previa.yml', 'producao.yml', 'publicar.yml']);
 });
 
 test('toda action fixada por SHA e toda imagem por digest (SUP-S1)', () => {
@@ -59,15 +59,18 @@ test('permissões: nada no topo, mínimo por job, escrita só no job que publica
   }
 });
 
-test('gatilhos: nada de pull_request_target; disparo manual só na prévia e só a partir de main; publicar só em push para main', () => {
+test('gatilhos: nada de pull_request_target; disparo manual só na prévia e na produção, e só a partir de main; publicar só em push para main', () => {
   for (const [nome, wf] of Object.entries<any>(workflows)) {
     const gatilhos = Object.keys(wf.on);
     expect(gatilhos, nome).not.toContain('pull_request_target');
     expect(gatilhos, nome).not.toContain('workflow_run');
-    if (nome !== 'previa.yml') expect(gatilhos, nome).not.toContain('workflow_dispatch');
+    if (!['previa.yml', 'producao.yml'].includes(nome)) expect(gatilhos, nome).not.toContain('workflow_dispatch');
   }
   expect(workflows['previa.yml'].on).toEqual({ push: { branches: ['main'] }, workflow_dispatch: null });
   for (const [job, j] of Object.entries<any>(workflows['previa.yml'].jobs)) expect(j.if, job).toBe("github.ref == 'refs/heads/main'");
+  // Produção nunca roda sozinha (ADR 0030).
+  expect(workflows['producao.yml'].on).toEqual({ workflow_dispatch: null });
+  for (const [job, j] of Object.entries<any>(workflows['producao.yml'].jobs)) expect(j.if, job).toBe("github.ref == 'refs/heads/main'");
   expect(workflows['publicar.yml'].on).toEqual({ push: { branches: ['main'] } });
   expect(Object.keys(workflows['portoes.yml'].on).sort()).toEqual(['pull_request', 'schedule', 'workflow_call']);
 });
@@ -162,7 +165,7 @@ test('prévia: testes antes, noindex, token só no job que publica e só para o 
   expect(wf.concurrency['cancel-in-progress']).toBe(false);
 
   const construir = passos({ jobs: { construir: wf.jobs.construir } }).map((p) => p.run ?? '').join('\n');
-  for (const t of ['pnpm install --frozen-lockfile', 'pnpm build', 'pnpm test', 'cat >> dist/_headers', 'X-Robots-Tag: noindex, nofollow', "frame-ancestors 'none'"]) {
+  for (const t of ['pnpm install --frozen-lockfile', 'pnpm build', 'pnpm test', '>> dist/_headers', 'X-Robots-Tag: noindex, nofollow']) {
     expect(construir, t).toContain(t);
   }
   // Acrescenta, nunca sobrescreve os cabeçalhos que já existirem.
@@ -192,6 +195,27 @@ test('prévia: testes antes, noindex, token só no job que publica e só para o 
     expect(p.resolved, nome).toMatch(/^https:\/\/registry\.npmjs\.org\//);
     expect(p.integrity, nome).toMatch(/^sha512-/);
   }
+});
+
+test('produção: testes antes, aprovação no ambiente, token num job só e conferência do que está no ar (SUP-I3, SITE-T3)', () => {
+  const wf = workflows['producao.yml'];
+  const { construir, publicar, conferir } = wf.jobs;
+  expect(Object.keys(wf.jobs)).toEqual(['construir', 'publicar', 'conferir']);
+  expect([publicar.needs, conferir.needs]).toEqual(['construir', 'publicar']);
+  const runs = (j: any) => j.steps.map((p: any) => p.run ?? '').join('\n');
+  for (const t of ['pnpm install --frozen-lockfile', 'pnpm build', 'pnpm test']) expect(runs(construir), t).toContain(t);
+
+  // Segredo só no job do ambiente producao, que não instala nem roda nada do site.
+  expect(Object.entries<any>(wf.jobs).filter(([, j]) => JSON.stringify(j).includes('secrets.')).map(([k]) => k)).toEqual(['publicar']);
+  expect(publicar.environment).toEqual({ name: 'producao', url: 'https://daniloamaral.me' });
+  expect([construir.environment, conferir.environment]).toEqual([undefined, undefined]);
+  expect(runs(publicar)).not.toMatch(/pnpm|npm install|npx/);
+  expect(runs(publicar)).toContain('npm ci --prefix repo/deploy/previa --ignore-scripts');
+  expect(runs(publicar)).toContain('pages deploy dist --project-name=arq-em-breve --branch=main');
+  // O build da prévia (noindex) não passa por produção.
+  expect(runs(publicar)).toMatch(/if grep -q 'X-Robots-Tag: noindex, nofollow' dist\/_headers; then .*exit 1; fi/);
+  expect(ler(`${PASTA}/producao.yml`)).not.toContain('arq-previa');
+  expect(runs(conferir).trim()).toBe('node repo/scripts/no-ar.mjs https://daniloamaral.me dist');
 });
 
 test('pnpm na mesma versão no CI e no Containerfile', () => {
